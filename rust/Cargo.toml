@@ -1,0 +1,15 @@
+# CreMore Rust workspace. Build with --locked to preserve dependency versions.
+[workspace]
+resolver = "3"
+members = ["cremore-scan"]
+
+# 만든 확장 모듈에 기호를 남기지 않는다
+[profile.release]
+strip = true
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "Apache-2.0"
+publish = false

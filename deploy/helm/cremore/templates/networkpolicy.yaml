@@ -1,0 +1,165 @@
+{{- /*
+구역 경계(Compose의 망과 같은 표). 네임스페이스를 모두 막은 뒤 필요한 길만 연다. 끄는 값은 두지 않는다 —
+NetworkPolicy를 집행하지 않는 클러스터는 구역 격리를 약속하지 못한다(설치 전 점검이 FAIL).
+  관리:   인그레스 → web 3000(콘솔·알림 인그레스를 켰을 때)·api 8080(콘솔·API 전용 인그레스를 켰을 때),
+          web → api 8080·slack-events 8081, 관리 → DB 5432·바깥(managementEgress)
+  기본 닿기(kubectl port-forward)는 파드 안으로 바로 들어간다 — 관리 네임스페이스의 pods/portforward 권한이 곧 콘솔 접근 권한이다
+*/ -}}
+{{- $mns := .Values.namespaces.management }}
+{{- $np := .Values.networkPolicy }}
+{{- $m := .Values.management }}
+{{- if $m.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" $ "component" "network") | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dns
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" $ "component" "network") | nindent 4 }}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress: {{- include "cremore.dnsEgress" . | nindent 4 }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/component: web}}
+  policyTypes: [Ingress, Egress]
+  {{- if or $m.ingress.enabled $m.hooksIngress.host }}
+  ingress:
+    {{- if $m.ingress.enabled }}
+    - from:
+        - namespaceSelector: {{- toYaml $np.ingressNamespaceSelector | nindent 12 }}
+      ports: [{protocol: TCP, port: 3000}]
+    {{- end }}
+    {{- if $m.hooksIngress.host }}
+    - from:
+        - namespaceSelector: {{- toYaml $np.publicIngressNamespaceSelector | nindent 12 }}
+      ports: [{protocol: TCP, port: 3000}]
+    {{- end }}
+  {{- else }}
+  ingress: []
+  {{- end }}
+  egress:
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/component: api}}}]
+      ports: [{protocol: TCP, port: 8080}]
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/component: slack-events}}}]
+      ports: [{protocol: TCP, port: 8081}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/component: api}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {matchLabels: {app.kubernetes.io/component: web}}
+        {{- if $m.ingress.enabled }}
+        - namespaceSelector: {{- toYaml $np.ingressNamespaceSelector | nindent 12 }}
+        {{- end }}
+        {{- if $m.apiIngress.host }}
+        - namespaceSelector: {{- toYaml $np.publicIngressNamespaceSelector | nindent 12 }}
+        {{- end }}
+      ports: [{protocol: TCP, port: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: slack-events
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/component: slack-events}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app.kubernetes.io/component: web}}}]
+      ports: [{protocol: TCP, port: 8081}]
+---
+# DB와 바깥으로 나가는 관리 구역 서비스(api·worker·slack-events)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: management-egress
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions: [{key: app.kubernetes.io/component, operator: In, values: [api, worker, slack-events, preflight]}]
+  policyTypes: [Egress]
+  egress:{{ if not (or .Values.database.enabled $np.databaseEgress $np.managementEgress) }} []{{ end }}
+    {{- if .Values.database.enabled }}
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/component: db}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    {{- else }}
+    {{- with $np.databaseEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- end }}
+    {{- with $np.managementEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- if .Values.siem.enabled }}
+---
+# SIEM 내보내기: DB(대기열)와 목적지(siemEgress)로만 나간다. 들어오는 길은 없다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: siem
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/component: siem}}
+  policyTypes: [Egress]
+  egress:{{ if not (or .Values.database.enabled $np.databaseEgress $np.siemEgress) }} []{{ end }}
+    {{- if .Values.database.enabled }}
+    - to: [{podSelector: {matchLabels: {app.kubernetes.io/component: db}}}]
+      ports: [{protocol: TCP, port: 5432}]
+    {{- else }}
+    {{- with $np.databaseEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- end }}
+    {{- with $np.siemEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- if .Values.database.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db
+  namespace: {{ $mns }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "network") | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/component: db}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions: [{key: app.kubernetes.io/component, operator: In, values: [api, worker, slack-events, preflight]}]
+        {{- if .Values.siem.enabled }}
+        - podSelector: {matchLabels: {app.kubernetes.io/component: siem}}
+        {{- end }}
+      ports: [{protocol: TCP, port: 5432}]
+{{- end }}
+{{- end }}

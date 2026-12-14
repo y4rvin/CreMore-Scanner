@@ -1,0 +1,134 @@
+/* 유효성 확인. 첫 행과 마지막 행에는 카드 자체의 여백을 사용한다. */
+#set-verification .set-text>b{line-height:26px;font-weight:600}
+#set-verification .set-row:has(>.switch){padding-block:16px}
+#set-verification .set-row:first-child{padding-top:0}
+#set-verification .set-row:last-child{padding-bottom:0}
+#set-verification .set-text>p{margin-top:4px;font-size:14px;line-height:1.55;color:var(--settings-desc)}
+#set-verification .set-para+.set-para{color:var(--ink-2);margin-top:2px}
+#set-verification .field:has(#verify-allowed-hosts){width:min(100%,600px);margin:12px 0 0;gap:8px}
+#verify-host-help code{color:var(--ink-2);overflow-wrap:anywhere;font-family:inherit;font-weight:500;font-size:13.5px;padding:1px 6px;border-radius:3px;background:var(--surface-2)}
+#verify-host-help{display:flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline;color:var(--settings-desc);font-size:13.5px;line-height:1.5}
+#set-verification .verify-host-count{
+  display:inline-block;vertical-align:middle;margin-left:8px;padding:1px 7px;
+  border-radius:4px;background:var(--surface-2);color:var(--ink-2);
+  font-size:13px;line-height:20px;font-weight:500;letter-spacing:0;font-variant-numeric:tabular-nums
+}
+#verify-allowed-hosts{
+  width:100%;min-height:62px;resize:vertical;padding:9px 12px;border-radius:7px;
+  font-family:inherit;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums
+}
+
+/* AWS Organizations. 모달 내용 폭에 따라 설명과 입력란을 정렬한다. */
+details.ig-perm-group:has(>.aws-set-part){
+  display:block;margin-top:18px;padding-top:14px;border-top:1px solid var(--settings-line)
+}
+details.ig-perm-group:has(>.aws-set-part)>summary{
+  padding:4px 0 4px 22px;font-size:15px;font-weight:600;color:var(--ink)
+}
+.aws-set-part{
+  container-type:inline-size;min-width:0;font-size:14px;font-weight:400;
+  line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink-2)
+}
+.aws-set-part .aws-set-step{margin:20px 0 12px;font-size:16px;letter-spacing:-.02em}
+.aws-set-part .aws-set-step~.aws-set-step{padding-top:18px;border-top:1px solid var(--settings-line)}
+.aws-set-part .aws-set-deploy>.aws-set-step{font-size:14px}
+.aws-set-part .row2{gap:16px;grid-template-columns:minmax(0,1fr)}
+.aws-set-part .field{margin:0}
+.aws-set-part .field>label{font-size:14px;font-weight:500;color:var(--ink)}
+.aws-set-part .aws-set-shared,.aws-set-part .field>.meta,.aws-set-part .aws-set-notes,.aws-set-part .ig-sub{
+  font-size:13.5px;line-height:1.55;color:var(--settings-desc)
+}
+.aws-set-part .aws-set-more{
+  margin-top:16px;border:1px solid var(--settings-line);border-radius:10px;
+  background:color-mix(in srgb,var(--surface-2) 55%,transparent)
+}
+.aws-set-part .aws-set-more>summary{padding:11px 14px 11px 36px;font-size:14px;font-weight:500;color:var(--ink)}
+.aws-set-part .aws-set-more[open]{padding-bottom:14px}
+.aws-set-part .aws-set-more>:not(summary){margin:12px 14px 0}
+.aws-set-part .aws-set-more>summary+.set-check{margin-top:0}
+.aws-set-part .aws-set-more .set-check>span{font-size:13.5px;color:var(--ink-2)}
+.aws-set-part .aws-set-notes li+li{margin-top:5px}
+.aws-set-part .aws-set-guide{margin:0;border:0;background:none}
+.aws-set-part .aws-set-guide>summary{width:fit-content;padding:2px 0 2px 22px;color:var(--primary);font-size:13.5px}
+.aws-set-part .aws-set-guide .aws-set-notes{margin:8px 0 0;padding-inline-start:20px}
+.aws-set-part .aws-set-guide[open]{padding-bottom:0}
+.aws-set-part .aws-set-inline{margin-top:16px}
+.aws-set-part :is(.ghost-btn,.primary-btn){
+  min-height:40px;max-width:100%;height:auto;white-space:normal;
+  gap:7px;padding:8px 13px;justify-content:center;line-height:1.4
+}
+.aws-set-part :is(.ghost-btn,.primary-btn)>svg{flex:none}
+.aws-set-part>.set-row{margin-top:20px;padding:18px 0 0;border-top:1px solid var(--settings-line)}
+.aws-set-part .set-text>b{font-size:16px;line-height:26px;font-weight:600}
+@container (min-width:580px){
+  .aws-set-more .row2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+}
+@container (min-width:720px){
+  .aws-set-part>.row2{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:6px}
+  .aws-set-part>.row2>.field{grid-row:span 3;grid-template-rows:subgrid;align-items:start}
+  .aws-set-part>.row2>.field>label{align-self:end}
+}
+@container (max-width:579px){
+  .aws-set-inline>.field{flex-basis:100%}
+  .aws-set-part :is(.aws-set-acts,.aws-set-inline) :is(.ghost-btn,.primary-btn){flex:1 1 auto}
+}
+
+/* 실행 위치별로 같은 행에 번호, 단계 설명, 동작을 배치한다. */
+.ig-todo.aws-identity-guide{
+  container:aws-guide/inline-size;gap:0;padding:0;
+  border:1px solid var(--settings-line);border-radius:12px;background:var(--surface)
+}
+.aws-guide-head{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 18px 12px;
+  color:var(--ink);font-size:16px;line-height:1.45
+}
+.aws-guide-head b{font-weight:600}
+.aws-guide-head .num{font-size:13px;color:var(--muted);font-weight:500}
+.aws-identity-guide .aws-choice{
+  display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:0;padding:0 18px 16px
+}
+.aws-identity-guide .aws-choice>b{min-width:122px;color:var(--ink-2);font-size:14px;font-weight:500}
+.aws-identity-guide .aws-choice .seg{margin:0}
+.aws-identity-guide ol{min-width:0;gap:0}
+.aws-identity-guide li{
+  grid-template-columns:26px minmax(0,1fr);align-items:start;gap:4px 12px;
+  padding:15px 18px;border-top:1px solid var(--settings-line);min-width:0;
+  font-size:14px;line-height:1.55;word-break:keep-all
+}
+.aws-identity-guide .ig-todo-n{
+  width:26px;height:26px;grid-row:1 / 3;background:var(--surface-2);border:1px solid var(--settings-line);
+  color:var(--ink-2);font-size:13px
+}
+.aws-identity-guide li>b{line-height:26px;font-size:15px}
+.aws-identity-guide .ig-todo-body{grid-column:2;gap:8px;align-items:start}
+.aws-identity-guide .ig-todo-body:empty{display:none}
+.aws-identity-guide .ig-todo-at{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;
+  gap:6px 16px;width:100%;color:var(--settings-desc);font-size:14px
+}
+.aws-identity-guide .ig-todo-tag{display:block;color:var(--ink-2);font-size:13px}
+.aws-identity-guide .link-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:14px;font-weight:500}
+.aws-identity-guide .ig-todo-note,.aws-identity-guide>small{
+  display:block;font-size:13.5px;line-height:1.55;color:var(--settings-desc);overflow-wrap:anywhere
+}
+.aws-identity-guide>small{padding:0 18px 16px}
+.aws-guide-commands{width:100%;min-width:0}
+.aws-guide-commands>summary{width:fit-content;font-size:14px;font-weight:500;color:var(--primary)}
+.aws-guide-command{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px 14px;
+  padding:12px 14px;background:var(--surface-2);border-radius:8px
+}
+.aws-guide-command .ig-todo-tag{grid-column:1/-1}
+.aws-guide-command code{font-size:13px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.aws-guide-command+*{margin-top:9px}
+.ig-section>.aws-identity-refresh{margin-top:14px;min-height:36px;justify-content:center}
+@container aws-guide (max-width:600px){
+  .aws-guide-head,.aws-identity-guide .aws-choice,.aws-identity-guide li{padding-inline:13px}
+  .aws-identity-guide li{column-gap:9px}
+  .aws-identity-guide .aws-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;justify-items:stretch}
+  html:root .aws-identity-guide .aws-choice .seg{width:100%;min-width:0;grid-auto-columns:minmax(0,1fr)}
+  html:root .aws-identity-guide .aws-choice .seg>button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:3px}
+  .aws-identity-guide .ig-todo-at,.aws-guide-command{grid-template-columns:minmax(0,1fr);justify-items:start}
+  .aws-identity-guide .link-btn,.aws-guide-commands>summary{min-height:32px;line-height:32px}
+  .aws-guide-command{padding:10px}
+}

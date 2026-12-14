@@ -1,0 +1,76 @@
+/* 탐지 룰 편집 창은 위험도 편집 창과 같이 제목과 저장 버튼 사이의 내용만 스크롤한다. */
+.modal.rule-modal{
+  --re-pad:clamp(14px, 3vw, 24px);
+  display:flex;flex-direction:column;min-width:0;max-height:calc(100dvh - 48px);
+  overflow:hidden;padding:0;border-radius:18px
+}
+.rule-modal .re-head{padding:18px var(--re-pad);flex:none;border-bottom:1px solid var(--settings-line)}
+.rule-modal .re-head h2{font-size:19px;flex-wrap:nowrap}
+.rule-modal .re-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rule-modal .re-head:has(.section-tabs){padding-bottom:0}
+.rule-modal .section-tabs{margin:10px 0 0;border:0}
+.rule-modal .re-content{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:14px;padding:18px var(--re-pad)}
+.rule-modal .re-content>:first-child,.rule-modal .re-content>.row2:first-child>.field{margin-top:0}
+.rule-modal .modal-foot{flex:none;margin:0;padding:14px var(--re-pad);border-top:1px solid var(--settings-line)}
+.rule-modal .modal-foot{justify-content:flex-end;gap:10px}
+.rule-modal .modal-foot button{min-height:38px;min-width:84px;justify-content:center}
+.rule-modal .modal-foot .ig-result{flex-basis:100%;margin:0;max-height:18dvh;overflow:auto;overflow-wrap:anywhere}
+.rule-modal .re-pick-row{border-radius:8px}
+.rule-modal .field :is(input,textarea,select){min-width:0;border-radius:7px;border-color:var(--settings-line)}
+.rule-modal .field :is(label,.lbl){font-size:14px;font-weight:600;line-height:1.5;color:var(--ink)}
+.rule-modal .field :is(input,textarea,select):focus{border-color:var(--primary)}
+.rule-modal .field textarea.short{min-height:76px}
+.rule-modal .field :is(label,.lbl),.rule-modal label.field>span{color:var(--ink);font-size:14px;font-weight:600}
+.rule-modal .re-content .ig-sub{font-size:13px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.rule-modal .re-from>span{flex:1 1 190px}
+.rule-modal .re-live{gap:8px}
+.rule-modal .re-live .re-read{border-radius:10px;line-height:1.5}
+.rule-modal .re-live .re-read>.rx{margin-top:7px;padding:0;background:none;border:0}
+.rule-modal .re-passed>summary{
+  display:flex;align-items:center;gap:6px;width:fit-content;cursor:pointer;
+  font-size:13px;line-height:28px;font-weight:500;color:var(--ink-2);list-style:none
+}
+.rule-modal .re-passed>summary::before{content:none}
+.rule-modal .re-passed>summary{padding-inline-start:0}
+.rule-modal .re-passed>summary>.ic:first-child{color:var(--ok)}
+.rule-modal .re-passed>summary>.ic:last-child{color:var(--muted)}
+.rule-modal .re-passed[open]>summary>.ic:last-child{transform:rotate(180deg)}
+.rule-modal .re-passed .re-checks{margin:8px 0}
+.rule-modal .re-checks{gap:8px 16px}
+.rule-modal .re-checks li:not(.bad){color:var(--ink-2)}
+.rule-modal .re-test-bar{align-items:center}
+.rule-modal .re-verify .re-test-bar input{min-width:min(12em,100%);max-width:100%}
+.rule-modal .re-adv-toggle{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;
+  width:100%;padding:14px 0;margin-top:10px;text-align:left;
+  font-size:15px;font-weight:600;color:var(--ink);border-radius:0;
+  background:none;border:0;border-top:1px solid var(--settings-line)
+}
+.rule-modal .re-adv-toggle>.ic{grid-column:2;grid-row:1/3;color:var(--muted)}
+.rule-modal .re-adv-toggle:not(:has(.ig-sub))>.ic{grid-row:1}
+.rule-modal .re-adv-toggle:hover{color:var(--primary);border-color:var(--primary-line)}
+.rule-modal .re-adv-toggle[aria-expanded=true]{padding-bottom:8px}
+.rule-modal :is(.re-verify,.re-adv){
+  margin-top:0;border:0;border-radius:0;padding:0 0 8px
+}
+.rule-modal .re-adv-toggle .ig-sub{color:var(--settings-desc);font-size:13.5px;font-weight:400}
+.rule-modal .re-adv>.field:first-child{margin-top:0}
+.rule-modal .re-verify-on{align-items:baseline;line-height:1.5}
+.rule-modal .re-verify p.ig-sub{margin:6px 0 0}
+.rule-modal .re-keep{display:flex;flex-wrap:wrap;gap:10px}
+.rule-modal .re-keep p.ig-sub{flex-basis:100%;margin:0;color:var(--ink-2);font-size:14px}
+.rule-modal .re-keep .ghost-btn{min-height:36px;justify-content:center;height:auto;white-space:normal}
+.rule-modal .re-keep .re-remove{color:color-mix(in srgb,var(--crit) 76%,var(--ink));border-color:var(--crit-line)}
+.rule-modal .re-keep .re-remove:hover{background:var(--crit-soft)}
+@media(max-width:600px){
+  .rule-modal .re-head{padding-block:14px}
+  .rule-modal .section-tabs{column-gap:14px}
+  .rule-modal .row2{row-gap:0}
+  .rule-modal .re-content>.row2:first-child>.field+.field{margin-top:14px}
+  .rule-modal .re-keep .ghost-btn{flex:1 1 150px;min-height:40px}
+  .rule-modal .modal-foot button{min-height:40px}
+}
+@media(max-height:540px){
+  .rule-modal .re-head,.rule-modal .modal-foot{padding-block:8px}
+  .rule-modal .section-tabs{margin-top:4px}
+}

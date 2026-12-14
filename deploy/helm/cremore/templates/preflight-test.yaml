@@ -1,0 +1,55 @@
+{{- /*
+도입 전 점검(helm test): 관리 구역에서 Compose의 install.sh --check와 같은 점검(python -m cremore.main_preflight)을 한 번 돌린다 —
+DB TLS·회사 CA·수집 쪽 서버 인증서·허용 주소(송신 프록시)·AWS 서버 기본 신원(도우미 SHA-256·STS 신원·계정 역할 넘겨받기).
+결과와 고칠 방법은 kubectl logs -n <관리 네임스페이스> preflight. FAIL이 있으면 helm test가 실패한다
+*/ -}}
+{{- if .Values.management.enabled }}
+{{- $identity := .Values.serverIdentity.collector.enabled }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: preflight
+  namespace: {{ .Values.namespaces.management }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "preflight") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext: {{- include "cremore.podSecurity" . | nindent 4 }}
+  {{- if and $identity .Values.serverIdentity.collector.rolesAnywhere.roleArn }}
+  initContainers: {{- include "cremore.signingHelperInit" . | nindent 4 }}
+  {{- end }}
+  containers:
+    - name: preflight
+      image: {{ .Values.images.api | quote }}
+      imagePullPolicy: {{ .Values.images.pullPolicy }}
+      command: [python, -m, cremore.main_preflight]
+      envFrom:
+        - configMapRef: {name: management-env}
+      # api와 같은 환경
+      env:
+        - name: CREMORE_NAMESPACE
+          valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+        {{- if $identity }}
+        {{- include "cremore.collectorIdentityEnv" . | nindent 8 }}
+        {{- end }}
+      securityContext:
+        readOnlyRootFilesystem: true
+        {{- include "cremore.noEscalation" . | nindent 8 }}
+      volumeMounts:
+        - {name: secrets, mountPath: /run/cremore-secrets, readOnly: true}
+        - {name: tmp, mountPath: /tmp}
+        {{- if $identity }}
+        {{- include "cremore.collectorIdentityMounts" . | nindent 8 }}
+        {{- end }}
+  volumes:
+    - name: secrets
+      secret: {secretName: {{ .Values.management.secretName }}, defaultMode: 0440}
+    - name: tmp
+      emptyDir: {}
+    {{- if $identity }}
+    {{- include "cremore.collectorIdentityVolumes" . | nindent 4 }}
+    {{- end }}
+{{- end }}

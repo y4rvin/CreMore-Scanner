@@ -1,0 +1,8 @@
+{{- if .Values.management.enabled }}
+{{- range $name := list "api" "worker" "web" }}
+{{- $image := index $.Values.images $name | default "" | toString }}
+{{- if not (regexMatch "@sha256:[a-f0-9]{64}$" $image) }}
+{{- fail (printf "images.%s에는 검증한 @sha256 digest를 지정한다(릴리스 helm-values.release.yaml 사용)" $name) }}
+{{- end }}
+{{- end }}
+{{- end }}

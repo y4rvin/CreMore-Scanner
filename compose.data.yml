@@ -1,0 +1,54 @@
+name: cremore
+
+# 데이터 서버(데이터망): DB 하나. 한 대 설치는 docker-compose.yml이 이 파일을 모으고, 서버를 나누면 데이터 서버에서
+#   docker compose -f compose.data.yml -f deploy/compose/split/data.yml up -d
+# 로 띄운다. DB에는 관리 서버의 api·worker·slack-events만 접속한다(db-internal 망, 서버를 나누면 방화벽).
+
+secrets:
+  POSTGRES_PASSWORD:
+    file: ./secrets/POSTGRES_PASSWORD
+
+services:
+
+  db:
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt: [no-new-privileges:true]
+    ulimits: {core: 0}
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+    restart: unless-stopped
+    # 17.4-alpine은 Alpine 패키지에 CRITICAL OpenSSL 취약점(CVE-2026-31789)과 HIGH 30개가 있었다.
+    # digest로 고정해 다시 빌드해도 몰래 바뀌지 않게 하고, 더 새 17.x는 검토한 뒤 일부러 다시 고정한다.
+    image: postgres:17-alpine@sha256:d3244e8ce3f165ee3c93d9c4a4b1d0fe48b3a89e2287b717fdcbbde92d405065
+    # 이 서비스는 이미지 자체 entrypoint를 그대로 쓴다. root로 시작해 이미지에 든 gosu로 postgres 사용자로
+    # 내려간다. 처음부터 postgres 사용자로 실행하면 gosu를 건너뛰지만, gosu에서 나온 CVE는 gosu가 닿지 않는
+    # Go 표준 라이브러리의 네트워크·파싱 코드이고 바이너리는 어느 쪽이든 이미지에 남아 검사기는 똑같이
+    # 보고한다. root로 시작해서 얻는 것은 소유권이다. named volume 대신 마운트한 호스트 폴더를 chown할 수
+    # 있고(non-root 시작은 못 한다), Alpine(70)과 Debian(999) 이미지에서 다른 uid를 고정해 적지 않아도 된다.
+    # worker의 작업 실행기 하나가 연결을 약 10개(미리 읽기 스레드 8개, 실행기, 임대 heartbeat), API 프로세스
+    # 하나가 최대 15개를 쓴다. 200이면 PostgreSQL 기본값 100보다 실행기와 replica를 더 늘릴 여유가 있다.
+    command: ["postgres", "-c", "max_connections=200"]
+    environment:
+      POSTGRES_DB: cremore
+      POSTGRES_USER: cremore
+      # 이미지 entrypoint가 root일 때 이 파일을 읽는다. 비밀번호는 볼륨을 처음 만들 때만 쓰인다
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    secrets: [POSTGRES_PASSWORD]
+    networks: [db-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cremore -d cremore"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+networks:
+  # 데이터망. 인터넷으로 나가는 길이 없다
+  db-internal:
+    internal: true
+
+volumes:
+  postgres-data:

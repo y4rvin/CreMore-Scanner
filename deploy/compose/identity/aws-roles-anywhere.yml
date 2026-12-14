@@ -1,0 +1,37 @@
+# docker-compose.yml에 더한다. cremore-setup /project --identity install이 폴더(secrets/identity/collector)·도우미·.env·COMPOSE_FILE을
+# 맞춘다(docs/onboarding/server-identity.md). 폴더에는 roles-anywhere.json, 아래 프로필이 든 aws-config, certificate.pem,
+# private.pem이 있다. 교체할 때는 마운트한 폴더가 아니라 폴더 안의 파일을 원자적으로 바꾼다.
+# 같은 인증서를 수집 쪽 서버 인증서로도 쓴다(설치 진단의 만료·조건 확인, GCP X.509 연합).
+# ARN은 보안 계정의 deploy/cloudformation/roles-anywhere-security-account.yaml 출력(TrustAnchorArn·CollectorProfileArn·CollectorBaseRoleArn).
+# 자격증명은 web(UI) 서비스에 마운트하지 않는다.
+services:
+  api:
+    environment: &roles-anywhere
+      AWS_PROFILE: cremore-roles-anywhere
+      AWS_CONFIG_FILE: /run/cremore-roles-anywhere/aws-config
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      AWS_ROLES_ANYWHERE_CONFIG: /run/cremore-roles-anywhere/roles-anywhere.json
+      AWS_EC2_METADATA_DISABLED: "true"
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
+      AWS_SESSION_TOKEN: ""
+      AWS_ROLE_ARN: ""
+      AWS_WEB_IDENTITY_TOKEN_FILE: ""
+      CREMORE_SERVER_IDENTITY_CERT_FILE: /run/cremore-roles-anywhere/certificate.pem
+      CREMORE_SERVER_IDENTITY_KEY_FILE: /run/cremore-roles-anywhere/private.pem
+      # cert_manager | company_pki(회사 PKI 갱신 도구) | manual(관리자가 넣음 — 만료 전에 설치 진단이 알린다)
+      CREMORE_SERVER_IDENTITY_RENEWAL: ${SERVER_IDENTITY_RENEWAL:-manual}
+    volumes: &roles-anywhere-mounts
+      - type: bind
+        source: ${AWS_ROLES_ANYWHERE_DIRECTORY:?run cremore-setup /project --identity install}
+        target: /run/cremore-roles-anywhere
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${AWS_SIGNING_HELPER_PATH:?run cremore-setup /project --identity install}
+        target: /opt/aws_signing_helper
+        read_only: true
+        bind: {create_host_path: false}
+  worker:
+    environment: *roles-anywhere
+    volumes: *roles-anywhere-mounts

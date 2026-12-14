@@ -1,0 +1,41 @@
+# 콘솔·API의 HTTPS 앞단(사내 주소로 열 때 setup이 켠다 — CREMORE_BIND_ADDRESS의 443만 연다).
+# 이 사이트는 사내에서만 연다. CreMore 콘솔과 API에는 로그인이 없습니다. 사내망 밖(인터넷)에 열지 마세요.
+#
+# 인증서(.env의 PUBLIC_TLS — 콘솔·API 전용·알림 주소가 함께 쓴다):
+#   internal(기본)  Caddy 내부 CA. IP 주소·사내 이름에도 연다. 그 루트를 믿지 않는 브라우저는 처음 한 번 경고한다
+#                   (루트 인증서: docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt ./cremore-root.crt)
+#   files           회사 PKI 인증서: PUBLIC_TLS_DIR 폴더의 fullchain.pem(인증서 다음에 중간 CA)·privkey.pem. 쓰는 주소 이름을 모두 담는다
+#
+# 브라우저는 https://<사내 IP>로 열 때 SNI를 보내지 않는다(RFC 6066). 그때 콘솔 이름(PUBLIC_HOST — 비우면 그 IP)의 인증서를 고른다
+# (https://caddyserver.com/docs/caddyfile/options#default-sni)
+{
+	default_sni {$PUBLIC_HOST}
+}
+
+(tls-files) {
+	tls /etc/caddy/tls/fullchain.pem /etc/caddy/tls/privkey.pem
+}
+(tls-internal) {
+	tls internal
+}
+
+# 콘솔 사이트: 받기 경로는 닫고(알림 전용 주소로만), 그 밖의 /api/v1/*는 api(다른 PC의 CLI — 콘솔이 /api/backend로 쓰는
+# 같은 API), 나머지는 콘솔(web)
+{$PUBLIC_HOST} {
+	import tls-{$PUBLIC_TLS:internal}
+	encode zstd gzip
+	@hooks path /api/v1/hooks/*
+	handle @hooks {
+		respond 404
+	}
+	@api path /api/v1/*
+	handle @api {
+		reverse_proxy api:8080
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# 수집기 전용 8444와 알림 전용 8443(선택)은 sites/에 별도 리스너로 넣는다. 파일이 없으면 아무것도 가져오지 않는다
+import /etc/caddy/sites/*.caddy

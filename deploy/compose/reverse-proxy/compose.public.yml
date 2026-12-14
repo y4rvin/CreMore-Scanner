@@ -1,0 +1,101 @@
+# docker-compose.yml의 HTTPS 앞단 overlay(사내 주소로 열 때).
+#
+#   사내 PC → Caddy(CREMORE_BIND_ADDRESS:443, TLS) → web(콘솔)
+#                                                 → api(/api/v1/* — 다른 PC의 CLI, 받기 경로 /api/v1/hooks/*는 닫음)
+#   API_PUBLIC_HOST(선택) → 외부 앞단 → 이 서버 8444 → api(고객 쪽 수집기 경로만): compose.api-host.yml을 더한다
+#
+# setup이 CREMORE_BIND_ADDRESS가 루프백 밖이면 .env의 COMPOSE_FILE에 이 파일을 더하고 PUBLIC_TLS=internal·
+# CREMORE_TRUSTED_PROXY_HOPS=1을 적는다. 평문 콘솔·API 포트(3100·18080)는 루프백에 남는다.
+# CreMore 콘솔과 API에는 로그인이 없습니다. 사내망 밖(인터넷)에 열지 마세요.
+#
+# 손으로 켤 때(릴리스로 받은 설치는 compose.release.yml도 마지막에 적용한다):
+#   docker compose -f docker-compose.yml -f deploy/compose/reverse-proxy/compose.public.yml up -d
+
+# 앱 식별 정보와 환경 pin은 API·worker·수신기가 같이 쓴다(비밀은 역할별로 따로).
+x-slack-application: &slack-application
+  # 보호된 배포 환경. 로컬 터널은 별도의 개발 Slack 앱에서만 사용한다.
+  SLACK_APP_ENVIRONMENT: production
+  SLACK_APP_ID: ${SLACK_APP_ID:-}
+  # 예전 배포는 기존 App ID를 최초 pin으로 유지한다. 새 배포는 별도 변수를 명시해 고정한다.
+  SLACK_PRODUCTION_APP_ID: ${SLACK_PRODUCTION_APP_ID:-${SLACK_APP_ID:-}}
+  SLACK_EVENTS_URL: ${SLACK_EVENTS_URL:-}
+  # 실제 수신 URL이 이 고정값에서 달라지면 시작/설치를 거절한다. Slack 이벤트는 콘솔 주소가 아니라 알림 전용 주소로 받는다
+  # (콘솔 사이트는 받기 경로를 닫는다 — compose.hooks-host.yml)
+  SLACK_PRODUCTION_EVENTS_URL: ${HOOK_PUBLIC_HOST:-}/api/v1/hooks/slack
+
+x-shared-install: &shared-install
+  <<: *slack-application
+  # CreMore가 보내는 링크(탐지 알림)가 https://<PUBLIC_HOST>로 시작한다. 비우면 CREMORE_BIND_ADDRESS
+  PUBLIC_HOST: ${PUBLIC_HOST:-${CREMORE_BIND_ADDRESS}}
+
+services:
+  api:
+    environment:
+      <<: *shared-install
+      API_PUBLIC_HOST: ${API_PUBLIC_HOST:-}
+      # Notion 웹훅·Slack 이벤트·사내 SVN 알림을 받는 바깥 주소(선택, https://로 시작하는 주소 하나 — compose.hooks-host.yml).
+      # 비우면 실시간 수신 없이 주기 수집만 한다
+      HOOK_PUBLIC_HOST: ${HOOK_PUBLIC_HOST:-}
+      # Slack 공식 봇 설치용. Client Secret은 web·worker·slack-events로 넘기지 않는다.
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID:-}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET:-}
+      SLACK_OAUTH_REDIRECT_URI: ${SLACK_OAUTH_REDIRECT_URI:-}
+      # Signing Secret은 API·수신기에만 동일하게 배포한다. web·worker에는 전달하지 않는다.
+      SLACK_SIGNING_SECRET: ${SLACK_SIGNING_SECRET:-}
+
+  worker:
+    # Identity Center 스윕은 worker에서 돌므로 잠금도 이 서비스에 있어야 한다. API는 설정을 보여 주기만
+    # 하고 실제로 움직이는 쪽은 worker다.
+    environment:
+      <<: *shared-install
+
+  slack-events:
+    # Slack 경고 메시지의 콘솔 링크가 https://<PUBLIC_HOST>로 시작한다
+    environment:
+      <<: *slack-application
+      PUBLIC_HOST: ${PUBLIC_HOST:-${CREMORE_BIND_ADDRESS}}
+      SLACK_SIGNING_SECRET: ${SLACK_SIGNING_SECRET:-}
+
+  web:
+    # Host 허용 이름(콘솔 이름)과 받기 경로만 받는 알림 전용 이름
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-${CREMORE_BIND_ADDRESS}}
+      HOOK_PUBLIC_HOST: ${HOOK_PUBLIC_HOST:-}
+
+  caddy:
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    # 공식 이미지 실행 파일의 capability도 이 경계 안에 있어야 실행할 수 있다.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    ulimits: {core: 0}
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+    image: caddy:2.11.7@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489
+    # 사내 주소의 443만(평문 리스너는 그 주소에 두지 않는다). 0.0.0.0·::는 setup과 api가 받지 않는다
+    # 한계: 이 줄과 PUBLIC_HOST 기본값은 IPv4 주소를 전제한다. IPv6로 열려면 PUBLIC_HOST에 사내 DNS 이름을 적는다
+    ports:
+      - "${CREMORE_BIND_ADDRESS:?set CREMORE_BIND_ADDRESS to this server's internal IP}:443:443"
+      - "${CREMORE_BIND_ADDRESS:?set CREMORE_BIND_ADDRESS to this server's internal IP}:443:443/udp"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-${CREMORE_BIND_ADDRESS}}
+      # internal(기본, Caddy 내부 CA) | files(회사 PKI 인증서, PUBLIC_TLS_DIR) — Caddyfile 머리 주석
+      PUBLIC_TLS: ${PUBLIC_TLS:-internal}
+    volumes:
+      - ./deploy/compose/reverse-proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # 회사 PKI 인증서 폴더(fullchain.pem·privkey.pem). 비우면 빈 자리표시 폴더
+      - ${PUBLIC_TLS_DIR:-./deploy/compose/reverse-proxy/tls}:/etc/caddy/tls:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - web
+      - api
+    restart: unless-stopped
+
+volumes:
+  caddy-data:
+  caddy-config:

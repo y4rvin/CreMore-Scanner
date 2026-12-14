@@ -1,0 +1,24 @@
+# 관리 서버의 GCP 기본 신원(Workload Identity Federation, X.509 인증서 출처). docker-compose.yml(또는 compose.management.yml) 뒤에 더한다.
+# 폴더에는 수집 쪽 서버 인증서 certificate.pem(끝 개체가 먼저, 뒤에 중간 CA)과 개인키 private.pem(0600)이 있다. AWS Roles Anywhere와
+# 같은 인증서를 쓰면 이 폴더를 AWS_ROLES_ANYWHERE_DIRECTORY와 같은 폴더로 둔다. 갱신은 폴더 안의 파일을 원자적으로 바꾼다.
+# 인증서로 mTLS STS(sts.mtls.googleapis.com)에서 연합 토큰을 받아 수집 서비스 계정을 가장한다(iamcredentials.googleapis.com).
+# 자격증명은 web(UI) 서비스에 마운트하지 않는다.
+services:
+  api:
+    environment: &server-identity
+      CREMORE_SERVER_IDENTITY_CERT_FILE: /run/cremore-server-identity/certificate.pem
+      CREMORE_SERVER_IDENTITY_KEY_FILE: /run/cremore-server-identity/private.pem
+      # cert_manager | company_pki(회사 PKI 갱신 도구) | manual(관리자가 넣음 — 만료 전에 설치 진단이 알린다)
+      CREMORE_SERVER_IDENTITY_RENEWAL: ${SERVER_IDENTITY_RENEWAL:-manual}
+      # //iam.googleapis.com/projects/<번호>/locations/global/workloadIdentityPools/<풀>/providers/<이름>
+      CREMORE_GCP_X509_AUDIENCE: ${GCP_X509_AUDIENCE:?set the workload identity pool provider name}
+      CREMORE_GCP_X509_SERVICE_ACCOUNT: ${GCP_X509_SERVICE_ACCOUNT:?set the collector service account email}
+    volumes: &server-identity-mounts
+      - type: bind
+        source: ${SERVER_IDENTITY_DIRECTORY:?set an absolute protected server certificate directory}
+        target: /run/cremore-server-identity
+        read_only: true
+        bind: {create_host_path: false}
+  worker:
+    environment: *server-identity
+    volumes: *server-identity-mounts

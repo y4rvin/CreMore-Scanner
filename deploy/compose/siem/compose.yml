@@ -1,0 +1,60 @@
+# SIEM 내보내기(cremore-siem). 이 파일을 넣으면 나머지 스택과 함께 돌고 멈추면 스스로 재시작하므로
+# 사람이 없어도 이벤트가 SOC에 계속 닿는다.
+#
+#   docker compose -f docker-compose.yml -f deploy/compose/siem/compose.yml up -d
+#
+# 공유 서버에서는 공개 overlay(deploy/compose/reverse-proxy/compose.public.yml) 명령에 더한다.
+# 제한된 자기 역할로 SIEM outbox만 읽고(역할·권한: docker compose exec api python -m cremore.main_admin db-privileges siem)
+# 소스 자격증명·지문 키·관리자 토큰은 받지 않는다.
+# 그 역할의 비밀번호는 SIEM_DATABASE_URL에 넣지 않고 secrets/SIEM_POSTGRES_PASSWORD(DB 관리자가 정한 값, 0600)에 둔다.
+# 컨테이너는 그 파일만 /run/secrets/POSTGRES_PASSWORD로 받는다. 비었거나 자리표시면 시작하지 않는다.
+secrets:
+  SIEM_POSTGRES_PASSWORD:
+    file: ./secrets/SIEM_POSTGRES_PASSWORD
+
+services:
+  siem:
+    image: ${COMPOSE_PROJECT_NAME:-cremore}-python
+    restart: unless-stopped
+    command: [cremore-siem, --config, /run/cremore/siem.json]
+    user: "${CREMORE_UID:-65532}:${CREMORE_GID:-65532}"
+    environment:
+      SIEM_DATABASE_URL: ${SIEM_DATABASE_URL:?set a restricted SIEM database connection}
+      SIEM_HEARTBEAT_FILE: /tmp/cremore-siem.heartbeat
+      SIEM_HTTP_TOKEN: ${SIEM_HTTP_TOKEN:-}
+      SPLUNK_HEC_TOKEN: ${SPLUNK_HEC_TOKEN:-}
+      LOGSCALE_INGEST_TOKEN: ${LOGSCALE_INGEST_TOKEN:-}
+      SENTINEL_CLIENT_SECRET: ${SENTINEL_CLIENT_SECRET:-}
+      ELASTIC_API_KEY: ${ELASTIC_API_KEY:-}
+      DD_API_KEY: ${DD_API_KEY:-}
+      OCSF_GATEWAY_TOKEN: ${OCSF_GATEWAY_TOKEN:-}
+      SLACK_ALERT_WEBHOOK_URL: ${SLACK_ALERT_WEBHOOK_URL:-}
+      # 회사 CA(secrets/PRIVATE_CA — 비면 더하지 않는다): 회사 CA로 낸 목적지 인증서, sslmode=verify-full인 회사 PostgreSQL
+      CREMORE_EXTRA_CA_FILE: /run/secrets/PRIVATE_CA
+    secrets: [PRIVATE_CA, {source: SIEM_POSTGRES_PASSWORD, target: POSTGRES_PASSWORD}]
+    volumes:
+      - type: bind
+        source: ${SIEM_CONFIG_PATH:?set an absolute path to the SIEM destination JSON}
+        target: /run/cremore/siem.json
+        read_only: true
+        bind: {create_host_path: false}
+      # syslog_tls 목적지가 /etc/cremore-siem 아래에서 가리키는 CA·클라이언트 인증서.
+      - type: bind
+        source: ${SIEM_TLS_DIR:-./deploy/compose/siem/tls}
+        target: /etc/cremore-siem
+        read_only: true
+        bind: {create_host_path: false}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    ulimits: {core: 0}
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777"]
+    logging:
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+    networks: [default, db-internal]
+    # db를 직접 기다리지 않는다: 동봉 DB면 api가 db를 기다리고(docker-compose.yml), 회사 DB 설치(compose.management.yml)에는
+    # db 서비스가 없다. DB가 늦으면 내보내기는 실패로 끝나고 스스로 다시 시작한다
+    depends_on:
+      api: {condition: service_started}

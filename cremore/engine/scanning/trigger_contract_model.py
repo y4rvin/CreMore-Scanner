@@ -1,0 +1,12 @@
+"""트리거의 대기열 종류와 일정 기본값 계약."""
+from cremore.config import SCAN_FULL_DEFAULT_MINUTES, SCAN_FULL_START_MINUTE_UTC
+
+MAX_EVENT_KEYS = 256
+
+QUEUES = {"sqs": "queue_url"}
+
+
+FULL_SCAN_DEFAULT = SCAN_FULL_DEFAULT_MINUTES
+
+
+FULL_SCAN_START = SCAN_FULL_START_MINUTE_UTC

@@ -1,0 +1,73 @@
+# 송신 프록시(선택 구성, Envoy). 관리 서버가 HTTPS_PROXY로 보내는 HTTP CONNECT만 받아, 아래 허용 "호스트:포트"로만 터널을 연다.
+# 나머지 CONNECT와 다른 요청은 403이다. TLS는 관리 서버가 터널 안에서 직접 연다(이 프록시는 복호화하지 않는다).
+# 허용 호스트: 클라우드 SaaS·AWS의 고정 API 주소(연결 대상이 없어도 같은 것). 그 밖의 주소(AWS 지역 주소·자체 호스팅 서버·Okta 조직·
+# GitHub Actions 로그·찾은 키 확인 서비스)는 콘솔 설치 진단 '외부 통신 경로'의 허용 목록 그대로 "<호스트>:<포트>"로 더한다(포트까지 맞춰 본다 —
+# 443이 아닌 사내 서버는 그 포트, 예 "gitlab.example.com:8929"). 사내 서버에 직접 닿으면 더하지 말고 관리 서버의 NO_PROXY에 넣는다.
+# 바꾼 뒤에는 egress-proxy를 다시 띄운다.
+# 한계: 호스트 이름만 본다. 그 이름이 사설 주소로 풀리면(분할 DNS) 막지 않는다.
+static_resources:
+  listeners:
+    - name: management_egress
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 3128 }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: management_egress
+                # 머리글·본문은 남기지 않는다. CONNECT 대상과 결과만
+                access_log:
+                  - name: envoy.access_loggers.stdout
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.access_loggers.stream.v3.StdoutAccessLog
+                      log_format:
+                        text_format_source:
+                          inline_string: "%START_TIME% %REQ(:METHOD)% %REQ(:AUTHORITY)% %RESPONSE_CODE% %RESPONSE_FLAGS%\n"
+                route_config:
+                  name: allow_list
+                  virtual_hosts:
+                    - name: allowed
+                      domains:
+                        - "api.bitbucket.org:443"
+                        - "api.github.com:443"
+                        - "api.notion.com:443"
+                        - "bitbucket.org:443"
+                        - "gitlab.com:443"
+                        - "graph.microsoft.com:443"
+                        - "iam.amazonaws.com:443"
+                        - "login.microsoftonline.com:443"
+                        - "organizations.us-east-1.amazonaws.com:443"
+                        - "slack.com:443"
+                        - "sts.amazonaws.com:443"
+                      routes:
+                        - match: { connect_matcher: {} }
+                          route:
+                            cluster: saas
+                            upgrade_configs:
+                              - upgrade_type: CONNECT
+                                connect_config: {}
+                    - name: denied
+                      domains: ["*"]
+                      routes:
+                        - match: { connect_matcher: {} }
+                          direct_response: { status: 403 }
+                        - match: { prefix: "/" }
+                          direct_response: { status: 403 }
+                http_filters:
+                  - name: envoy.filters.http.dynamic_forward_proxy
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.dynamic_forward_proxy.v3.FilterConfig
+                      dns_cache_config: { name: saas, dns_lookup_family: V4_ONLY }
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    - name: saas
+      connect_timeout: 10s
+      lb_policy: CLUSTER_PROVIDED
+      cluster_type:
+        name: envoy.clusters.dynamic_forward_proxy
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.clusters.dynamic_forward_proxy.v3.ClusterConfig
+          dns_cache_config: { name: saas, dns_lookup_family: V4_ONLY }

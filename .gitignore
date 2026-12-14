@@ -1,0 +1,55 @@
+.env*
+!.env.example
+# Track the reverse proxy template with placeholders only.
+!deploy/compose/reverse-proxy/.env.public.example
+*.log
+.DS_Store
+web/node_modules/
+web/.next/
+web/tsconfig.tsbuildinfo
+# `next dev`와 `next build`가 이 파일을 서로 다르게 써서 추적하면 내용이 계속 오간다.
+# 두 명령 모두 이 파일을 만들고, 타입 검사는 이 파일 없이도 통과한다.
+web/next-env.d.ts
+# Rust 빌드 결과(로컬 cargo로 빌드했을 때. 검사 컨테이너는 Docker 볼륨에 둔다)
+/rust/target/
+coverage/
+!cremore/engine/coverage/
+!deploy/coverage/
+tmp/
+work/
+outputs/
+config*.local.json
+runs/
+# 로컬 자격증명 파일. 커밋하지 않는다.
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.local
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.db
+*.sqlite
+*.sqlite3*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.coverage
+
+# cremore-setup이 만드는 키 파일(키마다 하나). 커밋하지 않고 DB 백업과 따로 백업한다.
+secrets/
+# cremore-setup --backup이 만드는 복사본. 안전한 곳으로 옮긴 뒤 지운다
+secrets-backup*/

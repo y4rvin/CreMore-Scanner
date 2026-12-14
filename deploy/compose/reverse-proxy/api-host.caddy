@@ -1,0 +1,19 @@
+# 수집기 전용 8444 리스너. 이름을 site 주소에 두어 API_PUBLIC_HOST 인증서도 발급·선택한다.
+# 외부 443은 이 포트로만 전달한다. 콘솔은 443 리스너에만 있으므로 Host·SNI를 콘솔 이름으로
+# 바꿔도 이 포트의 관리 API에는 닿지 않는다.
+{$API_PUBLIC_HOST}:8444 {
+	import tls-{$PUBLIC_TLS:internal}
+	encode zstd gzip
+	@open path /api/v1/coverage/collector/* /api/v2/coverage/collector/* /healthz
+	handle @open {
+		request_header -Cookie
+		reverse_proxy api:8080
+	}
+	respond 404
+}
+
+# 다른 Host/SNI도 이 포트에서는 관리 사이트가 아니라 고정 404로 끝낸다.
+https://:8444 {
+	import tls-{$PUBLIC_TLS:internal}
+	respond 404
+}

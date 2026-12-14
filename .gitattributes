@@ -1,0 +1,14 @@
+# 줄 끝 정규화: 체크아웃한 OS와 상관없이 저장소의 소스는 LF다.
+* text=auto eol=lf
+*.go text eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+# Preserve the byte-exact upstream MIT catalog, including its final empty line.
+cremore/engine/detection/gitleaks_rules.toml whitespace=-blank-at-eof
+# 빌드 때 대는 upstream 패치 그대로: 빈 문맥 줄의 공백 한 칸은 diff 내용이다
+deploy/docker/*.patch -whitespace

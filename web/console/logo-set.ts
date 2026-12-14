@@ -1,0 +1,42 @@
+/* /logos 아래의 브랜드 로고 (API가 쓰는 id별, 파일은 /logos/{id}.svg)
+ * 공식 출처에서 받은 파일이고 출처는 public/logos/SOURCES.md에 있다(SVG가 아닌 원본은 logos.tsx의 MARKS). */
+
+/** id별 [표시 이름, solid]: solid 로고는 타일을 꽉 채운다 */
+export const BRANDS: Record<string, readonly [string, boolean?]> = {
+  algolia: ["Algolia"],
+  artifactory: ["JFrog Artifactory"],
+  channel_talk: ["Channel Talk"],
+  clickhouse: ["ClickHouse"],
+  deepgram: ["Deepgram"],
+  defined: ["Defined Networking"],
+  digitalocean: ["DigitalOcean"],
+  discord: ["Discord"],
+  doppler: ["Doppler"],
+  elevenlabs: ["ElevenLabs"],
+  flutterwave: ["Flutterwave"],
+  forgejo: ["Forgejo"],
+  gitea: ["Gitea"],
+  gitlab: ["GitLab"],
+  here: ["HERE"],
+  huggingface: ["Hugging Face"],
+  jfrog: ["JFrog"],
+  linear: ["Linear"],
+  mailchimp: ["Mailchimp"],
+  messagebird: ["MessageBird"],
+  mistral: ["Mistral AI"],
+  netlify: ["Netlify"],
+  npm: ["npm"],
+  okta: ["Okta"],
+  onepassword: ["1Password"],
+  openai: ["OpenAI", true],
+  planetscale: ["PlanetScale"],
+  prefect: ["Prefect"],
+  pulumi: ["Pulumi"],
+  scalingo: ["Scalingo"],
+  sourcegraph: ["Sourcegraph"],
+  stripe: ["Stripe"],
+  telegram: ["Telegram"],
+  tomtom: ["TomTom"],
+  // 탐지 규칙 vault-service-token·vault-batch-token의 SaaS·클라우드 id
+  vault: ["HashiCorp Vault"],
+};

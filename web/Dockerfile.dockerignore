@@ -1,0 +1,11 @@
+# web 이미지는 저장소 루트를 빌드 컨텍스트로 쓰고(compose와 CI가 주는 컨텍스트) web/만 들어간다.
+# 이 파일은 Python 빌드용으로 web을 빼는 루트 ignore 파일 대신 쓰인다.
+**
+!web/
+!web/**
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo

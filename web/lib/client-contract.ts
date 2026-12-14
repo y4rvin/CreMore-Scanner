@@ -1,0 +1,11 @@
+
+export const BACKEND_SCOPE_BODY_BYTES = 8 * 1024 * 1024;
+export const RULE_PATTERN_MAX = 1000;
+export const SCOPE_STRING_MAX = 4096;
+export const SCOPE_LIST_MAX = 20000;
+export const SCOPE_TOPIC_MAX = 1000;
+export const SCOPE_ROOT_MAX = 10000;
+export const SCOPE_CATALOG_PAGE_MAX = 200;
+export const SCOPE_DEFAULT_BYTES = 536870912000;
+export const SCOPE_DEFAULT_REQUESTS = 2000000;
+export const SCOPE_DEFAULT_SECONDS = 21600;

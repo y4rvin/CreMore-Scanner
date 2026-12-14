@@ -1,0 +1,233 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Reviewed vX.Y.Z tag to release from protected main"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: github.repository == 'y4rvin/CreMore-Scanner' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.source_sha }}
+      tag: ${{ steps.source.outputs.tag }}
+      version: ${{ steps.source.outputs.version }}
+      major_minor: ${{ steps.source.outputs.major_minor }}
+      stable: ${{ steps.source.outputs.stable }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Require a reviewed tag on main before registry or OIDC access
+        id: source
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo 'Expected a vX.Y.Z release tag' >&2
+            exit 1
+          fi
+          version="${RELEASE_TAG#v}"
+          major_minor="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          stable=true
+          [[ "$version" != *-* ]] || stable=false
+          git fetch --no-tags origin "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
+          source_sha="$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")"
+          git merge-base --is-ancestor "$source_sha" "$GITHUB_SHA" || {
+            echo 'Release tag must point to a commit already on main' >&2
+            exit 1
+          }
+          {
+            echo "source_sha=$source_sha"
+            echo "tag=$RELEASE_TAG"
+            echo "version=$version"
+            echo "major_minor=$major_minor"
+            echo "stable=$stable"
+          } >> "$GITHUB_OUTPUT"
+
+  images:
+    if: github.repository == 'y4rvin/CreMore-Scanner'
+    needs: [gate]
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # api와 worker는 같은 Python 이미지다(진입점은 배포가 고른다). 두 이름으로 모두 올려야
+          # 이전 판으로 되돌릴 대상이 남는다.
+          - component: api
+            context: .
+            file: Dockerfile
+            target: ""
+            platforms: linux/amd64
+          - component: worker
+            context: .
+            file: Dockerfile
+            target: ""
+            platforms: linux/amd64
+          - component: web
+            context: .
+            file: web/Dockerfile
+            target: ""
+            platforms: linux/amd64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.gate.outputs.source_sha }}
+      # 레지스트리 이름은 소문자여야 하지만 저장소 이름은 아닐 수 있다.
+      - name: Image name
+        env:
+          COMPONENT: ${{ matrix.component }}
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}-${COMPONENT}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: metadata
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=${{ needs.gate.outputs.version }}
+            type=raw,value=${{ needs.gate.outputs.major_minor }},enable=${{ needs.gate.outputs.stable }}
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: ${{ matrix.platforms }}
+          build-args: |
+            VERSION=${{ steps.metadata.outputs.version }}
+            GIT_SHA=${{ needs.gate.outputs.source_sha }}
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          provenance: mode=max
+          sbom: true
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+      # 서명하거나 배포 자산을 올리기 전에 레지스트리의 정확한 digest를 검사한다. PR 없이 태그만
+      # push한 경우에도 마찬가지다.
+      - name: Audit release image digest before signing
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker run --rm \
+            -e TRIVY_USERNAME -e TRIVY_PASSWORD \
+            -v "$RUNNER_TEMP/trivy-release:/root/.cache" \
+            aquasec/trivy:0.74.0@sha256:62b1e65e8869bc4b4c6aa4fa2b21595256c7c2f6018a9d9ad61caf87187c1969 image \
+            --image-src remote --scanners vuln --severity HIGH,CRITICAL \
+            --exit-code 1 --no-progress "$IMAGE@$DIGEST"
+      - uses: sigstore/cosign-installer@f713795cb21599bc4e5c4b58cbad1da852d7eeb9 # v3
+      - name: Keyless-sign image digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+      - uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: sbom-${{ matrix.component }}.spdx.json
+          artifact-name: sbom-${{ matrix.component }}.spdx.json
+      - uses: actions/attest-build-provenance@96b4a1ef7235a096b17240c259729fdd70c83d45 # v2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - name: Record signed release image
+        env:
+          COMPONENT: ${{ matrix.component }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}
+        run: |
+          mkdir -p release-image
+          node -e 'const fs = require("node:fs"), e = process.env; fs.writeFileSync("release-image/" + e.COMPONENT + ".json", JSON.stringify({component:e.COMPONENT,image:e.IMAGE,digest:e.DIGEST,sha:e.SOURCE_SHA}));'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-image-${{ matrix.component }}
+          path: release-image/${{ matrix.component }}.json
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.repository == 'y4rvin/CreMore-Scanner'
+    needs: [gate, images]
+    environment: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.gate.outputs.source_sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.23.4"
+      - name: Download signed image references from this run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'release-image-*' --dir release-images
+      - name: Prepare deployment artifacts
+        env:
+          SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}
+        run: node deploy/release.cjs "$GITHUB_REPOSITORY" "$SOURCE_SHA" release-images dist
+      - name: Download image SBOMs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'sbom-*.spdx.json' --dir release-sboms
+          for file in release-sboms/*/*.spdx.json; do cp "$file" dist/; done
+      # Kubernetes 차트: 이 릴리스의 서명 이미지 값으로 lint하고 태그 판으로 묶는다(러너에 Helm이 있다)
+      - name: Package Helm chart
+        env:
+          RELEASE_VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          helm lint --strict deploy/helm/cremore -f dist/helm-values.release.yaml \
+            --set management.consoleHost=console.example.invalid \
+            --set management.databaseUrl=postgresql+psycopg://cremore@db.example.invalid:5432/cremore \
+            --set-json 'networkPolicy.databaseEgress=[{"to":[{"ipBlock":{"cidr":"192.0.2.10/32"}}],"ports":[{"protocol":"TCP","port":5432}]}]'
+          helm package deploy/helm/cremore --version "$RELEASE_VERSION" --app-version "$RELEASE_VERSION" -d dist
+      # 릴리스 설명은 GitHub가 PR 목록으로 만들고, 그 앞에 릴리스 이미지로 설치하는 줄을 붙인다
+      - name: Write release install note
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const images = JSON.parse(fs.readFileSync('dist/release-images.json', 'utf8')).images;
+          fs.writeFileSync('dist/RELEASE_NOTES.md', 'Release installation: set `CREMORE_SETUP_IMAGE=' + images.worker + '` and include `compose.release.yml` in `COMPOSE_FILE`.\n');
+          NODE
+      - uses: sigstore/cosign-installer@f713795cb21599bc4e5c4b58cbad1da852d7eeb9 # v3
+      - name: Sign checksums binding the Compose, Helm and image references
+        run: |
+          (cd dist && sha256sum compose.release*.yml release-images.json helm-values.release.yaml cremore-*.tgz sbom-*.json > SHA256SUMS)
+          cosign sign-blob --yes --bundle dist/SHA256SUMS.bundle.json dist/SHA256SUMS
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.gate.outputs.tag }}
+        run: |
+          assets=(dist/compose.release*.yml dist/release-images.json dist/helm-values.release.yaml dist/cremore-*.tgz dist/sbom-*.json dist/SHA256SUMS dist/SHA256SUMS.bundle.json)
+          gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --generate-notes --notes-file dist/RELEASE_NOTES.md

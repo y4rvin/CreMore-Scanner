@@ -1,0 +1,22 @@
+# 변경 알림 전용 공개 주소 overlay(선택). compose.public.yml 뒤에 더한다.
+#
+#   Notion·Slack·사내 SVN → 바깥 HTTPS 443(HOOK_PUBLIC_HOST, 포트 없음) → 기존 앞단(부하 분산·NAT·방화벽 포트 전달)
+#     → 호스트 8443 → Caddy의 8443 리스너(TLS) → web:3000의 받기 입구 → api  (정확한 받기 경로만, 나머지는 404)
+#
+# 콘솔 사이트는 받기 경로를 닫으므로(hooks-host.caddy) 알림은 이 주소로만 받는다. 바깥에 여는 것은 HTTPS 443 하나이고,
+# 앞단이 그 443을 이 서버의 8443으로 잇는다(호스트 포트는 8443 그대로). 이 서버의 443(콘솔)은 회사 안에서만 연다.
+# 포트 변환만으로 TLS가 생기지 않는다: TLS는 8443 리스너가 끝내고, 앞단이 TLS를 끝내는 구성이면 8443으로도 HTTPS로 보낸다.
+# 바깥 서비스가 믿는 인증서가 필요하다(PUBLIC_TLS=files — 그 이름을 담은 회사·공인 인증서).
+# 8443 리스너에는 콘솔 사이트가 없어 Host·SNI를 콘솔 이름으로 바꿔 들어와도 콘솔에 닿지 않는다.
+#   docker compose -f docker-compose.yml -f deploy/compose/reverse-proxy/compose.public.yml \
+#     -f deploy/compose/reverse-proxy/compose.hooks-host.yml up -d
+
+services:
+  caddy:
+    environment:
+      HOOK_PUBLIC_HOST: ${HOOK_PUBLIC_HOST:?set HOOK_PUBLIC_HOST in .env}
+    # 이 서버의 사내 주소(CREMORE_BIND_ADDRESS)에만 연다 — 앞단이 그 주소의 8443으로 잇는다
+    ports:
+      - "${CREMORE_BIND_ADDRESS:?set CREMORE_BIND_ADDRESS to this server's internal IP}:8443:8443"
+    volumes:
+      - ./deploy/compose/reverse-proxy/hooks-host.caddy:/etc/caddy/sites/hooks-host.caddy:ro

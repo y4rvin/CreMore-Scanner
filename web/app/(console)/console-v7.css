@@ -1,0 +1,2542 @@
+/* 콘솔 디자인 규칙을 콘솔 기본 스타일(console.css) 위에 덮는다.
+   콘솔은 이 디자인 하나만 쓰므로 body 선택자 없이 html:root에 건다. 테마는 console.css와 같이 <html>의 data-theme을 따른다. */
+
+/* ---------- 토큰: 라이트(남색 상단 바)와 다크(무채색 차콜 + 연한 파랑) ---------- */
+:root{--bg:#f1f6ff;--logo-tile:#ffffff;--toast-bad:#ff8a95;--v6-red:#c8565b;--v6-orange:#e28d4f;--v6-yellow:#ebcd7c;--v6-green:#65b6a5;--v6-blue:#5b82b5;--v7-bar:#5c606b;--zebra:var(--surface-2);--zebra-hover:color-mix(in srgb,var(--surface-3) 70%,var(--surface-2));--gn-h:94px;--gn-bg:#1c3571;--gn-ink:#ffffff;--gn-muted:rgba(255,255,255,.76);--gn-line:rgba(255,255,255,.14);--gn-hover:rgba(255,255,255,.10);--gn-active:#8fb3ff;--gn-field:rgba(255,255,255,.08);--gn-field-line:rgba(255,255,255,.26);--vm-a:color-mix(in oklab,#1c3571,#ffffff 7%);--vm-b:color-mix(in oklab,#1c3571,#ffffff 14%);--vm-sel:color-mix(in oklab,#1c3571,#000000 20%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0a0a0c;--surface:#17171a;--surface-2:#1e1e22;--surface-3:#2a2a30;--rail:#101012;--rail-active:#26262c;--rail-ink:#b6b6be;--line:#26262a;--line-strong:#35353c;--ink:#ececef;--ink-2:#c9c9cf;--muted:#a3a3ac;--subtle:#86868f;--primary:#a8c8fa;--primary-ink:#1b1b1f;--primary-soft:#2f3747;--primary-line:#4b5c7c;--focus:rgba(168,200,250,.35);--logo-tile:#ffffff;--toast:#ececef;--toast-ink:#1b1b1f;--toast-bad:#c62f3e;--s1:#a8c8fa;--teal:#a8c8fa;--teal-soft:#2f3747;--v7-bar:#b9b9c3;--gn-bg:#0a0a0c;--gn-active:#a8c8fa;--vm-a:#141417;--vm-b:#1a1a1e;--vm-sel:#26262c}}
+:root[data-theme="dark"]{--bg:#0a0a0c;--surface:#17171a;--surface-2:#1e1e22;--surface-3:#2a2a30;--rail:#101012;--rail-active:#26262c;--rail-ink:#b6b6be;--line:#26262a;--line-strong:#35353c;--ink:#ececef;--ink-2:#c9c9cf;--muted:#a3a3ac;--subtle:#86868f;--primary:#a8c8fa;--primary-ink:#1b1b1f;--primary-soft:#2f3747;--primary-line:#4b5c7c;--focus:rgba(168,200,250,.35);--logo-tile:#ffffff;--toast:#ececef;--toast-ink:#1b1b1f;--toast-bad:#c62f3e;--s1:#a8c8fa;--teal:#a8c8fa;--teal-soft:#2f3747;--v7-bar:#b9b9c3;--gn-bg:#0a0a0c;--gn-active:#a8c8fa;--vm-a:#141417;--vm-b:#1a1a1e;--vm-sel:#26262c}
+/* 라이트 보조 글자색(탭 숫자 · 건수 · 안내 문구 · 상세 라벨 · '미확인' 값): 바탕(#f1f6ff) 4.53 · 흰색 4.92:1로 본문 기준(4.5)을 넘기고,
+   본문 보조색(--muted #5d6a80 5.47)보다는 옅게 둔다. 다크는 위 규칙이 우선 */
+:root{--subtle:#677183}
+:root{--brand-ink:#101b33;--brand-symbol:#1b52dd}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--brand-ink:#f4f7ff;--brand-symbol:#91b8ff}}
+:root[data-theme="dark"]{--brand-ink:#f4f7ff;--brand-symbol:#91b8ff}
+/* 색 토큰: 입력칸 바탕 · 다크 카드 테두리 · 라이트 카드 그라데이션 · 빛(두 테마 같은 값은 :root 한 곳) */
+:root{--field:var(--surface);--card-edge:var(--line);--card-top:#ffffff;--card-bottom:#f5f6f8;--glow:#ffffff;--gn-glow:#3a6bd8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--field:#1b1b1e;--card-edge:#141417}}
+:root[data-theme="dark"]{--field:#1b1b1e;--card-edge:#141417}
+
+/* ---------- 모서리: 9px 이상 → 4px, 5~8px → 3px(점 · 아바타 · 스위치 · 원형 단추는 그대로). 강도는 html:root로 유지 ---------- */
+html:root .seg,html:root .card,html:root .tile,html:root .tile-ic,html:root .rot-warn,html:root .control,html:root .filter-count,html:root .dh-logo,html:root .dtabs .count,html:root .banner,html:root .pc-ic,html:root .guide,html:root .menu,html:root .modal,html:root .safety,html:root .slack-preview,html:root .toast,html:root .pill,html:root .ig-feat-card,html:root .ig-consent,html:root .ig-consent ul,html:root .re-pick-row,html:root .re-from,html:root .re-adv,html:root .re-fmt,html:root .md-field,html:root .md-tok,html:root .dash-editbar,html:root .dash-grid.editing,html:root .org-node,html:root .rl-item,html:root .rl-fallback,html:root .ap-why,html:root .dd-kpi,html:root .gn-drop,html:root .sk-snippet,html:root .sk-summary{border-radius:4px}
+html:root :focus-visible,html:root .rail-item,html:root .icon-btn,html:root .seg button,html:root .ghost-btn,html:root .primary-btn,html:root .mini-toggle,html:root .conn-ic,html:root .logo,html:root .gauge-cap,html:root .rs-cell,html:root .rp-row,html:root .recent button,html:root .control .c-ic,html:root .search,html:root .fchip,html:root .applied-chip,html:root .st,html:root .vchip,html:root .tag,html:root .status-btn,html:root .use-chip,html:root .snippet,html:root .graph-box,html:root .zoom,html:root .level,html:root .rule,html:root .rc-state,html:root .rel-chip,html:root .menu-item,html:root .menu-search,html:root .field input,html:root .field select,html:root .field textarea,html:root #tip,html:root .cap,html:root .igs,html:root .ig-all,html:root .ig-opt,html:root .ig-cm,html:root .ig-select,html:root .logo-ph,html:root .danger-btn,html:root .rx,html:root .rxg,html:root .rxc,html:root .pager-size select,html:root .re-read,html:root .re-preview,html:root .re-scope button,html:root .vbar,html:root .layout-badge,html:root .dblock-bar,html:root .db-btn,html:root .team-chip,html:root .on-flag,html:root .ev-chip,html:root .ev-badge,html:root .rl-val,html:root .rl-fallback select,html:root .ar-static,html:root .ar-preview,html:root .gn-icon,html:root .gn-search,html:root .gn-group,html:root .gn-ditem,html:root .v6-num,html:root .v6-card,html:root .v6-lg,html:root .v6-rr{border-radius:3px}
+
+/* ---------- 상단 바: 첫 줄 52px(왼쪽 · 가운데 검색 · 오른쪽) + 화면 탭 42px ---------- */
+.gnav{position:sticky;top:0;z-index:45;background:var(--gn-bg);color:var(--gn-ink);border-bottom:1px solid var(--gn-line)}
+/* 통합 검색 창은 머리줄 안에 있어 머리줄 쌓임(45)에 갇힌다 — 연 동안은 머리줄을 열린 상세 창(46) 위로 올려 검색 창이 가려지지 않게 */
+.gnav:has(.gs-panel){z-index:96}
+/* 본문은 전체 폭. 양옆 공백은 상단 두 줄과 같은 --page-x(아래 '양 끝 맞춤') */
+.main{margin-left:0;padding-top:18px}
+.drawer{top:var(--gn-h)}
+.gn-row{display:flex;align-items:center;gap:6px;padding:0 20px;min-width:0}
+.gn-top{height:52px;gap:10px}
+.gn-tabs{height:42px;border-top:1px solid var(--gn-line);gap:22px;overflow-x:auto;scrollbar-width:none}
+.gn-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:3px;color:var(--gn-ink);flex:none}
+.gn-icon:hover,.gn-tab:hover{background:var(--gn-hover)}
+.gn-brand{display:inline-flex;align-items:center;gap:6px;flex:none;color:inherit}
+.gn-brand:hover{text-decoration:none}
+.gn-brand .brand-wordmark{color:var(--brand-ink)}
+.gn-brand .brand-mark{color:var(--brand-symbol)}
+.gn-sep{width:1px;height:20px;background:var(--gn-line);flex:none}
+.gn-search{flex:0 1 380px;margin:0 auto;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid var(--gn-field-line);background:var(--gn-field);border-radius:3px;color:var(--gn-muted);font-size:13.5px;min-width:0}
+.gn-search[aria-expanded="true"]{border-color:var(--gn-active)}
+.gn-right{display:flex;align-items:center;gap:6px;flex:none}
+.gn-left{display:contents}
+.gnav .icon-btn{color:var(--gn-ink)}
+.gnav .icon-btn:hover{background:var(--gn-hover)}
+.gnav .seg{background:var(--gn-field);box-shadow:inset 0 0 0 1px var(--gn-field-line)}
+.gnav .seg button{color:var(--gn-muted)}
+.gnav .seg button[aria-pressed="true"]{background:var(--gn-hover);color:var(--gn-ink);box-shadow:none}
+.gn-tab{height:100%;display:inline-flex;align-items:center;color:var(--gn-muted);font-size:14px;border-bottom:2px solid transparent;padding:0 2px;white-space:nowrap;flex:none}
+.gn-tab:hover{text-decoration:none}
+.gn-tab[aria-current="page"]{color:var(--gn-ink);border-bottom-color:var(--gn-active);font-weight:500}
+/* 검색칸을 늘 정가운데에: 왼쪽 · 가운데 · 오른쪽 세 칸 */
+@media (min-width:901px){
+  .gn-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,420px) minmax(0,1fr);gap:16px}
+  .gn-left{display:flex;align-items:center;gap:10px;min-width:0}
+  .gn-search{margin:0;width:100%}
+  .gn-right{justify-self:end}
+}
+@media (min-width:901px) and (max-width:1366px){.gn-top{grid-template-columns:minmax(0,1fr) minmax(220px,340px) minmax(0,1fr)}}
+@media (min-width:901px) and (max-width:1100px){.gn-top{grid-template-columns:minmax(0,1fr) minmax(200px,280px) minmax(0,1fr)}}
+/* 901~1035px에서 오른쪽 칸(1fr)이 단추 묶음(약 331px)보다 좁아 KO/EN · 테마 단추가 두 줄로 꺾여 상단 바(52px) 밖으로 68px까지 늘어났다
+   → 오른쪽 칸은 단추 묶음 폭 아래로 줄지 않게, 상단 바의 단추 묶음은 꺾지 않는다(이 구간에서 검색칸은 최대 64px 왼쪽으로 비켜 선다) */
+@media (min-width:901px) and (max-width:1100px){.gn-top{grid-template-columns:minmax(0,1fr) minmax(200px,280px) minmax(max-content,1fr)}}
+.gn-right .seg{flex-wrap:nowrap}
+/* 화면 탭 글자의 안쪽 2px를 고려해 본문과 정렬하고, 바깥 여백은 넓은 화면 28px · 좁은 화면 16px로 맞춘다. */
+.gn-tabs{padding-inline:26px}
+@media (max-width:720px){.gn-row.gn-tabs{padding-inline:14px}}
+@media (max-width:900px){.gn-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.gn-search{flex:none;margin-left:0;width:38px;padding:0;justify-content:center;border-color:transparent;background:none}.gn-search .clip{display:none}.gn-help{display:none}.drawer{left:0}}
+/* 600px 이하는 상단 바의 테마 단추 대신 도움말 메뉴의 테마 선택을 보인다(그래서 도움말 단추를 다시 보인다) */
+.me-theme{display:none}
+.me-theme-seg{display:flex;margin:4px 12px 8px}
+.me-theme-seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13px}
+@media (max-width:600px){.me-theme{display:block}.gn-help{display:grid}.gn-theme,.gn-top .gn-sep{display:none}.gn-row{padding:0 10px}.gn-top{gap:6px}.vm-a,.vm-b{width:50vw}}
+@media (max-width:900px){.gn-brand .brand-wordmark,.gn-left > .gn-sep{display:none}.gn-left{gap:6px}}
+
+/* ---------- 위치 표시: 묶음 › 화면 › 탭. 자리가 모자라면 묶음 → 화면 순서로 뺀다(c1 · c2) ---------- */
+.gn-path{flex:1 1 0;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font-size:14px;color:var(--gn-muted);white-space:nowrap}
+.gn-path > span,.gn-path > button{flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gn-path.c1 .gn-path-g,.gn-path.c1 .gn-path-g + .gn-path-sep,.gn-path.c2 .gn-path-g,.gn-path.c2 .gn-path-g + .gn-path-sep,.gn-path.c2 .gn-path-p,.gn-path.c2 .gn-path-p + .gn-path-sep{display:none}
+.gn-path-p{text-decoration:underline;text-decoration-color:color-mix(in oklab,currentColor,transparent 50%);text-underline-offset:3px;border-radius:3px}
+.gn-path-p:hover{color:var(--gn-ink);text-decoration-color:currentColor}
+.gn-path > .gn-path-t{flex:0 1 auto;min-width:0;color:var(--gn-ink);font-weight:600}
+.gn-path-sep{flex:none;opacity:.6}
+@media (max-width:600px){.gn-path{display:none}}
+/* 지금 화면 이름(.gn-path-t)이 먼저 줄어 넘침이 안 잡혀 묶음 · 화면을 빼지 않았다
+   → 1180px에서 지금 화면 이름이 한 글자만 남았다. 지금 화면 이름은 줄지 않게 두어(즐겨찾기 단추 자리 32px 남김)
+   묶음 → 화면 순서로 빼고, 다 빼고도 모자랄 때만 말줄임. c2(화면도 빼기)일 때 묶음도 빠지게(c1 규칙만 있어 c2에서 묶음이 다시 보였다) */
+.gn-path > .gn-path-t{flex-shrink:0;max-width:calc(100% - 32px)}
+.gn-path.c2 .gn-path-g,.gn-path.c2 .gn-path-g + .gn-path-sep{display:none}
+
+/* ---------- 전체 메뉴: 왼쪽 묶음 · 오른쪽 화면 ---------- */
+.vm-scrim{position:fixed;top:52px;left:0;right:0;bottom:0;background:var(--overlay);z-index:46}
+.vm{position:fixed;top:52px;left:0;bottom:0;z-index:47;display:flex;max-width:100vw;box-shadow:var(--shadow-pop)}
+.vm-a{width:250px;background:var(--vm-a);overflow-y:auto;overscroll-behavior:contain;padding:8px 0}
+.vm-b{width:290px;background:var(--vm-b);overflow-y:auto;overscroll-behavior:contain;padding:14px 0}
+.vm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 18px;color:var(--gn-ink);font-size:15px;font-weight:500;text-align:left;border-left:3px solid transparent}
+.vm-row .ic{flex:none;opacity:.9}
+.vm-row:hover{background:var(--gn-hover)}
+.vm-row.on{background:var(--vm-sel);border-left-color:var(--gn-active)}
+.vm-title{padding:4px 22px 12px;font-size:16px;font-weight:600;color:var(--gn-ink);border-bottom:1px solid var(--gn-line);margin:0 0 6px}
+.vm-item{display:block;width:100%;text-align:left;padding:10px 22px;color:var(--gn-muted);font-size:14.5px;border-left:3px solid transparent}
+.vm-item:hover{background:var(--gn-hover);color:var(--gn-ink);text-decoration:none}
+.vm-item.on{color:var(--gn-ink);background:var(--vm-sel);border-left-color:var(--gn-active)}
+
+/* ---------- 통합 검색: 검색칸 아래 창(화면 · 기능 · Credential · 구성원 · 서버 검색 묶음) ---------- */
+.gs-panel{position:fixed;z-index:95;background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow-pop);display:flex;flex-direction:column;max-height:min(72vh,600px);min-width:0;overflow:hidden}
+.gs-in{display:flex;align-items:center;gap:10px;padding:0 14px;height:48px;border-bottom:1px solid var(--line);color:var(--muted);flex:none}
+.gs-in input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;outline:none}
+.gs-body{overflow-y:auto;overflow-x:hidden;padding:6px;min-height:0;overscroll-behavior:contain}
+.gs-glabel{font-size:12px;color:var(--subtle);padding:10px 10px 4px}
+.gs-sep{height:1px;background:var(--line);margin:6px 4px}
+.gs-item{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:3px;text-align:left;color:var(--ink-2);min-width:0}
+.gs-item:hover{background:var(--surface-2)}
+.gs-item.on{background:var(--primary-soft)}
+.gs-ic{width:26px;height:26px;border-radius:3px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);flex:none}
+.gs-text{display:grid;gap:1px;min-width:0;flex:1}
+.gs-t{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.gs-s{font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+.gs-foot{flex:none;border-top:1px solid var(--line);padding:8px 14px;font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+
+/* ---------- Credential 관리 현황: 머리 · 지표 4칸 · 연동 필요 · 대응 현황 원형 · 조치 필요 노출 · 순위 막대 · 최근 발견 · 대응 상세 패널 ---------- */
+.rp-bar{display:flex;gap:2px;height:8px;border-radius:999px;overflow:hidden;margin:0 0 10px;background:var(--surface-3)}
+.rp-seg.bad,.rp-dot.bad{background:var(--crit)}
+.rp-seg.med,.rp-dot.med{background:var(--med)}
+.rp-seg.warn,.rp-dot.warn{background:var(--high)}
+.rp-seg.ok,.rp-dot.ok{background:var(--ok)}
+.rp-list{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.rp-row{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:7px;text-align:left;font-size:13.5px;color:var(--ink-2);min-width:0}
+button.rp-row:hover{background:var(--surface-2)}
+.rp-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.rp-label{flex:1;min-width:0;overflow-wrap:anywhere;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.rp-n{font-weight:600;color:var(--ink);white-space:nowrap}
+.rp-of{font-weight:400;color:var(--subtle);font-size:12.5px}
+.rp-chev{color:var(--subtle);flex:none}
+.rp-sub{margin:-2px 0 4px 24px}
+.rp-sub .link-btn{font-size:12.5px}
+.rp-awaiting{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:2px 0 8px 24px;
+  min-height:44px;padding:9px 12px;text-align:left;color:var(--primary);font-weight:600;
+  border-radius:10px;border:1px solid color-mix(in srgb,var(--primary) 24%,transparent);
+  background:color-mix(in srgb,var(--primary) 7%,var(--surface))}
+.rp-awaiting:hover{background:color-mix(in srgb,var(--primary) 13%,var(--surface))}
+.rp-awaiting svg{flex:none}
+.rp-awaiting svg:last-child{margin-left:auto}
+.rp-awaiting-name{width:0;margin-left:4px;color:var(--ink-2);font-size:13px;font-weight:500;flex:1;min-width:0}
+.tbl .cred-awaiting{display:flex;align-items:center;gap:2px;min-height:24px;font-size:12.5px;white-space:nowrap}
+@media(max-width:540px){.rp-awaiting{width:100%;margin-left:0}.rp-awaiting-name{display:none}}
+.dd-sec h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.recent{display:grid;gap:2px}
+.recent button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 6px;border-radius:7px;text-align:left}
+.recent button:hover{background:var(--surface-2)}
+.recent .t1{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .t2{font-size:12.5px;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent .r-text{display:block;min-width:0}
+.recent .t1,.recent .t2{display:block}
+.recent .t2{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:clip}
+.recent .t1{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.dd-sec{padding:14px 16px}
+.dd-sec h3{margin:0 0 10px;font-size:14px}
+/* 사실 칸 안의 여러 값: 글머리표·들여쓰기 없이 옆 칸 값과 같은 자리에서 시작 */
+.fact-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.dd-team{display:flex;gap:8px;align-items:center;flex:1 1 200px;min-width:0;text-align:left}
+.dd-note{margin:0;font-size:12.5px;color:var(--subtle);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.ev-cred .clip{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:keep-all}
+.ev-cred .logo{flex:none}
+.v6-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:6px}
+.v6-head h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-0.02em;min-width:0;overflow-wrap:anywhere}
+.v6-head-r{margin-left:auto;display:flex;gap:8px}
+.v6-applied{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.v6-row{display:grid;gap:14px;margin-bottom:14px}
+.exposure-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container main (max-width:700px){.exposure-pair{grid-template-columns:minmax(0,1fr)}}
+#dash-checks .check-single{grid-template-columns:minmax(0,1fr) auto;gap:11px 12px}
+#dash-checks .check-single .v6-rn{font-size:15px;font-weight:500;gap:9px}
+#dash-checks .check-single .v6-rv{display:contents}
+#dash-checks .check-single .v6-pct{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;font-size:14px;color:var(--muted);font-weight:500}
+#dash-checks .check-single .v6-pct b{font-size:22px;font-weight:600;color:var(--ink)}
+#dash-checks .check-single .v6-track{grid-column:1/-1;height:7px}
+#dash-checks .check-basis{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:8px;font-size:13px;color:var(--muted);margin-top:2px}
+#dash-checks .check-basis span{display:inline-flex;align-items:center;font-weight:500;color:var(--primary);white-space:nowrap}
+.v6-row3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v6-card{padding:18px 20px;border-radius:8px;min-width:0}
+.v6-h{display:flex;align-items:center;gap:6px;margin-bottom:12px;min-width:0;flex-wrap:wrap}
+.v6-h h2{margin:0;font-size:15px;font-weight:600}
+.v6-h .meta{margin-left:auto;font-size:13px}
+/* 대시보드 작은 글 한 단계 키움(글의 60%가 12~12.5px라 100%에서 다른 화면보다 작아 보였다) */
+.v6-head .meta,.recent .meta{font-size:13px}
+.v6-score-body{display:grid;justify-items:center;gap:12px}
+.v6-ring-wrap{position:relative;width:132px;height:132px}
+.v6-ring{width:132px;height:132px;display:block}
+.v6-ring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+.v6-ring-c b{font-size:28px;font-weight:500;line-height:1.1}
+.v6-ring-c span{font-size:12.5px;color:var(--muted)}
+.lc{padding:4px 14px 0 var(--lc-gutter,34px)}
+.lc-plot{position:relative;height:170px}
+.lc-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lc-grid{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.lc-grid em{position:absolute;right:calc(100% + 8px);top:-8px;white-space:nowrap;text-align:right;font-style:normal;font-size:12.5px;color:var(--subtle)}
+.lc-dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--surface);border:2px solid var(--primary)}
+.lc-dot.last{background:var(--primary)}
+.lc-x{position:relative;height:20px;margin-top:8px}
+.lc-x span{position:absolute;top:0;transform:translateX(-50%);font-size:12.5px;color:var(--subtle);white-space:nowrap}
+.v6-bar{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:var(--surface-3)}
+.v6-bar > span{cursor:default}
+.v6-bar > span:hover{filter:brightness(1.12)}
+.v6-bar .bad,.v6-lg .bad,.v6-track .bad{background:var(--v6-red)}
+.v6-bar .warn,.v6-lg .warn,.v6-track .warn{background:var(--v6-orange)}
+.v6-bar .med,.v6-lg .med,.v6-track .med{background:var(--v6-yellow)}
+.v6-bar .ok,.v6-lg .ok{background:var(--v6-green)}
+/* 낮음은 옅은 회청색 — 가장 덜 위험한 구간이 막대에서 가장 진한 색이었다(진한 색은 심각·높음에만) */
+.v6-bar .low,.v6-lg .low{background:color-mix(in srgb,var(--v6-blue) 45%,var(--surface-3))}
+.rp-seg.bad,.rp-dot.bad{background:var(--v6-red)}
+.rp-seg.med,.rp-dot.med{background:var(--v6-orange)}
+.rp-seg.warn,.rp-dot.warn{background:var(--v6-yellow)}
+.rp-seg.ok,.rp-dot.ok{background:var(--v6-green)}
+/* 진행 단계 막대는 목록 상태 칩과 같은 색: 검토 대기 주황 · 검토 중 파랑 · 조치 중 보라 */
+.rp-seg.pend,.rp-dot.pend{background:var(--v6-red)}
+.rp-seg.rev,.rp-dot.rev{background:var(--v6-yellow)}
+.rp-seg.act,.rp-dot.act{background:var(--v6-yellow)}
+.v6-legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px}
+.v6-lg{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;color:var(--muted);padding:2px 4px;margin-left:-4px;border-radius:6px}
+.v6-lg i{width:3px;height:14px;align-self:center;border-radius:2px;flex:none}
+.v6-lg b{font-size:15px;color:var(--ink);font-weight:600}
+.v6-lg:hover{background:var(--surface-2)}
+.v6-rank{display:grid;gap:4px}
+.v6-rr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center;text-align:left;padding:5px 6px;margin:0 -6px;border-radius:7px;min-width:0}
+.v6-rr:hover{background:var(--surface-2)}
+.v6-rn{display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:var(--ink-2)}
+.v6-rn .logo{flex:none}
+.v6-rv{display:grid;gap:3px;min-width:0}
+.v6-pct{font-size:13px;font-weight:600;color:var(--ink)}
+.v6-track{height:5px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.v6-track span{display:block;height:100%;border-radius:999px;min-width:0}
+.v6-more{margin-top:10px}
+.v6-vis{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.v6-recent-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+@container main (max-width:1000px){.v6-row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container main (max-width:700px){.v6-row3,.v6-recent-list{grid-template-columns:minmax(0,1fr)}}
+.rp-bar,.v6-bar,.v6-track,.v6-track span{border-radius:1px}
+.card,.tile,.v6-card{box-shadow:none}
+.v7-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:4px;margin:8px 0 14px}
+.v7-kpi{display:grid;gap:5px;align-content:start;padding:14px 18px 15px;border-left:1px solid var(--line);text-align:left;min-width:0}
+.v7-kpi:first-child{border-left:0}
+.v7-kpi:hover{background:var(--surface-2)}
+.v7-kpi-h{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.v7-kpi-h .ic{flex:none}
+.v7-kpi-h span{min-width:0;overflow-wrap:anywhere}
+.v7-kpi > b{font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-0.02em;color:var(--ink)}
+.v7-kpi-s{font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.v7-kpi-s b{font-weight:600}
+.v7-of{font-size:16px;font-weight:500;color:var(--muted);margin-left:1px}
+.v7-gaps{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:9px 16px;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.v7-gaps-h{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink);flex:none}
+.v7-gaps-h .ic{color:var(--med)}
+.v7-gaps-list{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1 1 320px;min-width:0}
+.v7-gap{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);text-align:left;min-width:0}
+.v7-gap span{min-width:0;overflow-wrap:anywhere}
+.v7-gap b{font-weight:600;color:var(--ink)}
+.v7-gap .ic,.v7-gap .logo{flex:none}
+.v7-gap .ic{color:var(--muted)}
+button.v7-gap:hover span{text-decoration:underline}
+.v7-gaps-go{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:13px}
+.v7-row{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:14px;align-items:stretch;margin-bottom:14px}
+.v7 .v6-score{display:flex;flex-direction:column}
+.v7 .v6-score-body{flex:1;align-content:center;padding:8px 0}
+.v7 .v6-rank{margin:0 -6px}
+.v7 .v6-rr{margin:0}
+.v7 .v6-rr{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.v7 .v6-rn .clip{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.v7 .v7-places{grid-template-columns:minmax(0,1fr) max-content max-content;column-gap:16px}
+.v7-places-head,.v7 .v7-places .v6-rr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:inherit;align-items:center;padding:8px 6px;text-align:right}
+.v7-places-head{font-size:12px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line)}
+.v7-places-head :first-child,.v7-places .v6-rn{text-align:left}
+.v7-places .v6-pct{font-size:15px}
+.v7 .v7-issuers .v6-rr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding-block:8px}
+.issuer-match{grid-column:1/-1;padding-inline-start:28px;color:var(--muted);font-size:12px;line-height:1.45}
+.location-group+.location-group{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.issuer-scope{margin-bottom:12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:13px}
+.issuer-scope .applied-chip{display:inline-flex;align-items:center;gap:6px}
+.history-active{display:flex;align-items:center;gap:4px;margin-top:4px;color:var(--muted);font-size:12px;word-break:keep-all}
+.history-active svg{color:var(--med);flex-shrink:0}
+.v7-places-count{display:inline-flex;justify-content:flex-end;align-items:center;gap:4px;color:var(--primary);font-size:13.5px;font-weight:500}
+.v7 .v6-lg i{width:9px;height:9px;border-radius:1px}
+.v6-h-go{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:13px}
+.v6-rn .v7-hot{margin-left:2px}
+.v7-card{padding:0;overflow:hidden}
+.v7-ch{display:flex;align-items:center;gap:6px;padding:18px 20px 0;min-width:0}
+.v7-ch h2{margin:0;font-size:15px;font-weight:600}
+.v7-open{display:flex;flex-direction:column}
+.v7-open-top{display:flex;align-items:flex-end;gap:10px 18px;flex-wrap:wrap;padding:14px 20px 10px}
+.v7-big{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;text-align:left;min-width:0}
+.v7-big b{font-size:44px;font-weight:500;line-height:1.1;letter-spacing:-0.03em;color:var(--ink)}
+.v7-big .v7-of{font-size:20px}
+.v7-big-l{font-size:15px;font-weight:500;color:var(--ink-2)}
+.v7-big-of{font-size:13px;color:var(--muted);padding-left:10px;border-left:1px solid var(--line-strong)}
+.v7-big-of b{font-size:15px;font-weight:600;color:var(--ink)}
+.v7-delta b{margin-left:2px}
+.v7-big:hover .v7-big-l{text-decoration:underline}
+.v7-delta{display:inline-flex;align-items:baseline;gap:5px;margin-left:auto;font-size:13px;color:var(--muted)}
+.v7-arrow{font-size:15px;font-weight:600;color:var(--ink)}
+.v7-delta.up .v7-arrow{color:var(--crit)}
+.v7-delta.down .v7-arrow{color:var(--ok)}
+.v7-open-risk{padding:2px 20px 14px}
+.v7-bar-h{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.v7-bar{height:8px}
+.v7-legend{margin-top:10px}
+.v7-open-chart{flex:1;padding:12px 20px 4px;border-top:1px solid var(--line);min-width:0}
+.v7-sub-h{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.v7-open-chart .lc-plot{height:150px}
+.v7-links{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:10px 20px 12px;border-top:1px solid var(--line);min-width:0}
+.v7-links .link-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.v7-links b{font-weight:600}
+.v7-hot{flex:none;font-size:11.5px;font-weight:600;line-height:17px;padding:0 5px;color:var(--crit);border:1px solid var(--crit-line);border-radius:2px}
+.v6-track .one{background:var(--v7-bar)}
+@container main (max-width:760px){.v7-row{grid-template-columns:minmax(0,1fr)}}
+@container main (max-width:1000px){.v7-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.v7-kpi:nth-child(3){border-left:0;grid-column:1 / -1}.v7-kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+@container main (max-width:700px){.v7-gaps-go{margin-left:0}.v7-delta{margin-left:0}}
+@container main (max-width:420px){.v7-kpis{grid-template-columns:minmax(0,1fr)}.v7-kpi{border-left:0}.v7-kpi+.v7-kpi{border-top:1px solid var(--line)}}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .v7-gaps{border-color:var(--card-edge)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .tile,:root:not([data-theme="light"]) .v7-gaps{border-color:var(--card-edge)}}
+.v7 .v6-ring-wrap,.v7 .v6-ring{width:224px;height:224px}
+.v7 .v6-ring-c b{font-size:38px}
+/* 가운데 글은 고리 안쪽 폭(약 150px)보다 좁게 두 줄로 — "노출 이력 52건 중 조치 완료 0"이 고리 선에 닿았다 */
+.v7 .v6-ring-c span{font-size:13.5px;max-width:124px;margin:0 auto;word-break:keep-all;text-wrap:balance;line-height:1.35}
+.v7 .v6-score-body{gap:16px}
+.v7-applied{height:28px;margin:4px 0 2px;flex-wrap:nowrap;align-items:center;min-width:0}
+.v7-applied .applied-chip{max-width:100%;min-width:0}
+.v7 > .banner{margin:0 0 14px}
+/* 좁은 폭: 추이 날짜가 겹치지 않게 하나씩 건너뛴다(8주 중 짝수 번째 = 이번 주를 포함해 남김) */
+@container main (max-width:520px){.lc-x span:nth-child(odd){display:none}}
+
+/* ---------- 타일(공통): 한 상자 안에 칸을 나눔. 넓으면 한 줄, 좁으면 6칸은 3+3 · 4칸은 2+2. 설명 i는 이름 옆 ---------- */
+.tiles{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+@container main (max-width:1100px){.tiles:has(> .tile:nth-child(5)){grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container main (max-width:700px){.tiles:has(> .tile:nth-child(4)){grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container main (max-width:480px){.tiles{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ic lb" "val val";column-gap:6px;row-gap:5px;align-items:center;align-content:start;padding:14px 18px 15px;margin:0 -1px -1px 0;border:0;border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);border-radius:0;box-shadow:none;background:transparent}
+.tile:hover{background:var(--surface-2)}
+.tile-static{cursor:default}
+.tile-static:hover{background:transparent}
+.tile-ic{grid-area:ic;width:auto;height:auto;background:transparent!important;color:var(--muted)!important}
+.tile-ic svg{width:15px;height:15px}
+.tile-text{display:contents}
+.tile-label{grid-area:lb;font-size:13px;color:var(--muted)}
+.tile-label .tile-i{margin:-2px 0 0 5px}
+.tile-value{grid-area:val;font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-0.02em}
+.tile-value .tile-of{font-size:16px}
+.tile-sub{grid-column:1/-1}
+.cred-tiles .tile[aria-pressed="true"]{border-color:var(--line-strong);box-shadow:inset 0 -2px 0 var(--primary);background:var(--primary-soft)}
+html:root .tile{border-radius:0}
+
+/* ---------- Credential 목록: 결과 줄(N건 표시 / 전체 M)과 열 폭 고정(필터를 바꿔도 열 위치가 그대로). 휴대폰 폭은 자동 폭 ---------- */
+.v7-rc{display:inline;font-size:13.5px;font-weight:500;color:var(--ink);margin-right:6px;white-space:nowrap}
+.v7-rc b{font-size:17px;font-weight:600;color:var(--primary);margin-right:1px}
+.v7-rc-of{color:var(--muted);font-weight:400}
+.tbl .list-value,.sub-tbl .list-value,#list-scroll .list-value{display:inline-block;min-width:0;max-width:min(100%,36ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+/* 칸을 똑같이 나누면 노출 위치 경로가 네 줄로 꺾였다 — 경로 칸을 넓히고 기한·위험은 좁게 */
+/* 자격증명 이름 칸이 175px로 좁아 "payments-stripe-live"도 잘렸다 — 이름 칸을 넓히고 경로 칸을 줄인다 */
+/* 고정 폭 표라 이름이 표를 늘리지 않는다 — 좁은 폭에서도 한 줄 말줄임(전체는 풍선). 휴대폰 폭은 이름 칸 20%가 14px만 남겨(담당 팀·처리 상태 열이 숨는다) 담당자 칸과 나눈다 */
+/* 고른 줄 칸: 카드 안 표의 첫 칸 왼쪽 여백(18px)과 오른쪽 여백(8px)이 40px 칸에서 28px 단추를 6px 밀어냈다 */
+.tbl .sel-cell{width:54px}
+/* 감사 기록: 날짜 칸(글자와 입력칸 사이), SaaS 이벤트의 수집 연결 단추(긴 이름은 말줄임) */
+.audit-date{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.audit-date input{height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface);color:var(--ink);font-size:13.5px}
+.audit-conn{display:block;max-width:min(100%,32ch);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:12.5px}
+#list-scroll .tbl{table-layout:fixed}
+#list-scroll .cred-cell,#list-scroll .cred-text{min-width:0}
+#list-scroll .cred-name{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+/* 목록 칸의 짧은 글자는 줄을 바꾸지 않는다: 좁아지면 말줄임(식별자 · 노출 위치), 전체 값은 풍선 · 상세에 있다 */
+#list-scroll .cred-hint,#list-scroll .cell-1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 활성 여부 칩(‘발급처 상태: 활성’)은 칸이 모자라면 칩 테두리 안에서 줄을 바꾼다(글자가 테두리 밖으로 나가지 않게) */
+#list-scroll td .vchip,.dh-row2 .vchip{white-space:normal;height:auto;min-height:24px;padding-block:2px;line-height:1.35;overflow-wrap:anywhere}
+#list-scroll .lc-where{width:124px}
+#list-scroll .lc-type{width:15%}
+#list-scroll .lc-risk{width:100px}
+#list-scroll .lc-verify{width:140px}
+#list-scroll .lc-expires{width:104px}
+/* 넓은 화면에서 출처 로고와 위치 수가 한 줄에 들어가도록 이름 열의 여유를 나눈다. */
+@container main (min-width:1101px){
+  #list-scroll .lc-where{width:clamp(144px,12%,168px)}
+  #list-scroll .lc-type{width:clamp(196px,17%,300px)}
+  #list-scroll .lc-expires{width:116px}
+}
+.cred-more .ic{transform:rotate(90deg)}
+.cred-history #list-scroll .lc-lastUsed{width:192px}
+.cred-history #list-scroll .lc-expires{width:155px}
+/* 사용 이력에서는 좁은 창에도 사용 시각과 만료일을 남긴다. */
+@container main (max-width:900px){
+  .cred-history #list-scroll :is(.lc-lastUsed,.lc-expires){display:table-cell;width:auto}
+  .cred-history #list-scroll .num{word-break:keep-all}
+}
+@container main (max-width:640px){
+  .cred-history #list-scroll :is(.lc-status,.history-status){display:none}
+  .cred-history #list-scroll :is(th,td){padding-inline:6px;font-size:12.5px}
+  .cred-history #list-scroll .lc-lastUsed{width:31%}
+  .cred-history #list-scroll .lc-expires{width:25%}
+}
+/* 만료까지 24시간 미만은 빨강, D-1~7은 노랑, D-8~30은 초록. 밝은 배경에서는 글자 대비를 높인다. */
+#list-scroll .exp-soon{--expiry-color:var(--ok);color:var(--expiry-color);color:light-dark(color-mix(in srgb,var(--expiry-color) 76%,var(--ink)),var(--expiry-color))}
+#list-scroll .exp-hour{--expiry-color:var(--crit);font-weight:600}
+#list-scroll .exp-week{--expiry-color:var(--med);font-weight:600}
+#list-scroll .exp-date{color:var(--ink-2)}
+#list-scroll .lc-status{width:140px}
+@container main (max-width:1100px){#list-scroll .lc-where{width:96px}#list-scroll .lc-risk{width:88px}#list-scroll .lc-verify{width:116px}#list-scroll .lc-status{width:124px}#list-scroll .lc-type{width:10%}}
+/* 표가 칸을 줄이는 폭에서는 고정 폭을 풀어 숨은 열 자리가 첫 열을 누르지 않게 한다 */
+@container main (max-width:900px){#list-scroll .tbl{table-layout:auto}}
+@container main (max-width:640px){#list-scroll .st{white-space:normal;height:auto;min-height:24px;padding-block:3px;line-height:1.35}#list-scroll .cred-hint,#list-scroll .cell-1{white-space:normal;overflow-wrap:anywhere}}
+
+/* 다크: 검색칸 · 입력칸 바탕을 카드보다 한 단계 어둡게 */
+:root[data-theme="dark"] .search,:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] .field .chip-input{background:var(--field)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .search,:root:not([data-theme="light"]) .field input,:root:not([data-theme="light"]) .field select,:root:not([data-theme="light"]) .field textarea,:root:not([data-theme="light"]) .field .chip-input{background:var(--field)}}
+
+/* 상세 패널은 본문을 줄이지 않고 그 위에 겹쳐 뜬다(.drawer는 고정 위치·z-index 35). 본문을 줄이면 목록 열이 숨고 찌그러진다 */
+/* 상세의 노출 위치 표: 원본 링크는 위치 아래 줄, 가린 값은 파일 아래 */
+/* 자격증명 목록의 처리 상태 칩: 영어 이름(Manually resolved · Accepted exception)이 1024px에서 칸 밖으로 넘치던 것 → 칸 안에서 줄바꿈 */
+#list-scroll td .st{white-space:normal;height:auto;min-height:24px;padding-block:3px;line-height:1.3}
+/* 상세 창이 열린 줄(줄을 차례로 누를 때 지금 어느 것을 보는지 몰랐다): 옅은 파랑 바탕 + 왼쪽 막대.
+   유리 테마는 표 칸 바탕을 투명으로 덮어써(console-glass.css) 그보다 앞서게 한다 */
+:root:root:root .tbl tbody tr[aria-selected="true"] td{background-color:color-mix(in srgb,var(--primary) 13%,transparent)!important}
+:root:root:root .tbl tbody tr[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 0 var(--primary)}
+/* 좁은 검사 대상 표는 셀 사이에도 간격이 있어 행 전체에 선택 표시를 그린다. */
+@media (max-width:900px){
+  :root:root:root .tbl.tg-tbl tbody tr[aria-selected] td{background:transparent!important;box-shadow:none}
+  .tg-tbl tr[aria-selected="true"]{background:color-mix(in srgb,var(--primary) 13%,transparent);box-shadow:inset 3px 0 0 var(--primary)}
+}
+/* 자격증명 목록 칸의 칩: 높이 24px·안쪽 여백 10px로 맞추고, 이름과 아래 줄·칩과 아래 글·노출 위치 로고 사이를 띄운다 */
+#list-scroll td :is(.pill,.tag){padding-inline:10px}
+#list-scroll td .pill{min-height:24px;padding-block:2px}
+/* 이름·아래 줄은 칸 폭 안에서 한 줄 말줄임(…), 전체는 풍선(긴 아래 줄이 칸 밖으로 나가 대응 담당자·유형 칸과 겹쳤다:
+   flex-start 정렬이라 줄을 바꾸지 않는 글이 글 길이만큼 늘어나 말줄임이 되지 않았다). 표가 고정 폭을 푸는 폭(900px 이하)에서는 이름이,
+   좁은 화면(640px 이하)에서는 아래 줄도 줄을 바꾼다(768px에서 긴 이름이 표를 3,982px로 늘렸다) */
+#list-scroll .cred-text{display:flex;flex:1 1 auto;flex-direction:column;align-items:stretch;gap:3px}
+#list-scroll .cred-text>*{min-width:0;max-width:100%}
+#list-scroll .cred-name.list-value{white-space:nowrap}
+@container main (max-width:900px){#list-scroll .cred-name.list-value{white-space:normal}}
+#list-scroll td .tag+.subtle{margin-top:5px}
+#list-scroll .where-cell{gap:8px}
+/* 노출 위치 칸(124px): 출처 로고 4개·곳 수·공개 꼬리표가 한 줄로 넘쳐 옆 위험도 칸을 덮었다.
+   로고는 조금 겹쳐 묶고, 곳 수·꼬리표 묶음은 자리가 없을 때만 다음 줄로 내린다(한 줄에 들어가는 줄은 모양 그대로) */
+#list-scroll .where-cell{flex-wrap:wrap;row-gap:6px;max-width:100%}
+#list-scroll .where-logos{display:inline-flex;align-items:center}
+#list-scroll .where-logos > * + *{margin-left:-5px}
+#list-scroll .where-more{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);color:var(--muted);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+#list-scroll .where-meta{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#list-scroll .where-cell .vis{margin-left:0}
+/* 완료 확인: 흰 카드를 하나씩 쌓지 않고 한 상자 안의 줄(점 · 항목 · 칩) */
+/* 담당자 추천: 누를 수 있는 후보 카드(마우스를 올리면 강조, 고르면 체크·테두리) */
+/* 사람 카드: 작은 회색 항목명 → 크고 진한 이름(소속은 옅게) → 근거 한 줄 */
+.pc-label{font-size:12.5px;font-weight:500;color:var(--muted)}
+.pc-name{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:16px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.pc-name.unknown{color:var(--muted)}
+.pc-sub{font-size:13px;font-weight:400;color:var(--muted)}
+/* 담당 확인·사용 목적 소명: 짧은 상태 칩과 옆 글(채널 · 회신 기한) 사이 8px */
+.pc-stat-v{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:6px;min-width:0}
+.pc-stat-v .resp{margin-top:0}
+/* 칸(Fact) 위계(항목명과 값이 구분되지 않았다): 항목명은 작은 회색 라벨, 값은 한 단계 크고 진하게.
+   공용이라 모든 상세 창·창의 칸에 함께 적용된다. 값 안의 보조 줄(.meta · .small · .subtle)은 보통 굵기 그대로 */
+.fact dt{font-size:12px;font-weight:500;color:var(--subtle)}
+.fact dd{font-size:14.5px;font-weight:500;color:var(--ink);line-height:1.45}
+.fact dd :is(.meta,.small,.subtle,.ig-sub,.person-sub){font-weight:400}
+.drawer :is(.card-head,.axis-head,.rc-head) :is(h2,h3){font-size:16px}
+/* 위험 분석 규칙 줄(이름은 risk-rule* — 탐지 룰 표의 .rule-row와 겹쳐 그 표가 깨졌다)(색 칩만으로는 무슨 기준인지 몰랐다): 효과 표시 · 이름 · 설명 한 줄, 누르면 근거 창 */
+.axis-desc{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.risk-rules{display:grid;gap:6px}
+.risk-rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;text-align:left;color:var(--ink);cursor:pointer}
+.risk-rule:hover{border-color:var(--line-strong);background:var(--surface-2)}
+.risk-rule.unknown{border-style:dashed}
+/* 규칙의 영향(위험 높임·낮춤·근거 없음): 바탕을 칠하지 않고 얇은 테 + 기본 글자, 색은 앞 아이콘에만(칩 규칙) */
+.risk-rule-fx{display:inline-flex;align-items:center;gap:5px;min-width:104px;padding:3px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;color:var(--ink-2)}
+.risk-rule.bad .risk-rule-fx .ic{color:var(--crit)}
+.risk-rule.warn .risk-rule-fx .ic{color:var(--high)}
+.risk-rule.good .risk-rule-fx .ic{color:var(--ok)}
+.risk-rule.unknown .risk-rule-fx{color:var(--muted)}
+.risk-rule-text{display:grid;gap:2px;min-width:0}
+.risk-rule-text b{font-size:14px;font-weight:600}
+.risk-rule-text span{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.risk-rule-go{color:var(--subtle)}
+/* 접근 관계 카드 머리·관계 그래프 판의 보기 전환(고른 칸이 바깥 틀보다 작게 들어가 보였다): 틀 안쪽 여백 없이 칸이 틀을 꽉 채우고,
+   옆 '애니메이션'은 같은 높이(36px)의 덜 튀는 토글(켜면 옅은 강조색) */
+html:root :is(.graph-card .card-head,.rg-bar) .seg{padding:0;gap:0;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);flex-wrap:nowrap}
+html:root :is(.graph-card .card-head,.rg-bar) .seg button{height:34px;padding:0 12px;border-radius:0}
+html:root :is(.graph-card .card-head,.rg-bar) .seg button:first-child{border-radius:9px 0 0 9px}
+html:root :is(.graph-card .card-head,.rg-bar) .seg button:last-child{border-radius:0 9px 9px 0}
+html:root :is(.graph-card .card-head,.rg-bar) .seg button+button{border-left:1px solid var(--line-strong)}
+html:root .rg-motion{height:36px}
+html:root .rg-motion[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary);border-color:var(--primary-line)}
+/* Audit Log 메모: 띄어쓰기 없는 긴 값(anchor=… mac=…)이 칸을 늘려 다른 칸 글자가 세로로 쌓이던 것 → 최대 폭에서 말줄임, 전체는 풍선 */
+.audit-note{display:block;max-width:clamp(160px,24vw,360px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 상세 창 하위 표 머리글도 본 목록처럼 한 줄(좁은 상세 창에서 '공개 범위'가 두 줄로 꺾이던 것, 표는 가로 스크롤 상자 안) */
+.sub-tbl th{white-space:nowrap}
+.inventory-scope{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.inventory-org-child{border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:12px}
+.link-btn.inventory-grants{display:flex;align-items:center;gap:4px;margin-top:4px}
+.exp-tbl .exp-open{display:flex;width:max-content;align-items:center;gap:3px;margin:4px 0 0 28px}
+.exp-tbl .snippet{display:block;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.exp-tbl .exp-masked{display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+
+/* ---------- 운영 상태 › 설치 진단: 한 줄 + 상세 보기 ---------- */
+.op-setup{margin-bottom:14px;padding:12px 16px}
+.placeholder+.op-setup{margin-top:14px}
+.op-setup-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0}
+.op-setup-t{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.op-setup-t b{color:var(--ink);font-weight:600}
+.op-setup-sum{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.op-setup-tg{margin-left:auto;display:inline-flex;align-items:center;gap:4px}
+.op-setup-list{margin-top:10px;border-top:1px solid var(--line)}
+.op-setup-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.op-setup-row:last-child{border-bottom:0}
+.op-setup-txt{display:grid;gap:4px;min-width:0}
+.op-setup-txt b{color:var(--ink);font-weight:500;font-size:14px}
+.op-setup-txt p{margin:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.op-setup-txt .link-btn{justify-self:start;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.op-setup .igs{white-space:normal;height:24px;min-height:24px;padding-block:0}
+
+/* 설정 카드의 제목과 첫 항목은 같은 왼쪽 여백을 쓴다. */
+.main[data-settings] .card-head:has(>h2){
+  min-height:56px;padding-block:9px;row-gap:8px
+}
+.main[data-settings] .card-head>h2{
+  font-size:18px;font-weight:650;line-height:1.4;letter-spacing:-.025em;color:var(--ink)
+}
+.main[data-settings] .card-head .md-actions{padding-top:0}
+.main[data-settings] .card-head:has(+.card-body){border-bottom:1px solid var(--settings-line)}
+.main[data-settings] .card-head+.card-body:not(.scan-panel){padding-top:16px}
+.main[data-settings] .card-body:not(.scan-panel)>:is(.set-row,.slack-live-control):first-child{padding-top:0}
+.main[data-settings] .card-body:not(.scan-panel)>:is(.set-row,.slack-live-control):last-child{padding-bottom:0}
+@media(max-width:650px){
+  .main[data-settings] .card-head>h2{font-size:17px}
+}
+
+/* 검사 시작 조건 */
+.scan-settings,#set-triggers{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.scan-settings{margin-top:14px}
+.scan-panel{padding-block:0}
+.scan-panel :is(.st-row,.set-row){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 23px;padding:16px 0;min-height:84px}
+.scan-panel .st-row:not(:first-child){border-top:1px solid var(--settings-line)}
+.st-row-t{min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px}
+.scan-panel :is(.st-row-t,.set-text)>b{font-size:16px;line-height:1.42;font-weight:650;color:var(--ink);letter-spacing:-.025em}
+.st-row-x{flex-basis:100%;font-size:14px;line-height:1.55;color:var(--settings-desc);text-wrap:pretty}
+.scan-panel .st-row>.igs{font-size:14px;font-weight:550}
+.scan-panel .st-row>.igs.ok{color:var(--ok)}
+.scan-panel .st-row>.ghost-btn{height:35px;padding:0 12px;border-radius:9px;gap:6px;font-size:14px}
+.scan-panel .set-text>p{max-width:60ch}
+.scan-panel .seg{margin:0}
+.scan-panel .set-warn{display:flex;align-items:center;gap:6px;font-size:13.5px;line-height:1.5;color:var(--settings-warning)}
+.scan-panel .set-warn svg{flex:none}
+.scan-panel>.meta{margin:0 0 16px}
+.set-grid.queue-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:16px 18px;margin:0;padding-bottom:19px;align-items:start}
+.queue-grid :is(.field,.set-check){margin:0;min-width:0}
+.queue-grid .set-check{grid-column:1/-1}
+.queue-grid .field :is(input,select){width:100%;min-width:0;height:39px}
+.queue-grid input[aria-invalid=true]{border-color:var(--settings-warning)}
+.queue-grid .subtle{font-size:13px;color:var(--settings-desc)}
+.nt-tg{display:inline-flex;align-items:center}
+.nt-panel{margin:0 0 18px;padding:17px;border:1px solid var(--settings-line);border-radius:11px;background:var(--surface-2);min-width:0}
+@media(max-width:780px){
+  .set-grid.queue-grid,.scan-panel .set-row{grid-template-columns:minmax(0,1fr)}
+  .scan-panel .set-row{gap:14px}
+  .scan-panel .seg{width:100%}
+}
+@media(max-width:650px){
+  .scan-panel :is(.st-row,.set-row){min-height:0;column-gap:9px}
+  .scan-panel .st-row-t{display:contents}
+  .scan-panel .st-row-t>b{grid-area:1/1;word-break:keep-all}
+  .scan-panel .st-row>:last-child{grid-area:1/2}
+  .scan-panel .st-row-x,.scan-panel .st-row-t .set-warn{grid-column:1/-1}
+  .scan-panel .set-text p br{display:none}
+  .scan-panel .st-row>.ghost-btn{height:32px;padding-inline:9px;font-size:13px}
+  .scan-panel .st-row>.igs{font-size:13.5px}
+}
+.nt-add{display:flex;align-items:flex-end;gap:8px 12px;flex-wrap:wrap}
+.nt-add .field{margin-top:0;flex:1 1 220px;min-width:0}
+.nt-add .primary-btn{flex:none;height:38px}
+.nt-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.nt-item{padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--surface);min-width:0}
+.nt-item-h{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.nt-item-h b{color:var(--ink);font-weight:500}
+.nt-item .igs{white-space:normal;height:auto;min-height:24px;padding-block:3px}
+.nt-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.nt-btns .ghost-btn{height:28px;padding:0 10px;font-size:12.5px;gap:5px}
+.nt-confirm{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:8px}
+.nt-panel .set-note{margin:10px 0 0}
+
+/* ---------- 북마크 · 최근 본 화면(사용자 계정에 저장): 위치 표시 옆 단추, 전체 메뉴 목록 ---------- */
+.gn-fav{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:4px;color:var(--gn-muted)}
+.gn-fav:hover{background:var(--gn-hover);color:var(--gn-ink)}
+.gn-fav[aria-pressed="true"]{color:var(--gn-ink)}
+.gn-fav[aria-pressed="true"] svg path{fill:currentColor}
+.vm-sep{height:1px;background:var(--gn-line);margin:8px 18px}
+.vm-cnt{margin-left:auto;font-size:12.5px;color:var(--gn-muted)}
+.vm-mark{display:flex;align-items:center;min-width:0}
+.vm-mark .vm-item{flex:1;min-width:0;display:grid;gap:2px}
+.vm-mark-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vm-mark-s{font-size:12px;color:var(--gn-muted);opacity:.8}
+.vm-x{flex:none;width:30px;height:30px;margin-right:12px;display:grid;place-items:center;border-radius:4px;color:var(--gn-muted)}
+.vm-x:hover{background:var(--gn-hover);color:var(--gn-ink)}
+.vm-time{flex:none;margin-right:18px;font-size:12px;color:var(--gn-muted);white-space:nowrap}
+.vm-empty{margin:8px 22px;color:var(--gn-ink);font-size:14px;display:grid;gap:6px}
+.vm-empty-s{font-size:12.5px;color:var(--gn-muted);display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.vm-clear{margin:10px 22px 0;font-size:13px;color:var(--gn-muted);text-decoration:underline;text-underline-offset:3px}
+.vm-clear:hover{color:var(--gn-ink)}
+/* 제목, 설명, 실제 동작에 영향을 주는 안내를 구분한다. */
+:root{--settings-desc:#505c70;--settings-line:color-mix(in srgb,var(--ink) 14%,transparent);--settings-warning:#994300}
+:root[data-theme=dark]{--settings-desc:#b9c2d0;--settings-warning:#ffbf79}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--settings-desc:#b9c2d0;--settings-warning:#ffbf79}}
+.set-state{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px;line-height:1.5;color:var(--settings-desc);overflow-wrap:anywhere}
+.set-state .igs{flex:none}
+.set-state .set-warn{color:var(--settings-warning)}
+.set-text>b,.slack-live-control>div>b,.alert-condition-row>div>b,.tg-auto .ig-sub>b{font-size:16px;line-height:1.42;letter-spacing:-.02em;font-weight:650;color:var(--ink)}
+.set-text>p,.slack-live-control p,.alert-condition-row p,.tg-auto .ig-sub>span,.set-note{
+  margin:5px 0 0;font-size:14px;font-weight:400;line-height:1.55;color:var(--settings-desc);word-break:keep-all;overflow-wrap:anywhere
+}
+.set-text>p{max-width:84ch}
+.set-text>b .info-dot,.st-row-t>b .info-dot{vertical-align:middle;color:var(--settings-desc)}
+.set-para{display:block}
+.set-para + .set-para{margin-top:4px}
+.verify-notice{display:block;border-left:3px solid var(--line-strong);padding:1px 0 1px 12px;margin-top:12px;font-size:13.5px;line-height:1.6}
+.verify-notice strong{color:var(--ink);font-weight:600;margin-right:6px}
+/* 사용 기록 안내는 한 문장이라 설명 글 너비(84ch)에 묶지 않는다 — 넓은 화면에서 문장 가운데서 끊기지 않게 */
+.set-text>p:has(.verify-notice){max-width:none}
+.set-row:has(>.switch){padding-block:18px}
+:is(.st-row,.set-row,.slack-live-control,.slack-channel-mode,.tg-events)>.switch{
+  width:45px;height:26px;margin-top:0
+}
+html:root :is(.st-row,.set-row,.slack-live-control,.slack-channel-mode,.tg-events)>.switch[aria-checked=false]{
+  background:#798291
+}
+:is(.st-row,.set-row,.slack-live-control,.slack-channel-mode,.tg-events)>.switch::after{
+  width:22px;height:22px;inset:2px auto auto 2px
+}
+:is(.st-row,.set-row,.slack-live-control,.slack-channel-mode,.tg-events)>.switch[aria-checked=true]::after{transform:translateX(19px)}
+@media(max-width:780px),(pointer:coarse){
+  :is(.st-row,.set-row,.slack-live-control,.slack-channel-mode,.tg-events)>.switch::before{content:"";position:absolute;inset:-9px 0}
+}
+.slack-live-control{align-items:flex-start;padding-block:15px}
+.slack-live-control+.slack-live-control{border-top:1px solid var(--settings-line)}
+.alert-condition-row{padding-block:15px}
+.alert-condition-row>div>b,.tg-auto .ig-sub>b{font-size:15px}
+.alert-condition-row p{font-size:13.5px}
+.set-row:has(>.seg){align-items:center}
+#set-local .card-head{flex-wrap:wrap;row-gap:8px}
+.storage-counts{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--settings-desc)}
+.storage-counts span{white-space:nowrap}
+.storage-counts b{margin-left:3px;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.storage-note{margin:12px 18px;font-size:14px;color:var(--settings-desc);overflow-wrap:anywhere}
+#set-local .set-tbl{table-layout:fixed}
+#set-local th:first-child{width:50%}
+#set-local th{background:var(--surface-2)}
+#set-local td{padding-block:13px;overflow-wrap:anywhere;white-space:normal;word-break:keep-all}
+#set-local .cred-name{display:inline-block;max-width:100%;vertical-align:middle;white-space:normal;line-height:1.45;font-weight:600}
+.storage-id{margin-top:3px;color:var(--settings-desc);font-size:12.5px;line-height:1.45;letter-spacing:.01em;overflow-wrap:anywhere}
+#set-local .igs{font-size:13px;font-weight:500}
+@container main (max-width:640px){
+  #set-local .card-head .right{flex-basis:100%;margin:0;justify-content:flex-start}
+  #set-local .set-tbl,#set-local tbody{display:block;min-width:0;width:100%}
+  #set-local thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #set-local tr:has(td[data-label]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 18px}
+  #set-local tr+tr{border-top:1px solid var(--settings-line)}
+  #set-local tr:has(td[data-label]) td{padding:0;min-width:0;height:auto;border:0;background:transparent!important}
+  #set-local td:first-child{grid-column:1/-1}
+  #set-local td[data-label]{font-size:13px}
+  #set-local td[data-label]::before{content:attr(data-label);color:var(--settings-desc);margin-right:7px}
+}
+.ops-health-tbl th,.set-tbl th{color:var(--ink-2);font-weight:500}
+.card:has(.ops-health-tbl) .card-head{align-items:center;row-gap:10px;flex-wrap:wrap}
+/* 위험도 기준: 설정 탭은 화면 이동, setting-options는 한 가지 판정 방식 선택 */
+.risk-content{container:risk/inline-size;min-width:0}
+.risk-method,.risk-heading,.risk-total,.risk-nomatch,.risk-rule-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.risk-method{gap:10px 20px}
+.risk-method .risk-heading{gap:6px}
+.risk-method .risk-mode{min-width:min(220px,100%);max-width:100%}
+.risk-method p.risk-help{margin:0;flex:1 1 290px}
+.risk-band+.risk-band,.risk-method+.risk-band,.risk-inactive,.risk-history{margin-top:18px;padding-top:18px;border-top:1px solid var(--settings-line)}
+.risk-band h3,.risk-method h3{margin:0;font-size:16px;font-weight:650;line-height:1.45;letter-spacing:-.02em;color:var(--ink)}
+.risk-origin,.risk-count{font-size:13px;color:var(--settings-desc);font-weight:500}
+.risk-origin{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:7px;background:var(--surface-2);font-size:12px}
+.risk-origin.changed{color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent)}
+.risk-help,.risk-guide p,.risk-nomatch{margin:5px 0 0;font-size:14px;line-height:1.55;color:var(--settings-desc);word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.risk-band .critical{--grade:var(--crit)}
+.risk-band .high{--grade:var(--high)}
+.risk-band .medium{--grade:var(--med)}
+.risk-band .low{--grade:var(--low)}
+.risk-inactive summary,.risk-guide summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;width:fit-content;max-width:100%;font-weight:550}
+.risk-content details>summary::before{align-self:center;margin-inline-end:1px}
+.risk-inactive>summary{flex-wrap:wrap;font-size:15px;min-height:30px}
+.risk-inactive>summary+.risk-band{margin-top:12px}
+.risk-guide summary{font-size:13px;color:var(--primary);min-height:28px}
+.risk-guide details p{padding:10px 14px;margin:2px 0 12px;background:var(--surface-2);border-radius:9px;color:var(--ink-2)}
+.risk-nomatch{margin-top:12px;color:var(--ink-2)}
+.risk-nomatch>span:last-child{flex:1 1 180px}
+.risk-total{margin-left:auto;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);gap:6px}
+.risk-total svg{color:var(--ok)}
+.risk-total.bad,.risk-total.bad svg,.risk-error{color:var(--crit);font-size:13px;font-weight:550}
+.risk-error{margin:8px 0 0}
+/* 위험도 기준 편집 창에서 본문만 스크롤한다. */
+.modal.wide.risk-editor{display:flex;flex-direction:column;overflow:hidden;min-width:0;padding:0;max-height:calc(100dvh - 48px)}
+.risk-editor-head,.risk-editor-body,.risk-editor .modal-foot{padding:18px 24px}
+body:has(.risk-editor) #toasts{bottom:104px;pointer-events:none}
+.risk-editor-head{flex:none;border-bottom:1px solid var(--settings-line)}
+.risk-editor-head h2{font-size:19px;font-weight:650}
+.risk-editor-head .risk-method{margin-top:14px}
+.risk-editor .risk-editor-body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:46px 10px}
+.risk-editor .modal-foot{flex:none;padding-block:14px;border-top:1px solid var(--settings-line);margin:0}
+.risk-editor .modal-foot button:first-child{margin-right:auto}
+.risk-editor .modal-foot button{justify-content:center;min-height:38px}
+.risk-editor .modal-foot .primary-btn{min-width:88px}
+.risk-editor .modal-foot .risk-error{margin:0;text-decoration:underline}
+@media(max-height:600px){
+  .risk-editor .risk-editor-head{padding-block:10px}
+  .risk-editor-head .risk-method{margin-top:7px}
+  .risk-editor .modal-foot{padding-block:8px}
+}
+@media(max-width:700px){
+  .scrim:has(.risk-editor){padding:8px;grid-template-columns:minmax(0,1fr)}
+  .modal.wide.risk-editor{max-height:calc(100dvh - 16px)}
+  .risk-editor-head,.risk-editor-body,.risk-editor .modal-foot{padding:14px}
+  .risk-editor .modal-foot{gap:6px}
+  .risk-editor .modal-foot button{padding-inline:10px}
+  .risk-editor .modal-foot .primary-btn{min-width:62px}
+  .risk-editor .modal-foot .risk-error{order:-1;width:100%}
+  .risk-method{gap:9px 12px}
+  .risk-method p.risk-help{flex-basis:100%}
+}
+@media(max-width:470px){
+  body:has(.risk-editor) #toasts{bottom:136px}
+  .risk-editor .modal-foot button:first-child svg{display:none}
+  .risk-method .risk-mode{width:100%}
+  .risk-editor .risk-method .risk-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+@media(max-height:460px){
+  .modal.wide.risk-editor{overflow:auto;display:block}
+  .risk-editor .risk-editor-body{overflow:visible}
+  .risk-editor .modal-foot{position:sticky;bottom:0;background:var(--surface);z-index:2}
+}
+
+/* 요소·비율은 항상 같은 열과 기준선에 맞춘다. 여러 줄이 되는 이름은 같은 행의 높이를 공유한다. */
+.risk-factor-grid,.risk-band.risk-level-band,.risk-table{border:1px solid var(--settings-line);border-radius:12px;margin-top:12px;background:var(--surface);overflow:clip}
+.risk-factor-grid,.risk-limits,.risk-number,.risk-calculation{font-variant-numeric:tabular-nums}
+.risk-factor-grid,.risk-level-band{--risk-cols:4;--num-w:78px;--result-w:60px;--cell-pad:16px;--field-pad:10px}
+.risk-factor,.risk-level-band{display:grid;grid-template-columns:repeat(calc(1 + var(--risk-cols)),minmax(0,1fr))}
+.risk-factor{background:linear-gradient(to right,var(--surface-2) 20%,transparent 20%)}
+.risk-factor+.risk-factor{border-top:1px solid var(--settings-line)}
+.risk-ratios{display:contents}
+.risk-weight,.risk-ratio{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:5px;min-width:0;
+  padding:10px var(--cell-pad);align-items:end;justify-items:start;line-height:20px;word-break:keep-all;overflow-wrap:anywhere}
+.risk-weight{background:var(--surface-2);font-size:14px;color:var(--ink)}
+.risk-weight>b,.risk-limits>div>b{font-weight:600}
+.risk-ratio{font-size:14px;font-weight:500;color:var(--ink-2);border-left:1px solid var(--settings-line)}
+.risk-ratio:nth-child(n+5){border-top:1px solid var(--settings-line)}
+.risk-ratio:nth-child(4n+5){grid-column:2}
+.risk-ratio:last-child:nth-child(4n+5){grid-column-end:-1}
+.risk-calculation{display:grid;grid-template-columns:var(--num-w) 16px var(--result-w);gap:5px;align-items:center;line-height:20px;color:var(--settings-desc);text-align:center}
+.risk-number{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:20px;font-size:13px;font-weight:500;color:var(--settings-desc)}
+.risk-number b,.risk-number input,.risk-points{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.risk-points{text-align:right;white-space:nowrap;color:var(--primary)}
+.risk-number.editable{width:fit-content;cursor:text;height:36px;background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 27%,transparent);
+  padding:0 var(--field-pad);border-radius:8px}
+.risk-number.editable:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--focus)}
+.risk-number.invalid{outline:2px solid var(--crit)}
+/* 가중치와 등급은 단위에 맞추고, 반영 비율은 자릿수에 관계없이 왼쪽부터 표시한다. */
+.risk-number input{width:calc(var(--num-w) - 2 * var(--field-pad) - 19px);min-width:0;height:100%;text-align:right;outline:none;border:0;background:transparent;padding:0;line-height:20px}
+.risk-number.editable>span{min-width:1em;text-align:left}
+.risk-number:not(.editable) b{font-size:16px;min-width:3ch;text-align:right}
+.risk-calculation .risk-number :is(b,input){min-width:0;text-align:left}
+.risk-calculation:has(.risk-number:not(.editable)){grid-template-columns:56px 16px var(--result-w)}
+.risk-band.risk-level-band{padding:0}
+.risk-level-band .risk-heading{padding:10px var(--cell-pad);background:var(--surface-2);align-content:start}
+.risk-level-band h3{font-size:14px;line-height:20px}
+.risk-level-band .risk-error{grid-column:1/-1;padding:0 var(--cell-pad) 10px}
+.risk-limits{display:contents}
+.risk-limits>div{display:grid;grid-template-rows:20px auto;gap:5px;align-items:center;justify-items:start;
+  border-left:1px solid var(--settings-line);padding:10px var(--cell-pad);min-width:0;font-size:14px;line-height:20px;color:var(--ink)}
+.risk-limits>div>b{display:flex;align-items:center;gap:8px}
+.risk-limits>div>b::before,.risk-grade .field::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--grade)}
+.risk-editor .risk-limits output{min-height:36px}
+.risk-editor .risk-limits output b{min-width:calc(var(--num-w) - var(--field-pad) - 18px);font-size:15px}
+@container risk (max-width:1020px){
+  .risk-factor-grid,.risk-level-band{--cell-pad:10px;--num-w:69px}
+  .risk-calculation{gap:2px}
+}
+@container risk (max-width:850px){
+  .risk-factor-grid,.risk-level-band{--risk-cols:2}
+  .risk-ratio:nth-child(2n+3){grid-column:2}
+  .risk-ratio:nth-child(n+3){border-top:1px solid var(--settings-line)}
+  .risk-factor{background:linear-gradient(to right,var(--surface-2) 33.333%,transparent 33.333%)}
+  .risk-level-band .risk-heading{grid-row:span 2}
+  .risk-limits>div:nth-child(n+3){border-top:1px solid var(--settings-line)}
+}
+@container risk (max-width:560px){
+  .risk-total{margin-left:0}
+  .risk-factor-grid,.risk-level-band{--num-w:67px;--result-w:56px}
+  .risk-calculation{grid-template-columns:var(--num-w) 14px var(--result-w)}
+  .risk-points{font-size:14px}
+  .risk-factor,.risk-level-band{grid-template-columns:repeat(2,minmax(0,1fr));background:var(--surface)}
+  .risk-weight{grid-column:1/-1;grid-row:auto;grid-template-columns:1fr auto;grid-template-rows:auto;align-items:center;padding:9px 12px}
+  .risk-ratio:nth-child(n){grid-column:auto}
+  .risk-ratio:nth-child(odd){border-left:none}
+  .risk-ratio:last-child:nth-child(4n+5){grid-column:1/-1}
+  .risk-level-band .risk-heading{grid-row:auto;grid-column:1/-1;border-bottom:1px solid var(--settings-line)}
+  .risk-limits>div:nth-child(odd){border-left:none}
+}
+@container risk (max-width:326px){
+  .risk-factor-grid,.risk-level-band{--cell-pad:5px;--num-w:60px;--result-w:51px;--field-pad:6px}
+  .risk-points{font-size:13px}
+  .risk-calculation{grid-template-columns:var(--num-w) 10px var(--result-w);gap:0}
+  .risk-calculation:has(.risk-number:not(.editable)){grid-template-columns:47px 10px var(--result-w);gap:1px}
+}
+@container risk (max-width:266px){
+  .risk-factor,.risk-level-band{grid-template-columns:1fr}
+  .risk-ratio:nth-child(n),.risk-limits>div{grid-row:auto;grid-template-columns:minmax(0,1fr) minmax(110px,max-content);
+    grid-template-rows:auto;align-items:center;gap:5px;border:0;border-top:1px solid var(--settings-line)}
+  .risk-limits>div:first-child{border-top:0}
+}
+
+/* 규칙 표 */
+.risk-table .risk-matrix{table-layout:fixed;min-width:0;width:100%}
+.risk-table .risk-matrix :is(th,td){padding:9px 14px;text-align:left;vertical-align:middle;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.risk-table .risk-matrix th{background:var(--surface-2);font-size:13px;font-weight:550;color:var(--ink-2)}
+.risk-table .risk-matrix th:first-child{width:76px}
+.risk-table .risk-matrix th:nth-child(5){width:29%}
+.risk-table .risk-matrix th:nth-child(6){width:100px}
+.risk-table .risk-matrix :is(th,td):first-child{text-align:center}
+.risk-table .risk-matrix tbody tr{cursor:default}
+.risk-table .risk-matrix td.num,.risk-table .risk-any{color:var(--settings-desc);font-size:13px}
+.risk-table .risk-picked{color:var(--ink);font-weight:500}
+/* 위험도 근거는 설정과 같은 요소 순서로, 상세 창의 가용 너비에 따라 재배치한다. */
+.risk-evidence{container-type:inline-size}
+.risk-evidence .risk-origin{color:var(--muted)}
+.risk-evidence .risk-origin.changed{color:var(--primary)}
+.risk-evidence .card-head{flex-wrap:wrap;row-gap:6px}
+/* 자격증명 상세. 탭과 본문은 서로 다른 크기의 상세 창에서도 같은 순서로 읽는다. */
+.credential-head{container:credential-head/inline-size}
+.credential-head .dh-badges{align-items:center}
+.credential-head .tag-toggle{font-size:12.5px;gap:5px;min-height:24px;white-space:nowrap}
+.credential-head .dh-tags .tag{max-width:100%;overflow-wrap:anywhere;white-space:normal;height:auto;min-height:24px}
+.credential-head .dh-tag-add{align-items:center}
+#drawer :is(.credential-head,.run-head) .dtabs{gap:26px;margin-top:12px;padding:0 2px;border-bottom:1px solid var(--line);overflow:visible}
+#drawer :is(.credential-head,.run-head) .dtabs button[aria-selected]{display:flex;align-items:center;justify-content:center;min-width:0;min-height:42px;padding:0 1px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;box-shadow:none;background:transparent;font-size:14px;font-weight:500;color:var(--muted)}
+#drawer :is(.credential-head,.run-head) .dtabs button[aria-selected=true]{color:var(--primary);border-color:var(--primary)}
+#drawer :is(.credential-head,.run-head) .dtabs button:hover{color:var(--primary)}
+#drawer :is(.credential-head,.run-head) .dtabs button .count{padding:0 5px;min-width:18px;line-height:18px;color:inherit;background:color-mix(in srgb,currentColor 9%,transparent)}
+@container credential-head (max-width:500px){
+  .credential-head .dh-top{gap:8px 12px}
+  .credential-head .dh-main{flex-basis:calc(100% - 64px)}
+  .credential-head .dh-actions{margin-left:auto}
+  .credential-head :is(.dh-tags,.dh-row2){margin-left:0;margin-top:6px}
+  #drawer .credential-head .dtabs{gap:6px;justify-content:space-between;margin:6px 0 0}
+  #drawer .credential-head .dtabs button[aria-selected]{font-size:13px;white-space:normal;flex:0 1 auto;gap:4px;line-height:1.2;word-break:keep-all}
+}
+@container credential-head (max-width:310px){
+  #drawer .credential-head .dtabs button[aria-selected]{font-size:12px}
+}
+.drawer-body.credential-detail{gap:14px;grid-template-columns:minmax(0,1fr)}
+.credential-sites,.credential-day ol{list-style:none;margin:0;padding:0}
+.credential-sites>li{padding:16px 18px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.credential-sites>li+li{border-top:1px solid var(--line)}
+.site-heading,.site-path{display:flex;align-items:center;gap:9px}
+.site-heading strong{min-width:0;font-size:15px;font-weight:600}
+.site-heading .vis{flex:none;margin-left:auto;font-size:12px;border-radius:6px;padding:3px 8px;background:var(--surface-2);color:var(--ink-2)}
+.site-heading .vis-public{background:color-mix(in srgb,var(--crit) 10%,transparent);color:var(--crit)}
+.site-heading .vis-org{background:color-mix(in srgb,var(--med) 11%,transparent);color:color-mix(in srgb,var(--med) 65%,var(--ink))}
+.site-path{font-size:14px;flex-wrap:wrap;gap:4px 10px;margin-top:9px}
+.site-path a{font-weight:500;color:var(--primary)}
+.site-path a:hover{text-decoration:underline}
+.site-path .num{font-size:13px;color:var(--muted)}
+.credential-sites .snippet{max-width:100%;overflow-wrap:anywhere}
+.site-dates{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+.site-dates>div{flex:1 1 135px;min-width:0}
+.site-dates dt,.remed-meta dt{font-size:12.5px;font-weight:500;color:var(--muted)}
+.site-dates dd,.remed-meta dd{font-variant-numeric:tabular-nums;font-size:14px;font-weight:500;margin:4px 0 0;color:var(--ink)}
+.site-note{margin:13px 0 0;font-size:13px;display:flex;gap:7px;align-items:baseline;--site-state:var(--med);color:color-mix(in srgb,var(--site-state) 62%,var(--ink))}
+.site-note.cleared{--site-state:var(--ok)}
+.site-note::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--site-state);flex:none}
+.credential-facts .facts{display:block;margin:0}
+.credential-facts .facts .fact{display:grid;grid-template-columns:minmax(94px,23%) minmax(0,1fr);gap:6px 12px;padding:12px 18px;align-items:center;border-top:1px solid var(--line)}
+.credential-facts .facts .fact dt{margin:0;font-size:14px;color:var(--ink-2);line-height:1.4}
+.credential-facts .facts .fact dd{font-size:14px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.credential-facts .fact .subtle{color:var(--muted)}
+.risk-group{padding:14px 18px}
+.risk-group+.risk-group{border-top:1px solid var(--line)}
+.risk-group h4,.remed-comment h4{margin:0;font-size:14px;font-weight:600}
+.risk-group .risk-rules{display:grid;gap:7px;margin-top:9px}
+.remed-record{padding:6px 18px 14px;font-size:14px}
+.remed-meta{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:baseline;gap:8px 14px;margin:0 0 14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.remed-meta dd{margin:0;overflow-wrap:anywhere}
+.remed-comment{display:flex;align-items:center;justify-content:space-between}
+.remed-record .comment-text{margin:6px 0 0;font-size:14px;line-height:1.55;white-space:pre-wrap;color:var(--ink-2)}
+.remed-note{margin:0 18px;font-size:13px;color:var(--muted)}
+.credential-day h4{font-size:13px;font-weight:600;margin:0;padding:9px 18px;background:color-mix(in srgb,var(--surface-2) 55%,transparent);color:var(--ink-2)}
+.credential-day ol{padding-inline:18px}
+.credential-day li{display:grid;grid-template-columns:54px minmax(0,1fr) fit-content(32%);gap:12px;align-items:start;padding-block:12px;font-size:14px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.credential-day li+li{border-top:1px solid var(--line)}
+.credential-day time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:23px}
+.credential-day strong{font-weight:600}
+.credential-day p{margin:3px 0 0;color:var(--ink-2);font-size:13px;white-space:pre-wrap}
+.event-actor{justify-self:end;max-width:100%;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;color:var(--ink-2);background:var(--surface-2)}
+.event-actor.operator{color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent)}
+@container drawer (max-width:540px){
+  .site-dates{display:grid}
+  .site-dates>div,.credential-facts .facts .fact{display:grid;grid-template-columns:90px minmax(0,1fr);gap:6px 12px;align-items:baseline}
+  .site-dates dd{margin-top:0}
+  .remed-meta{grid-template-columns:auto minmax(0,1fr)}
+  .credential-day li{grid-template-columns:38px minmax(0,1fr);gap:6px 12px}
+  .event-actor{grid-column:2;justify-self:start}
+  .credential-detail .rc-head h3{flex-basis:120px}
+}
+
+/* 자격증명 위험 분석 · 상세 창 너비를 기준으로 근거만 다음 줄로 옮긴다. */
+.exposure-stages{container-type:inline-size}
+:root:root .drawer .exposure-stages.card tbody tr:nth-child(even) td{background-color:transparent!important}
+.exposure-stages table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px;line-height:1.5}
+.exposure-stages :is(th,td){padding:11px 18px;text-align:left;vertical-align:middle;border-top:1px solid var(--line);overflow-wrap:anywhere;word-break:keep-all}
+.exposure-stages thead{background:color-mix(in srgb,var(--surface-2) 55%,transparent)}
+.exposure-stages thead th{padding-block:8px;color:var(--muted);font-weight:500;font-size:12.5px}
+.exposure-stages thead th:first-child{width:24%}
+.exposure-stages thead th:nth-child(2){width:25%}
+.exposure-stages tbody th{color:var(--ink);font-weight:500}
+.exposure-stages tbody th span{display:flex;gap:9px;align-items:center}
+.exposure-stages tbody th svg{color:var(--muted);flex:none}
+.exposure-stages td:last-child{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums}
+.stage-result{--stage-color:var(--muted);display:inline-flex;align-items:center;gap:7px;max-width:100%;border-radius:6px;padding:3px 9px;background:color-mix(in srgb,var(--stage-color) 9%,transparent);font-size:13px;font-weight:500;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.stage-result::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--stage-color);flex:none}
+.stage-result[data-tone="alert"]{--stage-color:var(--crit)}
+.stage-result[data-tone="warn"]{--stage-color:var(--med)}
+.stage-result[data-tone="ok"]{--stage-color:var(--ok)}
+.stage-result[data-tone="info"]{--stage-color:var(--primary)}
+.stage-result[data-tone]{color:color-mix(in srgb,var(--stage-color) 62%,var(--ink))}
+@container (max-width:580px){
+  .exposure-stages table,.exposure-stages tbody{display:block}
+  .exposure-stages thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .exposure-stages tbody tr{display:grid;grid-template-columns:minmax(0,1fr) fit-content(52%);align-items:center;gap:4px 8px;border-top:1px solid var(--line);padding:12px 14px}
+  .exposure-stages tbody :is(th,td){padding:0;border:0}
+  .exposure-stages tbody td:last-child{grid-column:1/-1;margin-inline-start:25px;color:var(--muted)}
+}
+
+.evidence-body{padding:0 18px 18px;color:var(--ink-2);font-size:13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.evidence-method,.evidence-note,.evidence-total{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.evidence-body strong{color:var(--ink);font-weight:600}
+.evidence-method{min-height:56px;padding:12px 0;color:var(--muted)}
+.evidence-method>strong{font-size:14px}
+.evidence-total,.evidence-rule{margin-inline-start:auto}
+.evidence-total b{font-size:20px;font-weight:600;color:var(--ink);line-height:1.3}
+.evidence-method .evidence-rule{font-size:13px;color:var(--primary)}
+.evidence-table{width:100%;border-spacing:0;border-collapse:separate;border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;color:inherit;font-size:inherit}
+.evidence-table :is(th,td){text-align:left;padding:12px;vertical-align:middle}
+.evidence-table thead th{padding-block:9px;background:var(--surface-2);font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
+.evidence-table tbody :is(th,td){border-top:1px solid var(--line)}
+/* 공통 표의 짝수 행 배경은 이 표에서 행 머리글까지 연속해서 칠한다. */
+:root:root .risk-evidence.card .evidence-table tbody tr:nth-child(even) td{background-color:transparent!important}
+.risk-evidence .evidence-table tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 42%,transparent)}
+.evidence-table tbody th{width:19%;font-weight:500;color:var(--ink-2)}
+.evidence-result{width:46%}
+.evidence-result strong,.evidence-result>span{display:block}
+.evidence-result>span{color:var(--muted);font-size:12.5px;margin-top:3px}
+.evidence-choice{color:var(--subtle)}
+.evidence-choice.picked{color:var(--primary);font-weight:500}
+.evidence-choice>span{display:flex;align-items:flex-start;gap:6px}
+.evidence-choice svg{flex:none;margin-top:3px}
+.evidence-calc,.evidence-points{font-variant-numeric:tabular-nums;white-space:nowrap}
+.evidence-calc>span{display:inline-grid;grid-template-columns:minmax(3.3em,max-content) 1.3em max-content;align-self:flex-start;text-align:left}
+.evidence-calc span span{color:var(--muted)}
+.evidence-points strong{font-size:14px}
+.evidence-bands{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:14px 0 0;padding:0}
+.evidence-bands li{padding:8px 12px;border-radius:9px;border:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.evidence-bands li[aria-current]{background:color-mix(in srgb,var(--primary) 7%,var(--surface));border-color:var(--primary)}
+.evidence-bands li span{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.evidence-bands .band-dot{width:7px;height:7px;border-radius:50%}
+.evidence-bands .band-critical{background:var(--crit)}.evidence-bands .band-high{background:var(--high)}
+.evidence-bands .band-medium{background:var(--med)}.evidence-bands .band-low{background:var(--low)}
+.evidence-note{margin-top:14px;color:var(--muted);font-size:12.5px;gap:5px 8px}
+.evidence-note strong{font-weight:500}
+.evidence-note.held{padding:10px 12px;background:var(--surface-2);border-radius:9px}
+@container (max-width:580px){
+  .evidence-body{padding:0 14px 14px}
+  .evidence-method>span:first-child{display:none}
+  .evidence-table,.evidence-table tbody{display:block}
+  .evidence-table thead{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  .evidence-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:12px}
+  .evidence-table tbody tr+tr{border-top:1px solid var(--line)}
+  .evidence-table tbody :is(th,td){border:0;padding:0;width:auto;white-space:normal}
+  .evidence-table tbody th,.evidence-result,.evidence-choice{grid-column:1/-1}
+  .evidence-table tbody th{font-size:12px;color:var(--muted)}
+  .evidence-table td[data-label]{display:flex;gap:5px;flex-direction:column}
+  .evidence-table .evidence-points{min-width:4.8em}
+  .evidence-table td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:11.5px;font-weight:400}
+  .evidence-table td.evidence-choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+  .evidence-bands{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.risk-table .risk-matrix-edit :is(th,td){padding:6px}
+.risk-table .risk-matrix-edit th{padding-block:10px}
+.risk-table .risk-matrix-edit th:first-child{width:110px}
+.risk-table .risk-matrix-edit th:nth-child(5){width:24%}
+.risk-table .risk-matrix-edit th:nth-child(6){width:125px}
+.risk-table .risk-matrix-edit th:last-child{width:48px}
+.risk-matrix-edit .field{margin:0;min-width:0;position:relative}
+.risk-matrix-edit .field>label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.risk-matrix-edit .field :is(.multi-select,select),.risk-rule-tools .field select{
+  min-height:36px;border-radius:8px;padding:7px 9px;font-size:13.5px;gap:3px;line-height:1.4;color:var(--ink);border-color:var(--settings-line)}
+.risk-matrix-edit .multi-select>span{white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+.risk-matrix-edit .risk-any .multi-select{color:var(--settings-desc)}
+.risk-matrix-edit .risk-picked .multi-select{border-color:var(--line-strong);font-weight:500}
+.risk-grade .field::before{position:absolute;left:10px;top:calc(50% - 4px);pointer-events:none}
+.risk-matrix-edit .risk-grade .field select{padding-left:24px;font-weight:550}
+.risk-rule-head,.risk-rule-tools .field{display:flex;align-items:center;gap:4px;margin:0}
+.risk-rule-head b{min-width:2em;font-weight:600}
+.risk-rule-head .icon-btn{width:28px;height:30px}
+.risk-rule-tools{margin-block:12px;justify-content:space-between}
+.risk-rule-tools .field{gap:10px;flex-wrap:wrap}
+.risk-rule-tools .field select{width:auto;min-width:106px}
+.risk-rule-tools .field label{margin:0;font-size:14px}
+@container risk (max-width:900px){
+  .risk-table{border:none;background:none;border-radius:0}
+  .risk-table :is(.risk-matrix,tbody){display:block}
+  .risk-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .risk-table .risk-matrix tr{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding:12px;background:var(--surface);border:1px solid var(--settings-line);border-radius:12px}
+  .risk-table .risk-matrix tr+tr{margin-top:10px}
+  .risk-table .risk-matrix tr td{width:auto;height:auto;min-width:0;border:0;padding:0;background:transparent!important;text-align:left}
+  .risk-table .risk-matrix td[data-label]::before{display:block;content:attr(data-label);font-size:12px;color:var(--settings-desc);margin-bottom:4px;font-weight:500}
+  .risk-table .risk-matrix td:first-child{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+  .risk-table .risk-matrix td:first-child::before{margin:0}
+  .risk-table .risk-matrix td:nth-child(6){position:absolute;top:9px;right:12px}
+  .risk-table .risk-matrix td:nth-child(6)::before{display:none}
+  .risk-table .risk-matrix-edit td:nth-child(6){right:53px;min-width:104px}
+  .risk-table .risk-matrix-edit td:nth-child(7){position:absolute;right:10px;top:11px}
+  .risk-table .risk-matrix-edit td:first-child{min-height:33px}
+  .risk-table .risk-matrix-edit td:first-child::before{display:none}
+}
+@container risk (max-width:340px){
+  .risk-table .risk-matrix-edit tr{grid-template-columns:1fr}
+  .risk-table .risk-matrix-edit td:nth-child(6){position:static}
+  .risk-table .risk-matrix-edit td:nth-child(6)::before{display:block}
+}
+.risk-history>.meta,.risk-history>.table-wrap{margin:12px 0 0}
+.risk-history>.meta{font-size:13px;color:var(--settings-desc)}
+.risk-history .tbl{min-width:0;table-layout:fixed}
+.risk-history th:first-child{width:21%}
+.risk-history th:nth-child(2){width:17%}
+.risk-history .tbl tbody tr{cursor:default}
+.risk-history td{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+@container main (max-width:760px){
+  .risk-history .tbl,.risk-history tbody{display:block;width:100%}
+  .risk-history thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .risk-history tbody tr{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--settings-line)}
+  #set-risk .risk-history td{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;padding:0;border:0;height:auto;font-size:13px;background:transparent!important}
+  .risk-history td::before{content:attr(data-label);color:var(--settings-desc);font-weight:500}
+}
+.audit-date{color:var(--ink-2);font-weight:500}
+.audit-date input{border:1px solid var(--settings-line);border-radius:8px;padding-inline:10px;font:inherit;background:var(--surface);color:var(--ink);min-width:0}
+@media(max-width:780px){
+  .list-tools:has(.audit-date){display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .list-tools:has(.audit-date) .search{grid-column:1/-1;min-width:0;width:100%}
+  .list-tools .audit-date{display:grid;gap:4px;min-width:0}
+  .list-tools .audit-date input{width:100%;height:38px;padding-inline:8px}
+  .set-row:has(>.seg){flex-wrap:wrap;gap:12px}
+  .set-row:has(>.seg)>.set-text{flex-basis:100%}
+  .set-row>.seg{width:100%}
+}
+@media(max-width:650px){
+  .set-row:has(>.switch){display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+  .set-row:has(>.switch) .set-text{display:contents}
+  .set-row:has(>.switch) .set-text>:not(b){grid-column:1/-1;margin:0}
+  .set-row>.switch{grid-area:1/2}
+}
+html:root .slack-install{border-radius:4px}
+html:root .alert-threshold-choice{border-radius:3px}
+/* 자격증명 목록의 필터와 결과 줄 */
+.chips-row{align-items:center}
+.chips-lead{display:inline-flex;align-items:center;gap:6px;margin-right:2px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+/* 도구 줄의 정렬 칩은 옆 단추(36px)와 높이를 맞춘다 */
+html:root .list-tools .fchip{height:36px}
+.cred-placeholder-filter{min-height:32px;color:var(--ink-2);font-size:13.5px}
+.cred-placeholder-filter input{flex:none;width:15px;height:15px;margin:0;accent-color:var(--primary);cursor:inherit}
+.chips-clear{display:inline-flex;align-items:center;gap:5px;margin-left:2px;white-space:nowrap}
+.ig-view-tabs{margin:18px 0 14px}
+.igs.has-tip{cursor:help}
+.igs.has-tip svg{opacity:.7;margin-left:2px}
+.ig-st{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.ig-st .igs{height:auto;min-height:24px;max-width:100%;white-space:normal;line-height:1.4}
+.ig-act{font-size:12.5px;white-space:normal;text-align:left;line-height:1.4;margin-left:14px}
+
+/* 소유자 할 일함: 받은 작업 한 줄씩(.ig-token과 같은 모양), 소유자 작업의 배포 예시 */
+.owner-link .guide{margin:0}
+.owner-link .guide + .guide{margin-top:8px}
+.owner-link pre{white-space:pre-wrap;margin:6px 0 0;font-size:12.5px}
+/* 좁은 서랍용 단계 줄(.ig-steps.compact): 마법사 단계 줄을 서랍 폭에 맞게 선만 줄인다. 지금 쓰는 화면은 없다 */
+.ig-steps.compact{margin:12px 0 6px;gap:6px 6px;flex-wrap:nowrap;overflow:hidden}
+.ig-steps.compact li + li::before{width:10px;margin-right:0}
+.ig-steps.compact li{flex:none}
+.ig-steps.compact li[aria-current="step"]{flex:0 1 auto;min-width:42px}
+.ig-steps.compact li[aria-current="step"] .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 휴대폰 폭: 열 단계가 한 줄에 들어가게 원을 줄이고 현재 단계 이름은 머리의 단계 칩에 맡긴다 */
+@media (max-width:640px){.ig-steps.compact{gap:3px}.ig-steps.compact li{gap:4px}.ig-steps.compact li + li::before{width:4px}
+  .ig-steps.compact .n{width:22px;height:22px;font-size:11px}.ig-steps.compact li[aria-current="step"]{min-width:0}.ig-steps.compact li[aria-current="step"] .lbl{display:none}}
+/* 고르기 묶음(권한·저장소·채널): 상자로 감싸지 않고 입력 줄(.field)과 같은 이름표, 목록은 .sk-scope-list의 위아래 줄만 */
+.sk-scope-list{max-height:240px;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sk-snippet{display:block;margin:14px 0 0;padding:10px 14px;background:var(--surface-2);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.modal > h2 + .banner{margin-top:14px}
+/* 호스트 칩은 칸 폭만큼 가로로 흐르고(짧은 호스트가 잘리거나 세로로 쌓이지 않게), 칸보다 길 때만 말줄임 */
+
+/* 기록 타일의 문장 값과 원문 툴팁이 있는 호스트. */
+
+/* ---------- 대시보드: 기존 타일과 점검 동작 ---------- */
+/* 대시보드의 묶음 제목: 사전 대응(위)과 수집·탐지(아래) */
+.v7-sec-head{margin-top:4px}.v7-sec-head h2{margin:0;font-size:15px;font-weight:600}
+.sk-runs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px 10px}
+.sk-runs .field{margin:0;min-width:0;flex:1 1 240px}
+.sk-runs .fchip>.x{width:24px;height:24px}
+.sk-runs .fchip>.x::after{inset:0}
+.sk-runs .fchip>.x .ic{width:14px;height:14px}
+
+.v7-big>b.num{line-height:1.25}
+.sk-settings-tabs{gap:6px 22px}
+
+/* ---------- 목적지: 좁은 표에서도 원문을 보존하는 한 줄 경고 ---------- */
+
+/* ---------- 읽기 간격: 표 글의 줄 높이, 설정 표의 좁은 폭, 긴 설정 이름 ---------- */
+body{word-break:keep-all;overflow-wrap:break-word}
+.tbl,.sub-tbl{line-height:1.4}
+.set-note{overflow-wrap:anywhere}
+.topbar-right .ghost-btn{white-space:nowrap}
+.rule-row td .tag{white-space:nowrap}
+.tool-btns>.link-btn+.link-btn{margin-left:8px}
+.issue-lead{margin:0 0 14px;max-width:72ch}
+/* 서비스 카드: 항목 수만큼 폭을 나눠 화면 전체를 쓴다(auto-fit — 3개면 3등분, 많으면 줄을 넘김. 카드 셋이 왼쪽에만 몰려 있었다) */
+/* 꺼진 종류 카드: 카드 전체를 흐리지 않고(이름까지 읽기 어려웠다) 테두리·아이콘만 옅게 */
+/* 권한 줄의 설명 칸이 남은 너비를 채워 넓은 권한 표시·문서 링크를 오른쪽에 둔다(자동 여백 대신) */
+/* 상세 창 머리·아래 단추 줄은 선 없이 바탕·그림자로만 나눈다(창마다 위아래 회색 선이 거슬렸다) */
+/* 필수 칸: 이름표 옆 별표(양식 아래 "필수 입력 사항" 줄 대신, 모든 양식 같게) */
+.req{margin-left:4px;color:var(--crit);font-weight:600}
+/* 고르지 않은 줄은 바탕 없이, 고른 줄만 파랑(고른 줄과 안 고른 줄이 구분되게) */
+/* 권한 꼬리표: 채운 붉은 바탕(쓰기 권한이 대부분인 목록이 통째로 빨갛게 보였다) 대신 테두리 칩 — 쓰기는 주황, 관리·삭제만 빨강 */
+/* 저장소 접근(공개 · 모두 · 저장소 선택하기): 칸 폭을 같은 너비 단추 셋으로 */
+/* 이어 가기가 막힌 이전 요청의 띠: 글과 두 링크 단추가 붙지 않게 */
+/* 할 일 창의 오류 줄은 빨강 */
+/* ---------- 연동 마법사의 준비할 것 목록 ---------- */
+/* 배지 칸을 목록 전체가 나눠 써서(subgrid) 배지 길이가 달라도 설명 글의 시작선이 한 줄에 선다 */
+.ig-prepare ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px}
+.ig-prepare li{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:start;font-size:13px;line-height:1.5}
+.ig-prepare li b{font-weight:600;overflow-wrap:anywhere}
+.ig-prepare li .tag{margin-top:0;white-space:nowrap;justify-self:start}
+.ig-prepare .tag.perm-ok{background:var(--ok-soft);color:var(--ok)}
+.ig-prepare .tag.perm-need{background:var(--med-soft);color:var(--med)}
+.integ fieldset.ig-section > .link-btn:last-child{display:inline-flex;margin-top:14px}
+/* 목록의 담당자 칩은 칸 폭을 넘지 않는다(반 창에서 이름이 옆 칸으로 넘침) */
+#list-scroll td .pill{max-width:100%;min-width:0;overflow:hidden}
+#list-scroll td .pill .clip{min-width:0}
+/* 표가 고정 폭을 푸는 폭(900px 이하)에서는 칸 폭이 글 길이를 따라가 100%가 막지 못한다 — 긴 담당자 이름이 표를 1,000px 넘게 늘렸다. 글자 수로 막고 나머지는 말줄임·풍선 */
+@container main (max-width:900px){#list-scroll td .pill{max-width:18ch}}
+/* 상단 바가 끝까지 붙어 있게: body 높이를 화면 높이로 고정하면 내용이 길 때 sticky가 body 밖에서 풀려
+   스크롤 중 상단 바가 사라지고 상세 창 위로 목록이 비쳤다 */
+html,body{height:auto}
+html{height:100%}
+body{min-height:100%}
+/* 상세 창: 화면 비율에 맞춘 기본 너비(끌어서 바꾼 너비는 body의 --drawer-w로 덮는다) */
+body{--drawer-w:clamp(480px,52vw,1120px)}
+.drawer-resize{position:fixed;top:var(--gn-h);bottom:0;right:var(--drawer-w);width:10px;margin-right:-5px;z-index:36;cursor:col-resize;touch-action:none}
+.drawer-resize::after{content:"";position:absolute;top:0;bottom:0;left:4px;width:2px;background:transparent;transition:background .15s}
+.drawer-resize:hover::after,.drawer-resize:focus-visible::after,body.drawer-resizing .drawer-resize::after{background:var(--primary)}
+.drawer-resize:focus-visible{outline:none}
+body.drawer-resizing{cursor:col-resize;user-select:none}
+body.drawer-resizing .drawer{transition:none}
+@media (max-width:900px){.drawer-resize{display:none}}
+/* 관계 그림 선: 단색 대신 출발은 옅고 도착으로 갈수록 밝아지는 빛줄기, 그 위로 꼬리 달린 빛이 흐른다.
+   색이 뜻(관계 청록 · 노출 주황 · 중요 자산 노출·접근 빨강 · 보관 초록 · 담당 보라), 점선은 미확인(한쪽 끝이 미확인 노드면 늘 점선).
+   노출 주황 · 중요 자산 빨강은 노드 배지(! 주황 · 빨강)와 같은 구분(두 빨강이 비슷하면 구분이 안 된다). 화살촉은 선 끝과 같은 색 · 같은 투명도이고 선은 그 밑변에서 끝난다.
+   테마를 해치지 않게: 라이트는 진한 색 그대로, 다크는 같은 색을 밝게 하고 은은하게 번지게 */
+/* 관계 그림 색(보색끼리 튀지 않게 연하고 서로 어울리게, 라이트도 다크와 같은 색상 · 채도로 두고 흰 바탕에서 보이게 밝기만 낮춤). OKLCH에서 채도를 낮추고(다크는 Material 다크 테마 권고대로 옅은 톤)
+   역할마다 밝기를 달리해 색각이상에서도 구분(모든 쌍 ΔE OKLab 보통 16 이상 · 제1 · 제2색맹 9 이상) */
+:root{--g-base:#5b82b5;--g-risk:#dbab5e;--g-crit:#cd5f62;--g-good:#63b6a7;--g-from:.12;--g-line:.8;--g-core:100%;--g-halo:1.5px;--g-bloom:0px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--g-base:#6e95c6;--g-risk:#f4ca84;--g-crit:#dd7577;--g-good:#77cab9;--g-from:.05;--g-line:.85;--g-core:20%;--g-halo:2.5px;--g-bloom:2px}}
+:root[data-theme="dark"]{--g-base:#6e95c6;--g-risk:#f4ca84;--g-crit:#dd7577;--g-good:#77cab9;--g-from:.05;--g-line:.85;--g-core:20%;--g-halo:2.5px;--g-bloom:2px}
+[data-tone]{--t:var(--g-base)}
+[data-tone="risk"]{--t:var(--g-risk)}[data-tone="crit"]{--t:var(--g-crit)}
+.g-stop-from{stop-color:var(--t);stop-opacity:var(--g-from)}
+.g-stop-to{stop-color:var(--t);stop-opacity:1}
+.g-edge{fill:none;stroke:var(--t);stroke-width:1.8;opacity:var(--g-line);filter:drop-shadow(0 0 var(--g-bloom) var(--t))}
+.g-head{fill:var(--t);stroke:none;opacity:var(--g-line);filter:drop-shadow(0 0 var(--g-bloom) var(--t))}
+.g-link[data-tone="crit"] .g-edge{stroke-width:2.6}
+.g-link.dash .g-edge{stroke-dasharray:4 4;filter:none}
+/* 미확인 점선은 출발 쪽도 보이게 그라데이션을 얕게 */
+.g-link.dash .g-stop-from{stop-opacity:.45}
+.g-link.dash .g-edge,.g-link.dash .g-head{opacity:calc(var(--g-line) * .55)}
+.g-link.on .g-edge,.g-link.on .g-head{opacity:1}
+.g-link.on .g-edge{stroke-width:2.4}
+.g-link.on[data-tone="crit"] .g-edge{stroke-width:3}
+.g-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+.g-link{cursor:help}
+/* 전기 물결(흐르는 빛 대신): 빛 조각(가운데가 밝고 양끝이 옅다)이 관계 방향을 따라 단계마다 한꺼번에 흐르고 번진다.
+   닿은 노드 테두리가 잠깐 빛난다. 색은 선의 뜻 색, 움직임 줄이기·애니메이션 끄기면 숨긴다(SMIL이 opacity 속성을 움직이므로 CSS opacity는 바깥 g에만) */
+.g-wave{pointer-events:none;filter:drop-shadow(0 0 var(--g-halo) var(--t)) drop-shadow(0 0 calc(var(--g-halo) * 3) color-mix(in srgb,var(--t) 55%,transparent))}
+.g-link.dash .g-wave{opacity:.5}
+.g-pulse{fill:none;stroke:var(--t);stroke-linecap:round}
+.g-pulse.core{stroke:color-mix(in srgb,var(--t) var(--g-core),var(--glow))}
+.g-flash{fill:none;stroke:var(--t);stroke-width:2;pointer-events:none;filter:drop-shadow(0 0 calc(var(--g-halo) * 2.4) var(--t))}
+@media (prefers-reduced-motion:reduce){.g-wave,.g-flash{display:none}}
+/* 배경 점 없이 */
+.graph-box{background-image:none}
+
+/* 관계 그래프 화면: 왼쪽 도구 막대 · 가운데 그래프 · 오른쪽 상세 */
+.rg-focus{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-width:0}
+/* 자격증명 선택 칸(폭 고정) 안 오른쪽, ▾ 앞에 겹친 위험도 판정 칩: 조치 필요 빨강 · 관심 주황 · 안전 초록.
+   칩은 클릭을 통과시켜 선택 칸이 열리고, 긴 이름은 칩 앞에서 잘린다 */
+.rg-pickbox{position:relative;display:inline-flex;width:min(520px,60vw)}
+.rg-focus .rg-pickbox select{width:100%;min-width:0;max-width:none;padding-right:132px;text-overflow:ellipsis}
+.rg-pickbox .rg-verdict{position:absolute;right:32px;top:50%;transform:translateY(-50%);pointer-events:none}
+.rg-verdict{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:1px solid currentColor;border-radius:3px;font-size:12.5px;font-weight:600;white-space:nowrap}
+/* 칩 배경은 불투명: 선택 칸 글자가 칩 뒤로 비치지 않게(기본 선택 칸은 오른쪽 여백에서 글자를 자르지 않는다) */
+.rg-verdict.bad{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,var(--surface))}
+.rg-verdict.warn{color:var(--high);background:color-mix(in srgb,var(--high) 12%,var(--surface))}
+.rg-verdict.good{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface))}
+/* 확인 불가(근거 부족): 안전과 구분되는 회색 점선 */
+.rg-verdict.unknown{color:var(--muted);border-style:dashed;background:var(--surface-2)}
+/* 좁은 화면: 자격증명 선택 칸을 제목 아래 한 줄 전체 폭으로 */
+@media (max-width:900px){.topbar:has(.rg-focus){flex-wrap:wrap}.rg-focus{flex:1 1 100%;margin-left:0}.rg-pickbox{width:100%;flex:1}}
+.rg-focus select{min-width:min(360px,60vw);max-width:min(520px,60vw);height:34px;border:1px solid var(--line-strong);border-radius:3px;background:var(--surface);color:var(--ink);padding:0 10px;font:inherit;font-size:13.5px}
+.rg{display:grid;grid-template-columns:minmax(0,1fr);height:calc(100dvh - var(--gn-h) - 150px);min-height:520px;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:var(--surface)}
+/* 그래프 위 막대: 왼쪽 보기 전환(노출 경로 · 권한 범위), 오른쪽 '표' 옵션(켜면 그래프 아래에 표가 붙는다) */
+.rg-bar{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.rg-bar .rg-motion{margin-left:auto}
+.rg-opt[aria-pressed="true"]{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.rg-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.rg-canvas{position:relative;overflow:auto;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;background-color:var(--surface-2)}
+.rg-canvas .rg-svg{flex:1;min-height:0;width:100%;height:auto;display:block;touch-action:auto}
+.rg-canvas .zoom{position:sticky;align-self:flex-end;right:10px;top:8px;display:flex;flex-shrink:0;z-index:1}
+.rg-canvas .zoom button+button{border-top:0;border-left:1px solid var(--line)}
+.rg-zoom{position:absolute;top:10px;right:10px;z-index:2;display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:3px}
+.rg-node{cursor:pointer}
+.rg-node:focus{outline:none}
+/* 고르면 테두리 대신 노드가 살짝 커지고 이름은 그만큼 아래로 비킨다 */
+.rg-node text{transition:transform .18s ease}
+.rg-node.sel text{transform:translateY(5px)}
+/* 범례는 그래프 위에 띄우지 않고 판 아래 띠로 둔다(아래쪽 노드를 가려 누를 수 없던 것) */
+.rg-legend{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;border-top:1px solid var(--line);background:var(--surface);font-size:12px;color:var(--muted)}
+.rg-legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rg-legend svg{flex:none;overflow:visible}
+.rg-legend .g-edge,.rg-legend .g-head{opacity:1;filter:none}
+.rg-legend .g-link.dash .g-edge,.rg-legend .g-link.dash .g-head{opacity:.7}
+/* 상세 창 그림 아래: 테두리 · 바탕 없이 가운데, 조금 작게 */
+.rg-legend.compact{justify-content:center;gap:4px 12px;padding:4px 12px 10px;border-top:0;background:none;font-size:11.5px}
+.rg-table{flex:0 1 auto;min-height:150px;max-height:42%;overflow:auto;padding:0;border-top:1px solid var(--line);background:var(--surface)}
+.rg-row{cursor:pointer}
+/* 관계 표: 칸 폭 고정(관계 18% · 대상 28% · 설명 나머지), 긴 값은 칸 안에서 줄바꿈 */
+.rg-tbl{table-layout:fixed;width:100%}
+.rg-tbl .rg-c1{width:18%}
+.rg-tbl .rg-c2{width:28%}
+.rg-tbl td{overflow-wrap:anywhere}
+.rg-row.sel td{background:var(--primary-soft)}
+.rg-panel{border-left:1px solid var(--line);overflow-y:auto;padding:16px 18px;background:var(--surface);min-width:0}
+.rg-panel-head{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rg-panel-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface-2);flex:none}
+.rg-panel-t{display:grid;gap:2px;min-width:0}
+.rg-panel-t b{font-size:15px;color:var(--ink)}
+.rg-facts{margin:12px 0 0;display:grid;gap:10px}
+.rg-facts > div{display:grid;gap:3px}
+.rg-facts dt{font-size:12px;color:var(--subtle)}
+.rg-facts dd{margin:0;font-size:13.5px;color:var(--ink)}
+.rg-actions{display:grid;gap:8px;margin-top:16px}
+.rg-actions .primary-btn,.rg-actions .ghost-btn{justify-content:center}
+/* 노드를 고르면 오른쪽 상세 칸이 그래프 · 표 위에 덮여 펼쳐지고(밀지 않는다), 닫기 단추로 접는다.
+   위 막대(보기 전환 · 표 옵션)는 가리지 않게 막대 아래부터 덮고, 확대 · 축소 단추는 칸 왼쪽으로 비킨다 */
+.rg{position:relative}
+.rg-panel{position:absolute;top:49px;right:0;bottom:0;z-index:4;width:min(var(--rg-panel-w,420px),100%);box-shadow:-10px 0 28px rgba(0,0,0,.22);animation:rg-in .18s ease}
+.rg.has-panel .rg-zoom{right:calc(min(var(--rg-panel-w,420px),100%) + 10px)}
+/* 상세 칸 왼쪽 끝 손잡이: 끌어서 폭 조절(기본 420px, 320px ~ 판의 70%) */
+.rg-panel-resize{position:absolute;top:49px;bottom:0;right:calc(min(var(--rg-panel-w,420px),100%) - 4px);z-index:5;width:8px;cursor:col-resize;touch-action:none}
+.rg-panel-resize::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background .15s}
+.rg-panel-resize:hover::after,.rg-panel-resize:focus-visible::after,body.rg-resizing .rg-panel-resize::after{background:var(--primary)}
+.rg-panel-resize:focus-visible{outline:none}
+body.rg-resizing{cursor:col-resize;user-select:none}
+body.rg-resizing .rg-panel{animation:none}
+/* 카메라: 노드를 고르면 그 노드로 부드럽게 다가간다(끌기 · 휠은 바로) */
+.rg-cam{transform-box:view-box;transform-origin:0 0}
+.rg-cam.glide{transition:transform .55s cubic-bezier(.22,.8,.24,1)}
+@media (prefers-reduced-motion:reduce){.rg-cam.glide{transition:none}}
+/* 흐르는 빛 끄기(그래프 위 막대의 '애니메이션', 모든 관계 그림 공통) */
+:root[data-graph-still] .g-wave,:root[data-graph-still] .g-flash{display:none}
+/* 노출 대상 노드 위 외부 · 내부 꼬리표: 외부(공개) 빨강 계열 · 내부(조직 · 그룹 · 비공개) 파랑 계열 */
+.g-node .g-reach text{font-size:11.5px;font-weight:600;text-anchor:middle;transform:none}
+.g-reach.ext rect{fill:color-mix(in srgb,var(--crit) 10%,var(--surface))}
+.g-node .g-reach.ext text{fill:var(--crit)}
+.g-reach.int rect{fill:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.g-node .g-reach.int text{fill:var(--ink-2)}
+.og-card .g-reach.ext rect{fill:var(--surface)}
+.g-node.og-card .g-reach text{font-size:11px}
+@keyframes rg-in{from{opacity:0;transform:translateX(12px)}}
+@media (prefers-reduced-motion:reduce){.rg-panel{animation:none}}
+.rg-panel-x{margin-left:auto;align-self:flex-start}
+@media (max-width:900px){.rg{grid-template-rows:minmax(460px,1fr);height:auto}.rg-panel{width:100%;border-left:0}.rg-panel-resize{display:none}}
+
+/* 다크 테마 바탕: 검은 바탕 · 딥그레이 카드 · 로고 쪽 흰 빛 번짐 */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body{background:radial-gradient(1100px 520px at 0 0,rgba(255,255,255,.055),transparent 65%) no-repeat,var(--bg)}}
+:root[data-theme="dark"] body{background:radial-gradient(1100px 520px at 0 0,rgba(255,255,255,.055),transparent 65%) no-repeat,var(--bg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .gnav{background:radial-gradient(560px 170px at 110px 4px,rgba(255,255,255,.2),transparent 70%) no-repeat,var(--gn-bg)}}
+:root[data-theme="dark"] .gnav{background:radial-gradient(560px 170px at 110px 4px,rgba(255,255,255,.2),transparent 70%) no-repeat,var(--gn-bg)}
+/* 카드 위쪽 옅은 빛(선택자가 .card에만 다크 조건이 붙어 지표 카드에선 뒤 규칙에 덮였다 → :is로 모두 다크 조건 아래에.
+   바탕색은 각 규칙(누름 · 마우스 올림 · 선택 반전)에 맡기고 그라데이션 그림만 얹는다) */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.card,.tile,.v7-kpi,.rg,.ig-card){background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 110px);background-repeat:no-repeat;border-color:rgba(255,255,255,.07)}}
+:root[data-theme="dark"] :is(.card,.tile,.v7-kpi,.rg,.ig-card){background-image:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 110px);background-repeat:no-repeat;border-color:rgba(255,255,255,.07)}
+/* 추이 곡선: 라이트는 파란 선, 다크는 흰 선에 은은한 빛 · 선 아래 옅은 채움 · 흰 테두리 점 */
+:root{--lc-line:var(--primary);--lc-fill:var(--primary)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--lc-line:#f2f2f5;--lc-fill:#ffffff}}
+:root[data-theme="dark"]{--lc-line:#f2f2f5;--lc-fill:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .lc-line{filter:drop-shadow(0 0 5px rgba(255,255,255,.28))}}
+:root[data-theme="dark"] .lc-line{filter:drop-shadow(0 0 5px rgba(255,255,255,.28))}
+.lc-stroke{stroke:var(--lc-line)}
+.lc-fill-top{stop-color:var(--lc-fill);stop-opacity:.16}
+.lc-fill-bottom{stop-color:var(--lc-fill);stop-opacity:0}
+.lc-dot{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-color:var(--lc-line)}
+.lc-dot.last{background:var(--lc-line);box-shadow:0 0 0 4px color-mix(in srgb,var(--lc-line) 18%,transparent),0 0 10px color-mix(in srgb,var(--lc-line) 45%,transparent)}
+/* 관계 그래프: 위 지표 카드 한 줄 + 아래 큰 판(판 높이는 카드 줄만큼 줄인다), 판 맨 위 열 머리글 */
+.rg-kpis{margin-bottom:14px}
+.rg-kpis + .rg{height:calc(100dvh - var(--gn-h) - 282px)}
+.rg-colhead{font-size:12.5px;font-weight:600;letter-spacing:.03em;fill:var(--subtle)}
+/* ---------- 카드 모서리 · 간격: 카드 모서리 16px · 카드 사이 12px, 지표 줄은 낱개 카드로.
+   전역 '모서리 4px' 규칙(맨 위)을 같은 우선순위로 덮는다 ---------- */
+html:root .card,html:root .rg,html:root .ig-card{border-radius:16px}
+html:root .banner,.v7-gaps{border-radius:12px}
+.v7-kpis{gap:12px;background:none;border:0}
+.v7-kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.tiles{gap:12px;background:none;border:0;overflow:visible}
+/* 자격증명 목록 카드 7칸: 전체 | 종류 3칸 | 탐지·공개·조치 필요 — 묶음 사이에 가는 세로선. 좁으면(1280px 화면에서 이름이 두 줄로 꺾였다) 전체·종류 4칸, 탐지·공개·조치 필요 3칸으로 줄을 바꾸고 선은 숨긴다 */
+.cred-tiles{grid-auto-flow:row;grid-template-columns:minmax(0,1fr) 1px repeat(3,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr))}
+.cred-tiles .tiles-sep{align-self:stretch;margin:10px 0;background:var(--line)}
+@container main (max-width:1300px){.cred-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.cred-tiles .tiles-sep{display:none}}
+@container main (max-width:480px){.cred-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html:root .tile{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.tile-static:hover{background:var(--surface)}
+.v7-row{gap:12px;margin-bottom:12px}
+/* ---------- 관계 그래프 칸 노드 ---------- */
+:root{--rg-card:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--rg-card:#25252b}}
+:root[data-theme="dark"]{--rg-card:#25252b}
+/* ---------- 선택 표시는 색 반전(파란 밑줄 · 파란 테두리 대신 바탕 · 글자색을 뒤집는다).
+   라이트는 진한 바탕에 흰 글자, 다크는 흰 바탕에 검은 글자 ---------- */
+:root{--sel-bg:var(--primary);--sel-ink:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sel-bg:var(--ink);--sel-ink:var(--surface)}}
+:root[data-theme="dark"]{--sel-bg:var(--ink);--sel-ink:var(--surface)}
+/* 상단 화면 탭: 밑줄 대신 둥근 칸. 글자 시작선은 그대로 두려고 바깥 여백을 칸 안 여백만큼 줄인다 */
+.gn-tabs{gap:4px;padding-inline:14px}
+@media (max-width:720px){.gn-row.gn-tabs{padding-inline:4px}}
+html:root .gn-tab{height:30px;padding:0 12px;border-bottom:0;border-radius:8px}
+.gn-tab:hover{background:var(--gn-hover);color:var(--gn-ink)}
+.gn-tab[aria-current="page"],.gn-tab[aria-current="page"]:hover{background:var(--gn-ink);color:var(--gn-bg)}
+.gnav .seg button[aria-pressed="true"]{background:var(--gn-ink);color:var(--gn-bg)}
+.vm-row.on,.vm-item.on,.vm-row.on:hover,.vm-item.on:hover{background:var(--gn-ink);color:var(--gn-bg);border-left-color:transparent}
+/* 화면 · 상세 창 · 대화창 탭: 밑줄 탭 → 둥근 칸 */
+.tabs,.mtabs,.slack-area-tabs{gap:4px;border-bottom:0}
+.dtabs{gap:4px}
+html:root .tabs button,html:root .dtabs button,html:root .mtabs button,html:root .slack-area-tabs>button{padding:6px 12px;margin-bottom:0;border-bottom:0;border-radius:8px}
+.tabs button:hover,.dtabs button:hover,.mtabs button:hover:not([aria-disabled="true"]),.slack-area-tabs>button:hover{background:var(--surface-2);color:var(--ink)}
+.tabs button[aria-selected="true"],.dtabs button[aria-selected="true"],.mtabs button[aria-selected="true"],.slack-area-tabs>button[aria-selected=true]{background:var(--sel-bg);color:var(--sel-ink);border-color:transparent}
+.slack-area-tabs>button[aria-selected=true] .igs{color:inherit}
+@media(max-width:760px){
+  html:root .slack-area-tabs>button{display:grid;grid-template-rows:1fr auto;justify-items:center;padding-inline:4px;gap:3px}
+  .slack-area-copy>b,.slack-area-tabs .igs{white-space:normal;word-break:keep-all;line-height:1.4}
+  .slack-area-tabs .igs{height:auto;min-height:24px}
+}
+.tabs button[aria-selected="true"] .count{color:inherit;opacity:.7}
+html:root .dtabs button[aria-selected="true"] .count{background:color-mix(in srgb,var(--sel-ink) 16%,transparent);color:inherit}
+@media (max-width:900px){.tabs,.dtabs{column-gap:4px;row-gap:4px}}
+/* 눌린 단추 · 칩 · 보기 전환 */
+.seg button[aria-pressed="true"],.mini-toggle button[aria-pressed="true"],.fchip.on,.md-pill[aria-pressed="true"],.rg-opt[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bg);box-shadow:none}
+.md-pill[aria-pressed="true"] .count{color:inherit;opacity:.7}
+.tab-card[aria-selected="true"]{background:var(--sel-bg);border-color:var(--sel-bg);box-shadow:none}
+.tab-card[aria-selected="true"] *{color:var(--sel-ink)!important}
+/* 고른 지표 카드(자격증명 목록 걸러 보기) */
+.cred-tiles .tile[aria-pressed="true"],.cred-tiles .tile[aria-pressed="true"]:hover{background:var(--sel-bg);border-color:var(--sel-bg);box-shadow:none}
+.cred-tiles .tile[aria-pressed="true"] :is(.tile-label,.tile-value,.tile-of,.tile-sub,.tile-sub *,.tile-i){color:var(--sel-ink)!important}
+.cred-tiles .tile[aria-pressed="true"] .tile-ic{color:var(--sel-ink)!important}
+/* 관계 그래프에서 고른 칸 노드 */
+/* ---------- 상세 창 읽기 간격(문단 · 단어 간격이 좁아 읽기 어렵다) ---------- */
+.drawer-body{gap:20px;line-height:1.62;letter-spacing:.005em;word-spacing:.06em}
+/* dense: 한 줄 전체를 쓰는 긴 값 사이에 짧은 값이 혼자 한 줄을 차지하지 않게 앞줄 빈칸부터 채운다 */
+.drawer .facts{gap:20px 24px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));grid-auto-flow:row dense}
+/* 긴 값(범위·권한·경로 목록)은 한 줄 전체를 쓴다 — 좁은 칸에서 여러 줄로 꺾여 읽기 어렵던 것 */
+.facts > .fact.wide{grid-column:1/-1}
+/* 상세 창의 칸 격자는 열 폭이 같은 auto-fill(묶음마다 칸 수가 달라 auto-fit이 열을 4·5·4개로 늘려 세로 줄이 어긋났다). 묶음 사이는 선 없이 띄우기만 */
+.drawer .facts+.facts{margin-top:4px}
+/* 단추가 하나도 없는 단추 줄(폐기된 키 등)은 자리를 차지하지 않는다 */
+.tool-btns:empty{display:none}
+.drawer .fact dt{margin-bottom:6px}
+.drawer .sub-tbl td{line-height:1.6}
+@container drawer (max-width:620px){
+  .sub-tbl tr{padding:16px 0}
+  .sub-tbl td{padding:6px 6px}
+  .sub-tbl td[data-label]::before{margin-bottom:4px}
+}
+.drawer .exp-tbl .exp-open,.drawer .exp-tbl .exp-masked{margin-top:6px}
+/* 크게 보기 창 제목 오른쪽: 애니메이션 · 보기 전환 */
+.graph-title-right{display:inline-flex;align-items:center;gap:8px}
+/* ---------- 대시보드 위험도 · 상태 색(관계 그림처럼 연하고 서로 어울리게). 그림 배색과 같은 계열(OKLCH)로
+   심각 → 높음 → 보통은 밝기가 단계적으로 올라가 색각이상에서도 구분(이웃 단계 ΔE 보통 16 · 색각이상 10 이상).
+   다크는 막대 색과 상태 글자색을 함께, 라이트는 막대 색만(글자색은 대비 4.5 유지 중) ---------- */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--v6-red:#d26064;--v6-orange:#f19e63;--v6-yellow:#f9e093;--v6-green:#7ed0be;--v6-blue:#668fc2;--crit:#ed8b8b;--high:#f5ab77;--med:#f3d086;--low:#8fb4e4;--ok:#7bd1ba}}
+:root[data-theme="dark"]{--v6-red:#d26064;--v6-orange:#f19e63;--v6-yellow:#f9e093;--v6-green:#7ed0be;--v6-blue:#668fc2;--crit:#ed8b8b;--high:#f5ab77;--med:#f3d086;--low:#8fb4e4;--ok:#7bd1ba}
+/* ---------- 화면 머리 간격 통일(메뉴 화면마다 제목 · 첫 카드 위치가 어긋남). 모든 메뉴 화면을 '제목 줄 48px + 14px'로.
+   대시보드는 걸러 보기 칩이 없을 때도 빈 줄(28px)이 남아 아래로 밀렸다 ---------- */
+html:root main :is(.topbar,.v6-head){min-height:48px;margin:0 0 14px}
+html:root main :is(.topbar,.v6-head) + *{margin-top:0}
+.v6-applied:empty{display:none}
+/* 담당자 기준: 작성자가 적은 곳 여러 줄 */
+.rg-lines > span{display:block}
+/* ---------- 양 끝 맞춤(상단 바 · 화면 탭 · 본문의 왼쪽 · 오른쪽 끝이 어긋남). 상단 두 줄의 좌우 여백을 본문(28px, 좁은 화면 16px)과 같게:
+   전체 메뉴 단추 · 첫 화면 탭 · 제목 · 카드의 왼쪽 끝, 계정 단추 · 필터 단추 · 카드의 오른쪽 끝이 한 줄에 선다 ---------- */
+:root{--page-x:28px}
+@media (max-width:720px){:root{--page-x:16px}}
+html:root .gn-row,html:root .gn-row.gn-tabs{padding-inline:var(--page-x)}
+html:root .main{padding-inline:var(--page-x)}
+/* ---------- 라이트 배색(바탕은 연한 파랑 한 색 #f1f6ff, 카드는 화이트 → 연한 그레이 그라데이션). 조건 없는 낮은 우선순위라 다크에서는 다크 규칙이 덮는다.
+   바탕: --bg 한 색(빛 번짐 없음) · 상단 바: 로고 쪽 흰 빛 · 카드: 위쪽 흰색 → 아래쪽 연한 회색(바탕색은 각 규칙에 맡기고 그림만 얹는다) ---------- */
+body{background:var(--bg)}
+.gnav{background:radial-gradient(560px 170px at 110px 4px,rgba(255,255,255,.2),transparent 70%) no-repeat,linear-gradient(90deg,var(--gn-bg),color-mix(in srgb,var(--gn-bg) 82%,var(--gn-glow)) 55%,var(--gn-bg)) no-repeat,var(--gn-bg)}
+html:root :is(.card,.tile,.v7-kpi,.rg,.ig-card){background-image:linear-gradient(180deg,var(--card-top) 0,var(--card-bottom) 100%);background-repeat:no-repeat}
+/* 전체 관계도 막대 위 설명 */
+.rg-scope{font-size:13px}
+/* 그림이 커서 화면 높이에 맞추면 글자가 너무 작아질 때: 판 최소 높이를 그림 크기의 82%로(페이지가 아래로 길어진다) */
+@media (min-width:901px){.rg-kpis + .rg{min-height:max(520px,var(--rg-need-h,0px))}}
+/* ---------- 상단 지표 카드 두 단(위 단(색 배지 아이콘 · 이름 · 숫자) + 아래 띠(보조 글),
+   글은 왼쪽 정렬 그대로. 비율이 있는 대시보드 카드는 숫자 옆 빈자리에 비율 막대) ---------- */
+.tile-ic.t-blue,.v7-kpi-ic.t-blue{--tile-c:var(--primary);--tile-b:color-mix(in srgb,var(--primary) 14%,transparent)}
+.tile-ic.t-red,.v7-kpi-ic.t-red{--tile-c:var(--crit);--tile-b:color-mix(in srgb,var(--crit) 14%,transparent)}
+.tile-ic.t-violet,.v7-kpi-ic.t-violet{--tile-c:var(--tone-violet);--tile-b:color-mix(in srgb,var(--tone-violet) 14%,transparent)}
+.tile-ic.t-amber,.v7-kpi-ic.t-amber{--tile-c:var(--med);--tile-b:color-mix(in srgb,var(--med) 14%,transparent)}
+.tile-ic.t-green,.v7-kpi-ic.t-green{--tile-c:var(--ok);--tile-b:color-mix(in srgb,var(--ok) 14%,transparent)}
+.tile-ic.t-pink,.v7-kpi-ic.t-pink{--tile-c:var(--crit);--tile-b:color-mix(in srgb,var(--crit) 14%,transparent)}
+.tile-ic.t-teal,.v7-kpi-ic.t-teal{--tile-c:var(--tone-teal);--tile-b:color-mix(in srgb,var(--tone-teal) 14%,transparent)}
+.tile-ic.t-gray,.v7-kpi-ic.t-gray{--tile-c:var(--muted);--tile-b:color-mix(in srgb,var(--muted) 14%,transparent)}
+html:root .tile .tile-ic,html:root .v7-kpi-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;flex:none;background:var(--tile-b,var(--surface-3))!important;color:var(--tile-c,var(--muted))!important}
+html:root .v7-kpi{gap:8px;padding:16px 18px 0;overflow:hidden;grid-template-rows:auto auto 1fr;align-content:stretch}
+.v7-kpi-h{gap:8px}
+.v7-kpi-v{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:4px}
+.v7-kpi-v > b{font-size:28px;font-weight:500;line-height:1.1;letter-spacing:-0.02em;color:var(--ink)}
+.v7-kpi-bar{flex:1;min-width:40px;height:6px;border-radius:3px;overflow:hidden}
+.v7-kpi-bar i{display:block;height:100%;min-width:2px;border-radius:3px;background:var(--tile-c,currentColor)}
+.v7-kpi-bar.t-red{--tile-c:var(--v6-red)}.v7-kpi-bar.t-amber{--tile-c:var(--v6-yellow)}.v7-kpi-bar.t-green{--tile-c:var(--v6-green)}.v7-kpi-bar.t-blue{--tile-c:var(--v6-blue)}
+html:root .v7-kpi-bar{background:var(--surface-3)}
+.v7-kpi-s{display:flex;align-items:center;gap:8px;align-self:end;margin:4px -18px 0;padding:10px 18px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 75%,transparent)}
+.v7-kpi-s > span{min-width:0;flex:1}
+.v7-kpi-go{flex:none;color:var(--subtle)}
+html:root .tile{padding:16px 18px 0;overflow:hidden;row-gap:8px;column-gap:8px;grid-template-rows:auto auto 1fr;align-content:stretch}
+.tile .tile-value{padding-bottom:14px}
+.tile:has(.tile-sub) .tile-value{padding-bottom:2px}
+html:root .tile .tile-sub{align-self:end;justify-self:stretch;max-width:none;margin:0 -18px;padding:10px 18px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 75%,transparent)}
+/* ---------- 상단 카드에 마우스를 올리면 카드 반전(다크는 흰 바탕 · 검은 글자, 라이트는 파랑 바탕 · 흰 글자).
+   누를 수 있거나 설명 풍선이 있는 카드만(정보만 보이는 카드는 그대로) ---------- */
+/* 라이트 카드 마우스 올림은 연한 파랑 바탕 + 파랑 글자(진한 파랑은 너무 진하고 검정에 가까운 남색은 무겁다, 대비 5.4~6.0:1). 풍선(#tip)은 따로 --tip-*로 기존 파랑 유지 */
+:root{--inv-bg:#dbe7fe;--inv-border:#b7cdfb;--inv-ink:#1748c8;--inv-muted:#3355b5;--inv-soft:rgba(29,91,240,.1);--inv-line:rgba(29,91,240,.18);--inv-bar:var(--primary);--tip-bg:var(--primary);--tip-ink:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--inv-bg:#f4f4f6;--inv-border:#f4f4f6;--inv-ink:#141416;--inv-muted:#54545c;--inv-soft:rgba(0,0,0,.07);--inv-line:rgba(0,0,0,.1);--inv-bar:#141416;--tip-bg:#f4f4f6;--tip-ink:#141416}}
+:root[data-theme="dark"]{--inv-bg:#f4f4f6;--inv-border:#f4f4f6;--inv-ink:#141416;--inv-muted:#54545c;--inv-soft:rgba(0,0,0,.07);--inv-line:rgba(0,0,0,.1);--inv-bar:#141416;--tip-bg:#f4f4f6;--tip-ink:#141416}
+html:root :is(.v7-kpi,.tiles > .tile){transition:background-color .15s,border-color .15s,color .15s}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible){background:var(--inv-bg);border-color:var(--inv-border);color:var(--inv-ink)}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) :is(.v7-kpi-v > b,.v7-kpi > b,.tile-value,.tile-n,.tile-of,.v7-of,.v7-kpi-s b,.num){color:var(--inv-ink)!important}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) :is(.v7-kpi-h,.v7-kpi-s,.v7-kpi-s *,.tile-label,.tile-sub,.tile-sub *,.tile-i,.v7-kpi-go){color:var(--inv-muted)!important}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) :is(.v7-kpi-ic,.tile-ic){background:var(--inv-soft)!important;color:var(--inv-ink)!important}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) :is(.v7-kpi-s,.tile-sub){background:var(--inv-soft);border-top-color:var(--inv-line)}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) .v7-kpi-bar{background:var(--inv-soft)}
+html:root :is(.v7-kpi,.tiles > .tile):is(:hover,:focus-visible) .v7-kpi-bar i{background:var(--inv-bar)}
+/* 설명 풍선도 같은 반전 */
+html:root #tip{background:var(--tip-bg);color:var(--tip-ink);border-color:transparent;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+/* 상단 카드 통일: 숫자 줄 = 숫자 + 비율 막대, 아래 띠는 늘 있음(보조 글이 없으면 설명 한 줄) */
+html:root .tile .tile-value{display:flex;align-items:center;gap:14px;min-width:0}
+.tile .tile-n{flex:none}
+html:root .tile .tile-sub{display:flex;align-items:center;gap:8px;min-height:38px}
+.tile .tile-sub-t{flex:1;min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tile .tile-sub.from-tip .tile-sub-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--subtle)}
+.tile .tile-value{padding-bottom:2px}
+html:root .tile .v7-kpi-bar{flex:1;min-width:40px}
+/* 상세 창 관계 그림도 칸 노드(작게) */
+/* 대시보드 카드도 다른 화면 상단 카드와 같은 높이(숫자 줄 아래 여백 · 띠 위 여백을 Tile과 같게) */
+/* 숫자 줄 높이를 32px로 고정해 두 카드 종류의 반올림 차(1px)를 없앤다 */
+.v7-kpi-v,html:root .tile .tile-value{height:32px;padding-bottom:0;box-sizing:content-box;margin-bottom:2px}
+html:root .v7-kpi-s{margin-top:0;min-height:38px}
+/* 조치 필요와 확인 불가는 독립된 버튼이다. 두 영역 모두 별도 키보드 포커스를 제공한다. */
+html:root :is(.tiles,.v7-kpis) > .tile-split{padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.tile-split .tile-main{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ic lb" "val val";gap:8px;align-items:center;align-content:start;padding:16px 18px 8px;flex:1;text-align:left}
+html:root .tile-split button.tile-sub{margin:0;align-self:stretch;text-align:left}
+html:root .tile-split button:is(:hover,:focus-visible,[aria-pressed="true"]){background:var(--inv-soft)}
+html:root .tile-split button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--primary)}
+html:root .tile-split button:focus-visible{outline:2px solid var(--primary);outline-offset:-3px}
+@media (max-width:640px){.tiles .tile-split .tile-main{padding:12px 14px 6px;gap:6px}html:root .tiles .tile-split button.tile-sub{margin:0}}
+/* 아래 띠 높이도 40px로 고정(글자 크기가 다른 두 카드 종류를 같은 높이로), 길면 한 줄 말줄임 */
+html:root :is(.v7-kpi-s,.tile .tile-sub){height:40px;min-height:0;box-sizing:border-box}
+:is(.v7-kpi-s > span,.tile .tile-sub-t){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tile-sub-t{display:block}
+/* 목록 도구 둘째 줄(검색칸 아래 보기 전환) */
+.list-tools-row{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+/* ---------- 공통 ---------- */
+/* 카드 아이콘 보라 · 청록: 라이트는 진하게(흰 바탕 대비 3:1+), 다크는 그래프와 같은 파스텔 */
+:root{--tone-violet:#7c4dcc;--tone-teal:#1f8a7a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tone-violet:#dcc5f9;--tone-teal:var(--g-good)}}
+:root[data-theme="dark"]{--tone-violet:#dcc5f9;--tone-teal:var(--g-good)}
+/* 라이트 노랑 상태 글자: 흰 바탕 · 연노랑 칩 위에서도 4.5:1 */
+:root{--med:#8a5a00}
+/* 나머지 상태 글자도 같은 기준(흰 바탕 · 자기 연한 칩 · 회색 칩 #eef2f8 위 4.5:1). 같은 색조(OKLCH)에서 밝기만 낮춤.
+   다크는 console.css · 이 파일의 다크 규칙(:root[data-theme="dark"] 등, 우선순위가 더 높음)이 그대로 정한다 */
+:root{--high:#c44200;--ok:#007e51;--low:#2b6bcc;--teal:#007b6e;--crit:#d0293c;--pink:#bf3479}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--med:#f3d086}}
+:root[data-theme="dark"]{--med:#f3d086}
+/* 검색칸: 라이트에서 카드 그라데이션 위에 경계가 사라짐 → 흰 바탕 + 1px 테두리(다크는 옅은 테두리만) */
+html:root .search{border-color:var(--line-strong);background:var(--surface)}
+@media (prefers-color-scheme: dark){html:root:not([data-theme="light"]) .search{border-color:var(--line);background:var(--surface-2)}}
+html:root[data-theme="dark"] .search{border-color:var(--line);background:var(--surface-2)}
+/* 꺼진 토글 트랙이 라이트에서 거의 안 보임 */
+html:root .switch:not([aria-checked="true"]){background:color-mix(in srgb,var(--muted) 60%,var(--surface))}
+/* 같은 줄 단추 높이를 검색칸(36px)과 같게 */
+html:root :is(.list-tools,.card-head) .ghost-btn{height:36px}
+/* 카드 머리 오른쪽 이동 링크(대시보드 카드끼리 같은 자리) */
+.v7-head-link{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:13px}
+/* 애니메이션 · 표 단추는 다른 선택 표시와 같은 반전(다크 흰 바탕, 라이트 파랑) */
+/* 한국어 줄바꿈은 낱말 단위 */
+.banner,.set-text p,.card-body .meta{word-break:keep-all}
+/* 입력칸 옆 단추가 칸 폭만큼 늘어나 검색칸처럼 보이던 것(개인정보 파기 요청 '찾기') */
+.row2 > .ghost-btn{justify-self:start;align-self:end}
+/* '찾기' 단추(32px)가 옆 입력칸(40px)보다 낮아 아랫선만 맞고 윗선이 8px 어긋났다 → 입력칸 높이에 맞춘다 */
+.row2 > .ghost-btn{min-height:40px}
+/* 연동 현황의 저장소 요약과 설정 목록 */
+.ig-settings-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px}
+.ig-settings-grid > .ig-other{min-width:0;min-height:68px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);gap:10px}
+.ig-settings-grid > .ig-other:hover,.ig-settings-grid > .ig-other:focus-visible{background:var(--surface-2);border-color:var(--line-strong)}
+.ig-settings-grid .ig-other-text{display:grid;gap:3px}
+.ig-settings-grid .conn-ic,.ig-settings-grid .ic{flex:none}
+@container main (max-width:920px){.ig-settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container main (max-width:600px){
+  .ig-settings-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* 운영 상태: 설치 진단 카드가 지표 카드줄에 붙지 않게(카드 사이 간격 14px) */
+html:root main .tiles + .op-setup{margin-top:14px}
+
+/* 표 칸 안 단추 글자는 두 줄로 꺾지 않는다(운영 상태 '만료일 입력'이 넓은 화면에서도 꺾이던 문제) */
+.tbl td :is(.ghost-btn, .primary-btn, .danger-btn){white-space:nowrap}
+.logs-tbl{table-layout:fixed}
+.logs-tbl td{overflow-wrap:anywhere}
+/* 고정 폭 열의 머리 글자는 줄을 바꾼다(768px 영어 "Requested / started"가 78px 칸에서 잘렸다) */
+.tbl.logs-tbl th{white-space:normal}
+@container main (max-width:640px){.logs-tbl{table-layout:auto}.logs-tbl .list-value{white-space:normal;max-width:100%;overflow-wrap:anywhere}}
+/* 수집·탐지 현황 상세: 범위 확인 결과는 단추 줄 전체 폭, 취소·다시 실행은 한 줄 */
+.logs-plan{flex-basis:100%;display:grid;gap:8px;min-width:0}
+.logs-plan p{margin:0}
+.logs-plan-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* 메타데이터 수집 현황: 유형 이름 옆 칩이 이름에 붙지 않게 */
+.md-type-text{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+/* 넓은 화면(1700px~)에서는 판이 넓은데 그림이 높이에 맞춰 줄어 글자가 10px 안팎이 됐다 → 그림을 110%로 그릴 높이를 준다 */
+@media (min-width:1700px){.rg-kpis + .rg{min-height:max(560px,var(--rg-need-h-wide,0px))}}
+/* 넓은 화면에서 이름 열만 800px 넘게 늘어나 이름과 나머지 값이 멀어졌다 → 다른 열을 비율로 넓힌다 */
+@container main (min-width:1500px){#list-scroll .lc-where{width:10%}#list-scroll .lc-risk{width:8%}#list-scroll .lc-verify{width:11%}#list-scroll .lc-expires{width:8%}#list-scroll .lc-status{width:10%}#list-scroll .lc-type{width:14%}}
+/* 표가 카드의 첫 줄일 때 표 머리 위쪽 모서리가 각지게 보이던 것: 카드 모서리에 맞춰 둥글게 */
+.card > .table-wrap:first-child{border-top:0;border-top-left-radius:inherit;border-top-right-radius:inherit}
+.card > .table-wrap:first-child th:first-child{border-top-left-radius:inherit}
+.card > .table-wrap:first-child th:last-child{border-top-right-radius:inherit}
+.card > .table-wrap:first-child :is(table,thead,tr){border-top-left-radius:inherit;border-top-right-radius:inherit}
+/* 콘텐츠 카드와 계정 카드는 같은 열을 쓴다. 분류를 바꾸어도 남은 카드가 늘어나지 않는다. */
+.ig-catalog{container:catalog / inline-size;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));column-gap:12px}
+.ig-catalog > .ig-seg,.ig-catalog > .ig-sec-head,.ig-catalog > .ig-group{grid-column:1/-1;min-width:0}
+.ig-catalog > .ig-seg{justify-self:start;max-width:100%}
+.ig-catalog .ig-group{display:flex;flex-direction:column}
+.ig-catalog .ig-grid{flex:1}
+@container catalog (min-width:532px){
+  #ig-content .ig-card-desc{min-height:3.1em}
+  .ig-group:not(#ig-content):has(.ig-card:only-child){grid-column:span 1}
+  .ig-group:not(#ig-content):has(.ig-card:nth-child(2):last-child){grid-column:span 2}
+}
+/* 화면 이동은 탭 아래 선으로, 추가 화면 안의 분류는 한 줄로 이어진 단일 선택으로 구분한다. */
+.section-tabs,.tabs.ig-view-tabs{
+  grid-auto-columns:minmax(0,max-content);width:100%;gap:28px;overflow:visible;
+  box-shadow:inset 0 -1px var(--line)
+}
+.ig-view-tabs .sk-tab{height:44px}
+html:root .section-tabs > button,html:root .tabs.ig-view-tabs > button{
+  min-height:44px;padding:0;border-radius:0;color:var(--ink-2);background:transparent;
+  font-size:16px;font-weight:600;line-height:1.4;word-break:keep-all
+}
+html:root :is(.ig-view-tabs,.section-tabs) button .count{color:inherit;opacity:1;font-size:13px;font-weight:500}
+html:root :is(.ig-view-tabs,.section-tabs) > button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px currentColor}
+html:root :is(.ig-view-tabs,.section-tabs) > button[aria-selected=false]:hover{color:var(--primary)}
+/* 바깥 모서리만 둥글리고 선택색은 칸 전체를 채운다. 선택한 칸 양옆의 구분선은 숨긴다. */
+html:root .ig-catalog > .ig-seg{grid-auto-columns:minmax(110px,1fr)}
+html:root :is(.ig-seg,.setting-options){
+  --ig-radius:9px;gap:0;padding:0;border-radius:var(--ig-radius);
+  background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 15%,transparent),0 1px 3px rgb(0 0 0 / 6%)
+}
+html:root :is(.ig-seg,.setting-options) > button{
+  position:relative;min-height:38px;padding:6px 13px;border-radius:0;line-height:1.35;
+  color:var(--ink);font-size:14px;font-weight:500;word-break:keep-all;overflow-wrap:normal
+}
+html:root :is(.ig-seg,.setting-options) > button:first-child{border-radius:var(--ig-radius) 0 0 var(--ig-radius)}
+html:root :is(.ig-seg,.setting-options) > button:last-child{border-radius:0 var(--ig-radius) var(--ig-radius) 0}
+html:root :is(.ig-seg,.setting-options) > button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
+:is(.ig-seg,.setting-options) > button[aria-pressed=false] + button[aria-pressed=false]::before{
+  content:"";position:absolute;left:0;width:1px;height:1.1em;background:color-mix(in srgb,var(--ink) 20%,transparent)
+}
+:is(.ig-seg,.setting-options) > button[aria-pressed=false]:hover{background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+:is(.ig-seg,.setting-options) > button:focus-visible{z-index:1}
+@media (pointer:coarse),(max-width:640px){html:root :is(.ig-seg,.setting-options) > button{min-height:44px}}
+@media (max-width:480px){
+  .tabs.ig-view-tabs{gap:20px}
+  html:root .tabs.ig-view-tabs > button{font-size:15px}
+}
+@container catalog (max-width:640px){
+  html:root .ig-catalog > .ig-seg{justify-self:stretch;grid-auto-columns:minmax(min-content,1fr)}
+  html:root .ig-seg > button{min-width:44px;padding-inline:4px;font-size:13px}
+}
+@container catalog (min-width:324px) and (max-width:640px){
+  .ig-seg:lang(ko) > button{white-space:nowrap}
+}
+@media (forced-colors:active){
+  :is(.ig-view-tabs,.section-tabs,.ig-seg,.setting-options) > button:is([aria-selected=true],[aria-pressed=true]){text-decoration:underline;text-underline-offset:3px}
+}
+/* 설정의 화면 전환과 값 선택에 연동 서비스의 탭·분할 선택을 공유한다. */
+.section-tabs{display:flex;flex-wrap:wrap;gap:0 26px;margin-bottom:14px}
+html:root .section-tabs>button{flex:none;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html:root .section-tabs:is(.mtabs,.tg-tabs)>button{min-height:41px;font-size:15px}
+html:root .section-tabs>button[aria-selected=false]:hover{background:transparent}
+.slack-area-tabs.section-tabs{margin-bottom:0}
+.slack-area-tabs.section-tabs>button .igs{color:var(--ink-2)}
+.slack-area-tabs.section-tabs>button b{font-size:15px;font-weight:600}
+html:root .setting-options{flex:none;grid-auto-columns:minmax(0,1fr)}
+.setting-options .num{color:inherit;font-variant-numeric:tabular-nums}
+.aws-choice{display:grid;gap:6px;min-width:0;justify-items:start}
+.aws-choice>b,.slack-channel-filter-set>span{font-size:14px;font-weight:600;color:var(--ink)}
+html:root .slack-channel-filter-set .setting-options>button{font-size:13px;padding-inline:10px;min-width:64px}
+@media(max-width:780px){
+  html:root .gn-tabs[data-settings]{gap:2px;justify-content:space-between;padding-inline:10px}
+  html:root .gn-tabs[data-settings] .gn-tab{height:36px;font-size:14px!important;padding:0 9px!important}
+  .section-tabs{column-gap:18px}
+  html:root .section-tabs>button,html:root .section-tabs:is(.mtabs,.tg-tabs)>button{min-height:44px;font-size:14px}
+  .section-tabs.slack-area-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  html:root .section-tabs.slack-area-tabs>button{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:4px;min-width:0;padding-block:9px}
+  .section-tabs.slack-area-tabs .slack-area-icon{display:none}
+  .section-tabs.slack-area-tabs>button b{font-size:14px}
+  .section-tabs.slack-area-tabs .igs{font-size:12px;min-height:17px}
+  .slack-channel-filter-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .slack-channel-filter-reset{justify-self:end}
+  .aws-choice .seg,.slack-channel-filter-set .seg{width:100%}
+  html:root .setting-options>button{font-size:13px;padding-inline:8px;min-height:44px}
+  html:root .aws-choice .seg>button{padding-inline:3px}
+  html:root .aws-choice .seg:lang(en)>button{overflow-wrap:anywhere}
+}
+@media(max-width:425px){
+  html:root .gn-tabs[data-settings]:lang(en){padding-inline:6px}
+  html:root .gn-tabs[data-settings]:lang(en) .gn-tab{
+    flex-shrink:1;min-width:min-content;white-space:normal;line-height:1.2;justify-content:center;text-align:center;
+    font-size:13px!important;padding-inline:5px!important
+  }
+}
+@media(max-width:365px){
+  html:root .gn-tabs[data-settings]{padding-inline:6px}
+  html:root .gn-tabs[data-settings] .gn-tab{font-size:13px!important;padding:0 6px!important}
+}
+/* 같은 줄의 이름, 설명, 기능, 동작을 맞추고 추가 단추는 아래에 둔다. */
+@supports (grid-template-rows:subgrid){
+  .ig-catalog .ig-card{display:grid;grid-row:span 4;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);align-items:start}
+  .ig-catalog .ig-caps{grid-row:3}
+  .ig-catalog :is(.ig-card-btns,.ig-card-foot){grid-row:4;margin-top:0}
+  .ig-catalog .ig-card-foot{min-height:32px}
+  /* 나란한 계정 묶음도 제목 한 줄과 카드 네 줄을 공유한다. */
+  @container catalog (min-width:532px){
+    .ig-group:not(#ig-content):not(:has(.ig-card:nth-child(3))){display:grid;grid-row:span 5;grid-template-columns:subgrid;grid-template-rows:subgrid}
+    .ig-group:not(#ig-content) .ig-group-title{grid-column:1/-1}
+    .ig-group:not(#ig-content):not(:has(.ig-card:nth-child(3))) .ig-grid{grid-column:1/-1;grid-row:2/-1;grid-template-columns:subgrid;grid-template-rows:subgrid}
+  }
+}
+/* 노출 위치 표에서 위치 · 파일 이름이 길면 '공개 범위' · '처음 발견' 칸이 눌려 날짜가 한 단어씩 여러 줄로 꺾였다
+   → 두 칸에 최소 폭, 날짜 · 공개 범위 글자는 한 줄 유지 */
+.exp-tbl th:nth-child(3){min-width:86px}
+.exp-tbl th:nth-child(4){min-width:134px}
+.exp-tbl td .num,.exp-tbl td .vis{white-space:nowrap}
+/* 라이트 배색: 상단 카드 아래 띠가 흰 바탕으로 카드 그라데이션(화이트 → 연한 그레이)을 덮지 않게 옅은 회색 막으로. 다크는 기존 띠 그대로 */
+html:root .v7-kpi-s,html:root .tile .tile-sub{background:rgba(23,32,51,.022)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(.v7-kpi-s,.tile .tile-sub){background:color-mix(in srgb,var(--surface-2) 75%,transparent)}}
+:root[data-theme="dark"] :is(.v7-kpi-s,.tile .tile-sub){background:color-mix(in srgb,var(--surface-2) 75%,transparent)}
+/* 사실 목록(라벨/값) 안의 긴 꼬리표는 테두리 안에서 줄을 바꾼다(메타데이터 상세 '인스턴스 관리자(…)'가 칩 높이 밖으로 꺾였다) */
+.drawer .fact dd .tag{height:auto;min-height:24px;white-space:normal;padding-block:2px;line-height:1.4;overflow-wrap:anywhere}
+/* 상세 창 본문은 파란 바탕 대신 흰색(라이트만). 다크는 기존 바탕 그대로 */
+html:root .drawer-body{background:var(--surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .drawer-body{background:var(--bg)}}
+:root[data-theme="dark"] .drawer-body{background:var(--bg)}
+/* 발급일 열(발급일로 정렬하는 동안에만 보인다) */
+#list-scroll .lc-created{width:104px}
+@container main (min-width:1500px){#list-scroll .lc-created{width:8%}}
+/* 상세 창 머리의 태그 칸: 꼬리표 + 바로 입력 */
+.dh-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 2px 66px;min-height:28px}
+.dh-tag-add{display:inline-flex}
+.dh-tag-add input{height:26px;width:170px;padding:0 9px;border:1px dashed var(--line-strong);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px}
+.dh-tag-add input::placeholder{color:var(--subtle)}
+.dh-tag-add input:focus{outline:0;border-style:solid;border-color:var(--primary)}
+@media (max-width:720px){.dh-tags{margin-left:0}}
+/* 양식 선택 상자 화살표: 브라우저 기본 화살표가 오른쪽 테두리에 붙어 있었다 — 거르개 단추와 같은 가는 꺾쇠를 그려 오른쪽에 17px 여백(연동 표·페이지당 수 고르기도).
+   두 5px 칸에 대각선 한 줄씩(45deg는 내리막, 135deg는 오르막). 어두운 화면의 .field select 규칙이 background 한꺼번에 쓰기로 그림을 지우므로
+   그보다 구체적인 선택자로 그림만 따로 준다 */
+html:root:root :is(.field select:not([multiple]),.ig-select,.pager-size select){appearance:none;-webkit-appearance:none;padding-right:var(--sel-pad,38px);cursor:pointer;
+  background-image:linear-gradient(45deg,transparent calc(50% - .8px),var(--muted) calc(50% - .8px) calc(50% + .8px),transparent calc(50% + .8px)),linear-gradient(135deg,transparent calc(50% - .8px),var(--muted) calc(50% - .8px) calc(50% + .8px),transparent calc(50% + .8px));
+  background-position:calc(100% - var(--sel-x,17px) - 5px) calc(50% + 1px),calc(100% - var(--sel-x,17px)) calc(50% + 1px);background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+/* 작은 고르기(연동 표의 .ig-select, 페이지당 수)는 칸이 낮고 글 여백이 좁아 꺾쇠를 테두리에서 13px */
+.ig-select,.pager-size select{--sel-pad:32px;--sel-x:13px}
+
+/* 상세 창 머리: 탭이 없는 상세(Audit 기록 · 해시 체인 · 대시보드 대응 상세 등)는 꼬리표가 아래 경계선에 붙어 처져 보였다 → 아래 여백 */
+.drawer-head:not(:has(.dtabs)){padding-bottom:16px}
+/* 풍선 문구 안 줄바꿈(\n)을 살린다(식 한 줄 + 뜻 한 줄처럼 짧게 나눠 쓰는 설명) */
+#tip{white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+/* 글 줄 안의 정보 아이콘(ⓘ)이 기준선에 얹혀 글자보다 3px 위로 떠 있었고, 표 머리에선 줄 높이를 키워
+   아이콘 있는 머리글만 2px 아래로 처졌다(담당·부서 배정 '담당 자격증명' · '조치 필요', 환경 설정 · 목록 아래 건수 등).
+   글자 가운데에 맞춘다. flex · grid 안의 아이콘은 vertical-align을 쓰지 않으므로 그대로다 */
+.info-dot{vertical-align:-.2em}
+/* 환경 설정 항목 이름 뒤 ⓘ가 글자에 붙어 있었다(띄어쓰기 없음) → 다른 곳과 같은 3~4px 간격 */
+.set-text b .info-dot,.banner > span > span > .info-dot{margin-left:4px}
+/* 대시보드 '조치 필요 노출' 카드의 두 소제목: '8주 추이' ⓘ만 기준선 정렬이라 3px 떠 있고 간격도 8px(옆 '노출 위험도'는 가운데 · 4px) → 같게 */
+.v7-sub-h{align-items:center;gap:4px}
+/* 같은 줄 단추 높이: 대화창 아래 줄 · 상세 창 '소유·담당' 처리 단추 줄은 보조 단추 32px · 주 단추 36px로 윗선이 어긋났고,
+   관계 그래프 판 위 줄은 '애니메이션 · 표'(32px)가 옆 보기 전환(36px)보다 낮았다(상세 창 카드 머리의 같은 단추는 이미 36px) → 36px */
+html:root :is(.modal-foot,.md-actions,.rg-bar) .ghost-btn{height:36px}
+/* 좁은 화면(390px)에서 환경 설정 설명이 낱말 중간에서 꺾였다('KST부/터' · '보/통까지') → 다른 설정 설명(.set-text p)과 같이 낱말 단위 */
+.st-row-x,.set-note{word-break:keep-all;overflow-wrap:anywhere}
+/* 상세 창을 좁히면(420px) '조치' 탭 카드 제목 · 가이드 단계가 낱말 중간에서 꺾였다('삭/제' · '보안 자/격 증명') → 낱말 단위 */
+.rc-head h3,.guide li{word-break:keep-all;overflow-wrap:anywhere}
+/* 긴 조치 가이드를 읽는 중에도 최종 확인 동작을 볼 수 있게 한다. */
+.remed-finish{
+  position:sticky;bottom:0;z-index:2;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 22px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap
+}
+/* 마지막 항목 저장 알림이 완료 버튼을 가리지 않게 한다. */
+body:has(.remed-finish) #toasts{bottom:94px}
+@media(max-width:400px){body:has(.remed-finish) #toasts{bottom:120px}}
+.remed-progress,.remed-subject{display:flex;align-items:center;gap:8px;min-width:0;font-weight:500;color:var(--ink)}
+.remed-progress{font-variant-numeric:tabular-nums}
+.remed-progress svg{color:var(--ok)}
+.remed-finish .primary-btn{margin-left:auto;min-height:36px;justify-content:center}
+.remed-subject{margin-top:16px;padding:12px;flex-wrap:wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:12px}
+.remed-subject span{min-width:0}
+#resolve-title{word-break:keep-all;line-height:1.45}
+@media(max-width:540px){
+  .remed-finish{padding:12px 14px;gap:8px}
+  .remed-finish .primary-btn{flex:1 0 auto;min-height:40px}
+  .remed-progress{font-size:13px}
+}
+
+/* ---------- 라이트 테마. --lt-* 값은 라이트 범위에서만 정하므로 다크는 각 규칙의 기본값(기존 값 그대로)으로 그려진다 ---------- */
+:root[data-theme="light"]{--lt-hover:color-mix(in srgb,var(--ink) 5%,transparent);--lt-gn-focus:var(--gn-active);--lt-sel-count:.9}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lt-hover:color-mix(in srgb,var(--ink) 5%,transparent);--lt-gn-focus:var(--gn-active);--lt-sel-count:.9}}
+/* 줄 · 목록 · 탭 마우스 올림: --surface-2(#f7f9fc)가 카드 그라데이션 아래쪽(#f5f6f8) · 바탕(#f1f6ff)과 거의 같아 올려도 픽셀 차 2~8로 안 보였다
+   → 아래 색과 상관없이 같은 만큼 어둡게 하는 반투명 막(어디서나 차 10~12). 고른 줄 · 고른 탭 · 펼친 줄은 기존 규칙 그대로 */
+.tbl tbody tr:not([aria-selected="true"]):not(.tg-edit):not(.rule-more):hover td,.recent button:hover,.v6-rr:hover,button.rp-row:hover,.v6-lg:hover{background:var(--lt-hover,var(--surface-2))}
+.tabs button:not([aria-selected="true"]):hover,.dtabs button:not([aria-selected="true"]):hover,.mtabs button:not([aria-selected="true"]):not([aria-disabled="true"]):hover,.slack-area-tabs>button:not([aria-selected="true"]):hover{background:var(--lt-hover,var(--surface-2))}
+/* 상단 바(남색) 안 포커스 테두리: --primary(#1d5bf0)가 남색 바탕과 2.1:1로 거의 안 보였다 → 상단 바 강조색(--gn-active). 상단 바 안 통합 검색 창(흰 바탕)은 그대로 */
+.gnav :focus-visible:not(.gs-panel *),.vm :focus-visible{outline-color:var(--lt-gn-focus,var(--primary))}
+/* 고른 탭 · 고른 칩 안 건수: 흰 글자 70%가 파랑 위 3.5:1 → 90%(4.8:1) */
+.tabs button[aria-selected="true"] .count,.md-pill[aria-pressed="true"] .count{opacity:var(--lt-sel-count,.7)}
+/* 목록 검색칸 포커스: 라이트 검색칸 규칙(html:root .search)이 :focus-within 표시를 덮어 눌러도 변화가 없었다 → 입력칸(.field)과 같은 파랑 테두리 + 옅은 링 */
+:root[data-theme="light"] .search:focus-within{border-color:var(--primary);outline:2px solid var(--focus)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .search:focus-within{border-color:var(--primary);outline:2px solid var(--focus)}}
+/* 고른 줄(연한 파랑 #e8eefe) 안 보조 글자: --subtle이 4.24:1 → 그 줄 안에서만 --muted(4.71:1) */
+:root[data-theme="light"] :is(.tbl tbody tr[aria-selected="true"],.rg-row.sel,.gs-item.on){--subtle:var(--muted)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) :is(.tbl tbody tr[aria-selected="true"],.rg-row.sel,.gs-item.on){--subtle:var(--muted)}}
+/* 연동 추가의 비활성 카드(계정 연결이 먼저 필요한 Amazon S3 등): 켜진 카드와 똑같고 손가락 커서 · 떠오름까지 있었다
+   → 같은 화면의 비활성 기능 카드(.ig-feat-card[aria-disabled])처럼 옅게 · 금지 커서(토큰만 써서 두 테마 공통) */
+.ig-card:disabled{opacity:.6;cursor:not-allowed;background:var(--surface-2);box-shadow:none}
+.ig-card:disabled:hover{border-color:var(--line);transform:none}
+
+/* ---------- 다크 테마(다크 두 곳에 같은 값, 라이트는 그대로) ----------
+   ① 입력 안내 글자(placeholder): 브라우저 기본 #757575가 어두운 입력칸 위 3.7~3.9:1(룰 생성 · 통합 검색 · 필터 메뉴 검색 · PET 질문칸) → 목록 검색칸과 같은 --subtle(4.6:1 이상)
+   ② 통합 검색에서 고른 항목의 보조 줄: --subtle이 고른 바탕(--primary-soft) 위 3.3:1 → --muted(4.8:1)
+   ③ 위험 단추(삭제 등): 다크의 연한 빨강 위 흰 글자 2.4:1 → 기본 단추처럼 진한 글자(7:1)
+   ④ 위험도 막대 아이콘: 연한 위험도 색 위 흰 막대가 1.5~2.4:1로 몇 칸인지 안 보였다 → 채운 칸은 진한 막대, 빈 칸은 옅은 진한 막대
+   ⑤ 상세 창 머리 아이콘 칸: 브랜드 로고용 흰 칸에 로고 아닌 아이콘(일반 키 · 기능 아이콘)까지 얹혀 흰 네모로 남았다(회색 아이콘 2.5:1) → 로고 없는 칸은 어두운 칸
+   ⑥ 선택 상자 · 입력칸 바탕: 입력칸(#1b1b1e)과 같은 종류인데 카드색으로 남은 것(여러 개 고르기 · 페이지당 · 관계 그래프 자격증명 선택 · 연동 선택)
+   ⑦ 목록 검색칸 포커스: 다크 검색칸 규칙이 :focus-within 표시를 덮어 눌러도 변화가 없었다 → 입력칸(.field)과 같은 테두리 + 옅은 링 */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) ::placeholder{color:var(--subtle);opacity:1}
+  :root:not([data-theme="light"]) .gs-item.on .gs-s{color:var(--muted)}
+  :root:not([data-theme="light"]) .danger-btn{color:var(--primary-ink)}
+  :root:not([data-theme="light"]) .risk svg rect[fill="#fff"]{fill:var(--primary-ink)}
+  :root:not([data-theme="light"]) .risk svg rect[fill^="rgba"]{fill:color-mix(in srgb,var(--primary-ink) 28%,transparent)}
+  :root:not([data-theme="light"]) .dh-logo:has(> .logo.glyph,> .ig-cm){background:var(--surface-2)}
+  :root:not([data-theme="light"]) :is(.field .multi-select,.pager-size select,.rg-focus select,.ig-select,.tg-why){background:var(--field)}
+  html:root:not([data-theme="light"]) .search:focus-within{border-color:var(--primary);outline:2px solid var(--focus)}
+}
+:root[data-theme="dark"] ::placeholder{color:var(--subtle);opacity:1}
+:root[data-theme="dark"] .gs-item.on .gs-s{color:var(--muted)}
+:root[data-theme="dark"] .danger-btn{color:var(--primary-ink)}
+:root[data-theme="dark"] .risk svg rect[fill="#fff"]{fill:var(--primary-ink)}
+:root[data-theme="dark"] .risk svg rect[fill^="rgba"]{fill:color-mix(in srgb,var(--primary-ink) 28%,transparent)}
+:root[data-theme="dark"] .dh-logo:has(> .logo.glyph,> .ig-cm){background:var(--surface-2)}
+:root[data-theme="dark"] :is(.field .multi-select,.pager-size select,.rg-focus select,.ig-select,.tg-why){background:var(--field)}
+html:root[data-theme="dark"] .search:focus-within{border-color:var(--primary);outline:2px solid var(--focus)}
+
+/* ---------- 자격증명 목록: 필터 칩의 지우기 단추 — 16px 칸에 아이콘이 넘치던 것 → 24px 칸 · 14px 아이콘 ---------- */
+.fchip-set>.x{width:24px;height:24px}
+.fchip-set>.x::after{inset:0}
+.fchip-set>.x .ic{width:14px;height:14px}
+
+/* ---------- 관계 그래프: 상세 창 "크게 보기" — 창 안에서는 노드 상세 칸이 그래프를 덮지 않고 오른쪽 칸을 차지한다(좁은 화면은 아래) ---------- */
+.modal .rg{height:min(640px,calc(100dvh - 220px));min-height:380px;grid-template-rows:auto minmax(0,1fr)}
+.rg-canvas > svg{flex:1;min-height:0;width:100%;height:auto;display:block}
+.modal .rg.has-panel{grid-template-columns:minmax(0,1fr) min(360px,42%)}
+.modal .rg-bar{grid-column:1/-1;flex-wrap:wrap}
+@media (max-width:540px){
+  .modal .rg-bar{padding:7px 8px;gap:6px}
+  .modal .rg-bar .seg{flex:1 0 auto}
+  html:root .modal .rg-bar .seg button{flex:1;padding:0 6px;white-space:nowrap;font-size:13px}
+  .modal .graph-title-right{gap:6px}
+  html:root .modal .rg-bar .rg-motion{width:36px;padding:0;font-size:0;gap:0;justify-content:center}
+  .modal .rg-motion svg{width:18px;height:18px}
+}
+.modal .rg-panel{position:static;grid-column:2;grid-row:2;width:auto;box-shadow:none;animation:none}
+@media (max-width:900px){.modal .rg{height:auto}.modal .rg-stage{min-height:380px}.modal .rg.has-panel{grid-template-columns:minmax(0,1fr)}.modal .rg-panel{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--line)}}
+.rg-facts dd.rg-lines{display:grid;gap:4px}
+.rg-table .tbl{min-width:0}
+
+/* ---------- 본문에 바로 쌓인 카드·안내·상단 카드 줄 사이 14px, 좁은 폭에서 글자로 된 카드 값(확정 필요 · 보고 전 등)의 줄바꿈 ---------- */
+#main > :is(.card,.banner,.tiles) + :is(.card,.banner,.tiles){margin-top:14px}
+@container main (max-width:1100px){html:root .tile .tile-value{height:auto;min-height:32px}.tile .tile-n{flex:0 1 auto;min-width:0;overflow-wrap:anywhere;line-height:1.3}}
+
+/* ---------- 연동 화면: 지금 단계·고른 연결 방식은 색 반전, 접는 줄은 한 모양.
+   연동 카드(.ig-card)의 16px 모서리·카드 그라데이션은 위 카드 묶음에 함께 둔다 ---------- */
+.ig-steps li[aria-current="step"] .n{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-ink)}
+.re-scope button[aria-checked="true"]{background:var(--sel-bg);border-color:var(--sel-bg);color:var(--sel-ink)}
+/* 접기(details)는 모든 화면이 한 모양이다: 제목 줄 전체가 누르는 곳이고, 기본 삼각형 대신 콘솔 선 아이콘(icons.tsx의 right —
+   펼치면 아래로 돈다), 펼치면 제목 아래 12px. 내용 글은 줄 높이 1.6·목록 항목 사이 6px, 이름-값 목록은 들여쓰지 않고 이름을 굵게, 코드 예시는
+   상자. 내용 규칙은 :where라 0점이어서 화면마다의 클래스 규칙이 앞선다. 펼침 상태는 details의 open이 보조 기술에 그대로 알린다 */
+details > summary{display:block;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ink-2);cursor:pointer}
+details > summary::-webkit-details-marker{display:none}
+details:not(.usage-status) > summary{padding-inline-start:22px}
+details:not(.usage-status) > summary::before{content:"";float:left;align-self:flex-start;width:14px;height:1lh;margin-inline:-22px 8px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6l6 6-6 6'/%3E%3C/svg%3E") center/14px no-repeat}
+details[open]:not(.usage-status) > summary::before{transform:rotate(90deg)}
+details[open] > summary{margin-bottom:12px}
+/* 제목에 위아래 안쪽 여백이 있는 접기는 그 여백이 제목과 내용 사이다. 격자로 쌓는 안내 상자(.safety)는 격자 간격과 더한다.
+   카드 안쪽 여백(18px)에 붙은 제목은 아이콘도 그 안쪽에, 여러 칸을 나란히 두는 제목(flex)은 아이콘 옆 간격을 칸 간격과 맞춘다 */
+.usage-status[open] > summary{margin-bottom:0}
+details.safety[open] > summary{margin-bottom:4px}
+:where(details > :not(summary) + *){margin-top:10px}
+:where(details) :where(p,li){line-height:1.6}
+:where(details :is(ul,ol):not([class])){padding-inline-start:20px}
+:where(details :is(ul,ol) > li + li){margin-top:6px}
+:where(details dd){margin-inline-start:0}
+:where(details dl:not([class]) dt){font-weight:600}
+:where(details > code){display:block}
+:where(details pre){padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+fieldset.ig-section{border:0;padding:0;min-width:0}
+/* 마법사 칸 안에서 안내 띠가 바로 위 글에 붙지 않게(창 안의 안내 띠는 위 여백이 0이다) */
+.integ .ig-section > * + .banner{margin-top:10px}
+/* 요청 양식: 펼친 권한 묶음 안의 안내 글 사이 6px. 권한 줄은 한 줄로 두고 긴 권한 이름·코드만 그 칸 안에서 접는다 — 표시·문서 링크·
+   고르는 칸은 줄지 않고 늘 줄 오른쪽에 같은 자리로 선다(줄 전체를 접으면 이름이 긴 줄만 고르는 칸이 아래로 내려갔다) */
+/* 상세 설명은 팝오버에 두고, 기능과 상태는 공간이 좁아져도 읽을 수 있게 한다. */
+.ig-caps .cap{position:relative;line-height:1.4}
+.ig-caps .cap .record-summary{min-width:0;gap:5px;color:inherit;font:inherit;white-space:normal;text-align:left}
+.ig-caps .cap .record-summary::after{content:"";position:absolute;inset:0}
+.ig-feat .cap .clip{white-space:normal;overflow:visible;text-wrap:balance}
+.ig-feat .cap:not(:has([data-enabled])) .clip{min-width:min(6em,45%)}
+.ig-feat .cap-state{border-left:1px solid var(--line-strong);padding-left:6px;white-space:normal}
+.ig-feat .cap-state[data-enabled]{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ig-feat .cap-state[data-enabled]::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--subtle)}
+.ig-feat .cap-state[data-enabled="true"]{color:var(--ink-2)}
+.ig-feat .cap-state[data-enabled="true"]::before{background:var(--ok)}
+.ig-check-detail{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+/* 자격 칸의 할 일: 번호 단계마다 무엇을 · 어디서(›) · 고를 권한 칩. 꼭 필요한 것 먼저, 없어도 되는 권한은 점선 칩·흐린 단계로 뒤에 */
+.ig-todo{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.ig-todo-head{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.ig-todo ol{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ig-todo li+li{border-top:1px solid var(--settings-line)}
+/* 한 단계 = 번호 · 제목(모든 단계·서비스 같은 폭) · 내용. 내용 열은 줄을 위에서 아래로 쌓고 모두 왼쪽 끝을 맞춘다 */
+.ig-todo li{display:grid;grid-template-columns:24px 16em minmax(0,1fr);gap:8px 18px;padding-block:14px;align-items:first baseline;font-size:14px;line-height:1.5}
+.ig-todo-n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-strong);font-size:12px;font-weight:600;color:var(--ink-2)}
+.ig-todo li > b{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ig-todo-body{display:grid;justify-items:start;gap:10px;min-width:0}
+.ig-todo-at{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;color:var(--muted);overflow-wrap:anywhere}
+.ig-todo-tag{font-size:12px;font-weight:600;color:var(--muted)}
+.ig-todo-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ig-todo .ig-chip{height:auto;min-height:22px;padding-block:1px;white-space:normal;overflow-wrap:anywhere;font-size:12.5px;color:var(--ink)}
+.ig-todo-more{display:grid;justify-items:start;gap:6px}
+.ig-todo-note{color:var(--muted)}
+.ig-todo .ig-chip-optional{background:transparent;box-shadow:inset 0 0 0 1px var(--line-strong);color:var(--muted)}
+.ig-todo li.ig-todo-extra,.ig-todo li.ig-todo-extra b{color:var(--muted)}
+.ig-todo li.ig-todo-extra .ig-todo-n{border-style:dashed;color:var(--muted)}
+.ig-todo-paste{margin:0;font-size:13px;color:var(--ink-2)}
+.ig-todo > .seg{justify-self:start}
+/* 한 줄에 놓인 링크 단추 둘(예: 안내 배너의 '설치 진단 보기'·'GCP 안내 문서')은 띄어 쓰기 한 칸보다 넓게 띄운다 */
+.banner .link-btn + .link-btn{margin-inline-start:12px}
+@media (max-width:640px){.ig-todo li{grid-template-columns:24px minmax(0,1fr)}.ig-todo-body{grid-column:2}}
+.ig-feature-group{min-width:0;margin:0;padding:0;border:0}
+.ig-feature-group legend{padding:0;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.ig-feature-group .ig-feats{margin-top:8px}
+.ig-feature-setup{scrollbar-gutter:stable}
+/* 기존 연동의 기능 목록과 권한 목록만 스크롤하고 현재 단계와 다음 동작은 고정한다. */
+.modal.ig-feature-setup:has(>.ig-edit-foot){
+  --edit-inset:clamp(16px,3vw,30px);display:flex;flex-direction:column;max-height:calc(100dvh - 48px);
+  padding:0;overflow:hidden;scrollbar-gutter:auto
+}
+.ig-feature-setup:has(>.ig-edit-foot)>.modal-head{padding:18px var(--edit-inset);border-bottom:1px solid var(--settings-line)}
+.ig-feature-setup:has(>.ig-edit-foot)>.modal-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:18px;padding:0 var(--edit-inset) 22px;scrollbar-gutter:stable
+}
+.ig-feature-setup .ig-edit-foot{
+  flex:none;margin:0;padding:15px var(--edit-inset);gap:10px;border-top:1px solid var(--settings-line);
+  background:var(--surface);max-height:50dvh;overflow:auto
+}
+.ig-edit-progress{flex:1 1 355px;min-width:0;margin-right:auto}
+.ig-edit-progress .ig-steps{margin:0}
+.ig-edit-progress .ig-steps li{color:var(--settings-desc)}
+.ig-edit-progress .ig-steps li[aria-current="step"]{color:var(--ink);font-weight:650}
+.ig-edit-hint{margin-top:6px;color:var(--settings-desc);font-size:13.5px;line-height:1.5;min-height:1.5em;overflow-wrap:anywhere;word-break:keep-all}
+.ig-edit-foot button{max-width:100%;justify-content:center;text-align:center;white-space:normal;word-break:keep-all;height:auto;min-height:36px}
+@media(max-width:720px){
+  .ig-feature-setup:has(>.ig-edit-foot)>.modal-head{padding-block:12px}
+  .ig-feature-setup .ig-edit-foot{padding-block:12px;gap:8px}
+  .ig-edit-progress{flex-basis:100%}
+  .ig-edit-progress .ig-steps{gap:6px}
+  .ig-edit-progress .ig-steps li{gap:5px;font-size:13px}
+  .ig-edit-progress .ig-steps li+li::before{width:12px;margin-right:0}
+  .ig-edit-progress .ig-steps .n{width:21px;height:21px}
+}
+@media(max-width:440px){
+  .ig-edit-progress .ig-steps li{flex:1;flex-direction:column;gap:3px;position:relative;white-space:normal;text-align:center;font-size:12px;line-height:1.25;word-break:keep-all}
+  .ig-edit-progress .ig-steps li+li::before{position:absolute;top:10px;width:calc(100% - 26px);right:calc(50% + 16px)}
+  .ig-edit-progress .ig-steps{align-items:flex-start}
+  .ig-edit-hint{font-size:13px;text-align:center}
+  .ig-edit-foot button{flex:1 1 104px;padding:7px 10px;min-height:40px}
+}
+.ig-feature-group .ig-feat-card{align-items:center;min-height:48px;overflow-wrap:anywhere}
+.ig-feature-group .ig-feat-card .check{margin:0}
+.ig-credential-step{min-width:0;overflow-wrap:anywhere}
+/* 자격증명 칸 이름 끝의 풀이 괄호는 제목 아래 옅은 한 줄 */
+.ig-credential-step h3 + .ig-slot-note{margin:-2px 0 8px;line-height:1.5}
+.ig-credential-inputs .field input,.ig-credential-inputs .field textarea.short{box-sizing:border-box;height:40px;min-height:40px;line-height:20px}
+.ig-credential-inputs .field textarea.short{resize:none;overflow:auto}
+/* 기능 카드 바로 아래 안내(발급 목록을 끈 때 등)는 카드와 붙지 않게 위에 한 줄 간격 */
+.ig-feature-note{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.ig-feature-setup .ig-section > * + *{margin-block-start:14px}
+.ig-feature-setup .ig-section > .ig-section{margin-block-start:20px}
+.ig-feature-setup .ig-opt{line-height:1.45;overflow-wrap:anywhere}
+/* 연동 설정 창의 구획: 사용할 기능 · 선택한 기능 상세 · 미지원 기능 · 자격 칸을 선으로 나누고,
+   기능 카드에는 무엇을 대상으로 하는지 한 줄과 용도 칩(연동 서비스 카드와 같은 노출 탐지·발급 목록), 상세는 기능마다 칸 하나 */
+.ig-feature-setup .ig-setup-h{font-size:15px;font-weight:600;color:var(--ink)}
+.ig-feature-setup .ig-feature-group .ig-feat-card{padding:14px 16px}
+.ig-feature-setup .ig-feat-card:has(.ig-feat-text .d){align-items:flex-start}
+.ig-feature-setup .ig-feat-card:has(.ig-feat-text .d) .check{margin-top:3px}
+.ig-feature-setup .ig-feat-text{display:flex;flex-direction:column;gap:4px;flex:1}
+.ig-feature-setup .ig-feat-text .d{margin-top:0;line-height:1.45}
+.ig-feature-setup .ig-feat-cap{flex:none;margin-left:auto}
+.ig-feature-setup .ig-setup-fold{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.ig-feature-setup .ig-setup-fold > summary{font-size:15px;font-weight:600;color:var(--ink)}
+.ig-feature-setup .ig-panels{display:grid;gap:10px;margin-top:12px}
+.ig-feature-setup .ig-panel{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.ig-feature-setup .ig-panel-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.ig-feature-setup .ig-panel-h .ig-feat-cap{margin-left:0}
+.ig-feature-setup .ig-panel-d{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--muted);white-space:pre-line}
+.ig-feature-setup .ig-panel-opts{grid-template-columns:minmax(0,1fr);margin-top:12px}
+.ig-feature-setup .ig-unsupported{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.ig-feature-setup .ig-unsupported li{display:inline-flex;align-items:center;padding:6px 10px;border:1px dashed var(--line-strong);border-radius:8px;font-size:13px;color:var(--muted)}
+.ig-feature-setup .ig-credential-step{border-top:1px solid var(--line);padding-top:18px}
+/* 저장된 연결의 자격 칸: 한 줄 풀이를 한 단계 밝게, 판·기능별로 필요한 자격은 두 칸 표(경우 · 필요한 것) */
+.ig-feature-setup .ig-credential-step .ig-slot-intro{font-size:13px;line-height:1.5;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.ig-feature-setup .ig-credential-step .ig-slot-rows{margin:10px 0 0;padding:0 14px;border:1px solid var(--line);border-radius:10px}
+.ig-feature-setup .ig-slot-rows > div{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;padding:9px 0;font-size:13px;line-height:1.5}
+.ig-feature-setup .ig-slot-rows > div + div{border-top:1px solid var(--line)}
+.ig-feature-setup .ig-slot-rows dt{font-weight:600;color:var(--ink)}
+.ig-feature-setup .ig-slot-rows dd{margin:0;color:color-mix(in srgb,var(--ink) 86%,transparent)}
+/* 선택 이름 아래 설명 줄, 저장된 연결의 자격 칸 카드: 현재 제품 줄·접힌 다른 경우·권한 칸(상자가 겹치고, 흐리게 한
+   줄은 무엇인지 몰랐고, 권한 칩이 설명 글과 비슷해 보였다) */
+.ig-feature-setup .ig-opt .ig-opt-text{display:grid;gap:3px;min-width:0}
+.ig-feature-setup .ig-opt .ig-opt-text .d{font-size:12.5px;line-height:1.5;color:var(--muted);white-space:pre-line}
+.ig-feature-setup .ig-opt:has(.ig-opt-text .d){align-items:flex-start}
+.ig-feature-setup .ig-opt:has(.ig-opt-text .d) input{margin-top:3px}
+.ig-feature-setup .ig-slot-card{display:grid;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.ig-feature-setup .ig-slot-card > h3{margin:0}
+.ig-feature-setup .ig-credential-step .ig-slot-card > .ig-slot-intro{margin:-4px 0 0}
+.ig-feature-setup .ig-credential-step .ig-slot-card > .ig-slot-rows{margin:0}
+.ig-feature-setup .ig-slot-now{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-size:13.5px;line-height:1.5;color:var(--ink)}
+.ig-feature-setup .ig-slot-now-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ig-feature-setup .ig-slot-now-h b{font-weight:600}
+.ig-feature-setup .ig-slot-badge{font-size:11.5px;font-weight:600;line-height:1.6;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.ig-feature-setup .ig-slot-more > summary{width:fit-content;font-size:12.5px;color:var(--muted);cursor:pointer}
+.ig-feature-setup .ig-credential-step .ig-slot-more .ig-slot-rows{margin:8px 0 0;padding:0 0 0 14px;border:0}
+.ig-feature-setup .ig-slot-more .ig-slot-rows > div{grid-template-columns:150px minmax(0,1fr);padding:2px 0}
+.ig-feature-setup .ig-slot-more .ig-slot-rows > div + div{border-top:0}
+.ig-feature-setup .ig-slot-more .ig-slot-rows dt,.ig-feature-setup .ig-slot-more .ig-slot-rows dd{font-weight:400;color:var(--muted)}
+.ig-feature-setup .ig-slot-card .ig-todo{padding:14px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.ig-feature-setup .ig-perm{display:grid;gap:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ig-feature-setup .ig-perm-step{display:grid;gap:8px}
+.ig-feature-setup .ig-perm-h{font-size:14px;font-weight:600;color:var(--ink)}
+.ig-feature-setup .ig-perm-at{margin:-4px 0 0;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.ig-feature-setup .ig-perm-group{display:flex;align-items:baseline;gap:8px;margin:6px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
+.ig-feature-setup .ig-perm-group span{font-size:12px;font-weight:400;color:var(--muted)}
+.ig-feature-setup .ig-perm-note{margin:-4px 0 0;font-size:12.5px;color:var(--muted)}
+.ig-feature-setup .ig-perm-sub{display:grid;gap:8px}
+.ig-feature-setup .ig-perm-sub + .ig-perm-sub{margin-top:10px}
+.ig-feature-setup .ig-perm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ig-feature-setup .ig-perm-pill{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:13px;line-height:1.4;color:var(--ink)}
+.ig-feature-setup :is(.ig-perm-pill,.ig-chip)>span:first-child{min-width:0;overflow-wrap:anywhere}
+.ig-feature-setup :is(.ig-perm-pill,.ig-chip)[data-tip]{cursor:help}
+.ig-feature-setup :is(.ig-perm-pill,.ig-chip)[data-tip]:hover{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 5%,var(--surface))}
+.ig-feature-setup :is(.ig-perm-pill,.ig-chip):focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ig-feature-setup .ig-perm-optional{border-style:dashed;border-color:var(--line-strong);background:transparent}
+.ig-feature-setup .ig-perm-lv{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:23px;padding:2px 9px;
+  border-radius:7px;background:light-dark(#e3efff,#213e62);color:light-dark(#144ca0,#c1ddff);
+  font-family:var(--font-pretendard),"Pretendard",sans-serif;font-size:13px;font-weight:600;line-height:1.35;white-space:nowrap
+}
+.ig-feature-setup .ig-chip:has(.ig-perm-lv){height:auto;padding:3px 3px 3px 10px;gap:8px;border:1px solid var(--line);background:var(--surface)}
+.ig-feature-setup .ig-perm-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+@media (max-width:900px){.ig-feature-setup .ig-perm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.ig-feature-setup .ig-perm-grid{grid-template-columns:minmax(0,1fr)}.ig-feature-setup .ig-slot-more .ig-slot-rows > div{grid-template-columns:minmax(0,1fr);gap:0}}
+/* 연결 확인이 묻는 확인 칸(Subversion 서버 키 지문·회사 CA) */
+.svn-confirm{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.svn-confirm-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.svn-confirm-row code{min-width:0;overflow-wrap:anywhere;font-size:12.5px}
+.svn-confirm-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 16px;margin:0;font-size:13px}
+.svn-confirm-facts dt{color:var(--muted)}
+.svn-confirm-facts dd{margin:0;overflow-wrap:anywhere}
+/* 검사 범위의 폴더 나무(Subversion): 펼치기 단추 + 체크 단추, 단계마다 들여쓰기 */
+.svn-tree,.svn-tree ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.svn-tree-row{display:flex;align-items:center;gap:6px;min-height:36px}
+.svn-tree-open{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
+.svn-tree-open:hover{background:var(--surface-2);color:var(--ink)}
+.svn-tree-check{display:inline-flex;align-items:center;gap:10px;min-width:0;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink-2);font-size:13.5px;text-align:left;cursor:pointer}
+.svn-tree-check:hover{border-color:var(--line);background:var(--surface-2)}
+.svn-tree-check[aria-checked="true"],.svn-tree-check[aria-checked="mixed"]{color:var(--ink)}
+.svn-tree-check .mono{overflow-wrap:anywhere}
+.svn-tree-note{display:flex;align-items:center;gap:8px;min-height:32px;font-size:12.5px}
+.tg-narrow > .svn-tree + *{margin-top:14px}
+/* 설정 예시·스크립트 상자(SVN 커밋 직후 알림의 훅 스크립트, 읽기 전용 계정 만들기의 설정 예시) */
+.code-box{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;
+  max-height:none;overflow:visible} /* 접기 안 pre의 높이 제한(:where(details pre))을 받지 않는다 — 설정 예시는 끝 줄까지 */
+/* 긴 스크립트만 높이를 묶고 안에서 스크롤(설정 예시는 다 보인다) */
+.code-box.code-box-scroll{max-height:260px;overflow:auto}
+/* 읽기 전용 계정 만들기: 서버마다 한 덩어리 */
+.svn-setup > summary + section{margin-top:12px}
+.svn-setup section + section{margin-top:16px}
+.svn-setup h4{margin:0 0 7px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.svn-setup ol{margin:0;padding-left:20px;font-size:13px;line-height:1.6;color:var(--ink-2)}
+.svn-setup li + li{margin-top:6px}
+.svn-setup b{font-weight:600;color:var(--ink)}
+.ig-perm-body{margin-top:6px}
+.ig-push{margin-left:auto}
+
+/* ---------- 콘솔 전체 다듬기: 자간·나란한 컨트롤·여러 줄 숫자 칸, 카드 안 왼쪽·오른쪽 선 ---------- */
+/* 큰 숫자의 좁은 자간(em)이 px로 물려 내려가 작은 글자(/전체·까닭 글)가 붙어 보이던 것 */
+:is(.tile-value,.v7-kpi-v) :is(.tile-of,.v7-of){letter-spacing:normal}
+/* 같은 줄의 기본 단추 옆 보조 단추는 같은 높이(36px) */
+html:root :has(> .primary-btn) > .ghost-btn{height:36px}
+/* 표 칸 안에 나란히 놓는 칩·배지 묶음: 좁아서 줄을 바꿔도 위아래 4px·좌우 6px. 규칙 줄의 아이콘 단추 사이 4px */
+.rule-acts .icon-btn + .icon-btn{margin-left:4px}
+.rule-acts .ghost-btn + .ghost-btn{margin-left:6px}
+/* 카드 안 왼쪽·오른쪽 선: 카드 머리·본문(18px)에 도구 줄·보기 줄·표의 첫·끝 칸·아래 줄·쪽 넘김을 맞춘다(표 칸 사이 여백은 그대로) */
+html:root .card :is(.list-tools,.list-foot,.pager){padding-left:18px;padding-right:18px}
+html:root .card .tbl :is(th,td):first-child{padding-left:18px}
+html:root .card .tbl :is(th,td):last-child{padding-right:18px}
+/* 좁은 본문에서 줄을 바꾸는 상단 카드 값은 여러 줄 글의 줄 간격(1.3) */
+@container main (max-width:1100px){html:root .tile .tile-value{line-height:1.3}}
+/* 카드 본문 한 줄 안의 상태 칩: 긴 상태 글은 칩 폭에서 말줄임하고 원문은 풍선(좁은 상세 창에서 칩이 카드 밖으로 밀던 것) */
+.card-body .meta > .igs{max-width:100%;min-width:0;vertical-align:middle}
+/* 조치 단계의 사실 줄과 가이드 상자 사이: 사실 줄 아래 안쪽 여백을 바깥 간격으로(보이는 간격은 같은 12px) */
+.rc-grid:has(+ .guide){padding-bottom:0}
+.rc-grid + .guide{margin-top:12px}
+
+/* 대응 상세 진행 단계: 예외 처리도 막대 끝 회색 칸 · 줄 앞 회색 점 */
+.rp-seg.ign,.rp-dot.ign,.rp-dot.all{background:color-mix(in srgb,var(--muted) 55%,var(--surface))}
+/* 숫자 카드: 설명이 있으면 이름 옆 ⓘ(다른 화면의 숫자 카드와 같게) */
+.v7-kpi-h .tile-i{margin:0;flex:none}
+/* ⓘ 배치: 옵션 칸의 ⓘ는 이름 바로 뒤, 페이지 제목 옆 ⓘ는 다른 ⓘ와 같은 간격 */
+.ig-opt:has(> .ig-opt-i) > .nm{flex:0 1 auto}
+.ig-opt > .ig-opt-i{margin:0 auto 0 -4px}
+.topbar > h1 + .info-dot{margin-left:-6px}
+/* 제목 줄의 주 단추는 줄 오른쪽 끝 */
+.topbar > .primary-btn{margin-left:auto}
+/* 낱말 중간 줄바꿈: 도움말 메뉴 · 메뉴 항목 설명 · 창 안 설명 · 정의 목록 */
+.help-box,.help-box div{word-break:keep-all;overflow-wrap:anywhere}
+.menu-item .person-sub,.re-read b,.re-read .ig-sub{word-break:keep-all;overflow-wrap:anywhere}
+.modal :is(p, dd, li, .ig-hint){word-break:keep-all;overflow-wrap:anywhere}
+/* 연동 현황의 링크 단추가 회색 설명 글처럼 보이던 것 → 링크 색 */
+.link-btn.ig-sub{color:var(--primary)}
+.link-btn.ig-sub:hover{text-decoration:underline}
+/* 허니토큰 등록 단추가 위 입력칸에 붙던 간격 */
+.ig-section > .dm-add{margin-top:14px}
+/* 오른쪽 44px는 확대·축소 단추 자리(단추가 오른쪽 열 노드를 덮지 않게) */
+/* 접근 범위 그림은 상자 폭에 맞춰 그린다(노드 크기는 그대로, 열 사이만 넓어진다) — 높이는 내용만큼 */
+/* 접근 범위 표: 표 위 제목, 이름 옆 할 수 있는 일 꼬리표 */
+/* 관계 그림: 노드를 누르면 그 노드로 줌인(부드럽게), 고른 노드는 반전, 이어지지 않은 노드는 흐리게. 설명 칸은 그림 아래(상세 창)·옆(크게 보기) */
+.rg-zoom-g,.og-fit{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.rg-svg .g-node{transition:opacity .25s}
+.rg-svg.has-sel .g-node.far{opacity:.35}
+.graph-card .rg-panel{position:static;width:auto;box-shadow:none;animation:none;border:1px solid var(--line);border-radius:12px;margin:0 12px 12px;padding:12px 14px}
+@media (prefers-reduced-motion:reduce){.rg-zoom-g,.og-fit,.rg-svg .g-node{transition:none}}
+.rch-legend i{display:inline-block;width:18px;border-top:2px solid var(--g-good)}
+/* 접근 여부("가능"·"제한"): 바탕 알약 대신 앞의 색 점 + 기본 글자(다른 상태 칩과 같은 규칙) */
+/* 요약 칸의 보라 막대 */
+.v7-kpi-bar.t-violet{--tile-c:var(--tone-violet)}
+/* 상단 알림: 알림마다 지우기 단추, 아래 "모두 지우기" */
+.note-row{display:flex;align-items:center;gap:2px}
+.note-row > .menu-item{flex:1;min-width:0}
+.note-row > .note-x{flex:none;width:28px;height:28px;margin-right:4px;opacity:.6}
+.note-row > .note-x:hover,.note-row > .note-x:focus-visible{opacity:1}
+.note-clear{display:block;margin:6px 12px 4px auto;font-size:12px}
+.v6-bar .none,.v6-lg .none{background:var(--subtle)}
+/* 대상 조건 범례: 조건 이름 아래 그 뜻 한 줄 — 무엇이 비활성화 대상인지 카드에서 보인다 */
+/* 좁은 화면·손가락 입력: 작은 단추(표의 이름 링크 19px, 카드 머리 링크 20px, 스위치 22px)의 누름 영역을 보이지 않게 넓힌다 — 모양과 자리는 그대로(WCAG 2.5.8) */
+@media (max-width:767px),(pointer:coarse){
+  .link-btn{position:relative}
+  .link-btn::after{content:"";position:absolute;inset:-8px -4px}
+  .ig-conn :is(.ig-res,.ig-svc,.ig-st) .link-btn::after{inset-inline:0}
+  .switch::before{content:"";position:absolute;inset:-7px -4px}
+}
+/* 알약 글자는 칸이 좁으면 말줄임(전체는 풍선) */
+.pill-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 표 머리의 정렬 순서 숫자: 10px은 읽기 어렵다 */
+.tbl th sup{font-size:11px}
+/* 휴대폰 폭: 요약 칸을 조금 납작하게 — 칸 7개가 화면 한 장 반을 차지했다. 빈 아래 띠는 줄 맞춤을 위해 남긴다 */
+@media (max-width:640px){html:root .tiles > .tile{padding:12px 14px 0;gap:6px}html:root .tile .tile-value{font-size:24px}html:root .tile .tile-sub{min-height:32px;margin:0 -14px;padding:7px 14px}}
+/* 두 칸씩 놓이는 폭에서 이름이 두 줄로 꺾인 칸만 숫자가 아래로 밀려 옆 칸과 어긋났다 — 이름 줄 높이를 두 줄 몫으로 맞춘다 */
+@media (max-width:640px){html:root .tiles > .tile .tile-label{min-height:35px}}
+/* 휴대폰 폭 자격증명 목록: 보조 줄(식별자·위치)이 열 줄 넘게 세로로 늘었고 이름이 "Administrat/or"로 끊겼다 — 보조 줄은 두 줄까지, 이름은 단어 단위로 넘기고, 로고를 줄여 칸을 넓힌다 */
+@container main (max-width:640px){
+  #list-scroll .cred-hint{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+  #list-scroll .cred-name,#list-scroll .cred-name.list-value{overflow-wrap:break-word;word-break:normal}
+  #list-scroll .cred-cell{gap:8px}
+  #list-scroll .cred-cell > .logo{--s:24px !important}
+}
+/* 휴대폰 폭: 표의 이름 칸(한 줄 고정 + 36ch 상한)이 표를 화면 밖으로 밀었다(수집 기록 412/356, 저장소 580/356, 메타데이터 413/356) — 900px 아래(태블릿·상세 창이 열린 목록)에서는 모든 표의 이름을 단어 단위로 줄바꿈 — 운영 상태 연결 표도 768px에서 838/710이었다. 자격증명 목록은 #list-scroll 규칙이 따로 정한다 */
+@container main (max-width:900px){.tbl .list-value{white-space:normal;max-width:100%;overflow-wrap:break-word}.tbl td.nowrap .list-value{white-space:nowrap}}
+/* 알림 상자: 너비를 화면 폭 퍼센트로 잡으면 휴대폰 폭에서 오른쪽 끝(410px)이 화면 밖으로 나가 페이지 폭이 390→426px로 늘었다 — 양옆 16px 여백으로 잡고 가운데 둔다 */
+#toasts{left:16px;right:16px;transform:none;width:auto;max-width:560px;margin-inline:auto}
+/* 표 머리는 한글 낱말 중간에서 끊지 않는다 — 768px 템플릿 표의 "버전"이 "버/전"으로 꺾였다 */
+.tbl th{word-break:keep-all}
+/* 휴대폰 폭: 상세 창 탭 줄이 두 줄로 꺾였다("이력"만 둘째 줄) — 한 줄로 두고 가로로 밀어 본다 */
+@media (max-width:640px){.dtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dtabs::-webkit-scrollbar{display:none}.dtabs > *{flex:none}}
+/* 휴대폰 폭 상세 창: 칸이 "이름표 위·값 아래"로 한 줄씩 쌓여 실행 정보 8칸이 화면 하나를 채웠다 — 이름표|값 명세표로 */
+@media (max-width:640px){
+  .drawer .facts{display:flex;flex-direction:column;gap:0}
+  .drawer .fact{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line)}
+  .drawer .fact:first-child{border-top:0;padding-top:0}
+  .drawer .fact:last-child{padding-bottom:0}
+  .drawer .fact dt{margin:0;font-size:12.5px}
+  .drawer .fact dd{font-size:14px}
+}
+
+/* 접근 관계. 상세 창 너비에 따라 도구와 범례를 나누고 확대 버튼을 도형 밖에 둔다. */
+.graph-card{container:graph / inline-size}
+html:root .graph-card .og-box{margin:0 14px;height:auto;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--surface-2) 65%,var(--surface));outline:1px solid color-mix(in srgb,var(--line) 65%,transparent);outline-offset:-1px}
+.graph-card .card-head.wrap{padding:16px 16px 14px;gap:8px}
+.graph-card .card-head>.right{display:flex;align-items:center;gap:8px}
+html:root .graph-card .card-head .rg-motion{font-size:12.5px;height:34px;border-radius:9px;gap:6px;padding:0 10px}
+html:root .graph-card .card-head .rg-motion[aria-pressed=true]{color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--surface));border-color:color-mix(in srgb,var(--primary) 18%,transparent)}
+.graph-card .card-head .icon-btn{width:30px;height:32px;display:grid;place-items:center;flex:none}
+.graph-card .card-head h3{font-size:16px}
+.og-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px 14px}
+.og-footer .rg-legend.compact{padding:0;display:flex;justify-content:flex-start;gap:8px 16px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.og-footer .rg-legend span{gap:5px}
+html:root .og-footer .zoom{position:static;display:flex;align-items:center;flex-shrink:0;border-radius:9px}
+.og-footer .zoom button{width:34px;cursor:pointer}
+.og-footer .zoom button+button{border-top:none;border-left:1px solid var(--line)}
+.og-footer .zoom button:hover{color:var(--primary);background:var(--surface-2)}
+.og-svg{display:block;width:100%;font-family:var(--font-pretendard),sans-serif}
+@container graph (max-width:550px) {
+  .graph-card .card-head.wrap{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:10px 6px;padding:12px 13px}
+  .graph-card .card-head>.right{display:contents}
+  .graph-card .card-head .icon-btn:last-child{grid-area:1/5}
+  .graph-card .card-head .right>.icon-btn:not(:last-child){grid-area:1/4}
+  html:root .graph-card .card-head.wrap .seg{grid-area:2/1/3/5;display:grid;grid-template-columns:1fr 1fr}
+  html:root .graph-card .card-head.wrap .seg button{font-size:13px;min-width:0;padding:0 6px}
+  html:root .graph-card .card-head .right>.rg-motion{grid-area:2/5;width:36px;overflow:hidden;white-space:nowrap;color:var(--ink-2);font-size:0;justify-content:center;padding:0;gap:0}
+  html:root .graph-card .card-head .right>.rg-motion[aria-pressed=true]{color:var(--primary)}
+  html:root .graph-card .card-head .right>.rg-motion svg{height:18px;width:18px}
+  html:root .graph-card .og-box{margin:0 10px}
+  .og-footer{flex-wrap:wrap;gap:10px;padding:12px 12px 14px}
+  .og-footer .rg-legend.compact{display:grid;grid-template-columns:auto auto;gap:5px 10px;font-size:12px}
+  .og-footer .rg-legend span{gap:4px}
+  .og-footer .rg-legend svg{width:22px;overflow:visible}
+  .og-footer .rg-legend svg>*{transform:scaleX(.66)}
+  .og-footer .zoom button{width:30px}
+}
+@container graph (max-width:310px) {
+  .graph-card .card-head h3{font-size:14px}
+  html:root .graph-card .card-head.wrap .seg button{font-size:12px;padding:0 3px;white-space:nowrap}
+  .og-footer{justify-content:center}
+  .og-footer .rg-legend.compact{grid-template-columns:auto auto;column-gap:16px}
+}
+/* 가운데 열쇠 칸:
+   분류 카드 아이콘 칸과 같은 둥근 사각 칸을 유리 테마의 유리판처럼 — 반투명 판(왼쪽 위 흰빛 → 오른쪽 아래 주 색), 얇은 빛 테두리,
+   위쪽 안쪽 빛(유리 카드의 inset 빛 테), 칸 아래로 번진 옅은 주 색 빛. 구슬처럼 둥근 입체·방사 그라데이션·움직임은 쓰지 않는다.
+   빛은 흰빛(--glow)과 주 색(--primary: 라이트 유리 파랑, 다크 로고 빛)만, 세기는 아래 토큰. 고르면 다른 노드처럼 색 반전,
+   위험도는 콘솔 위험도 칩처럼 색 글자 칩 */
+:root{--og-glass-hi:.94;--og-glass-mid:.62;--og-glass-tint:.16;--og-rim-hi:1;--og-rim-tint:.42;--og-spec:.9;--og-glow:.26}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--og-glass-hi:.14;--og-glass-mid:.04;--og-glass-tint:.26;--og-rim-hi:.7;--og-rim-tint:.62;--og-spec:.34;--og-glow:.4}}
+:root[data-theme="dark"]{--og-glass-hi:.14;--og-glass-mid:.04;--og-glass-tint:.26;--og-rim-hi:.7;--og-rim-tint:.62;--og-spec:.34;--og-glow:.4}
+.og-gb-0{stop-color:var(--glow);stop-opacity:var(--og-glass-hi)}
+.og-gb-1{stop-color:var(--glow);stop-opacity:var(--og-glass-mid)}
+.og-gb-2{stop-color:var(--primary);stop-opacity:var(--og-glass-tint)}
+.og-gr-0{stop-color:var(--glow);stop-opacity:var(--og-rim-hi)}
+.og-gr-1{stop-color:var(--primary);stop-opacity:.1}
+.og-gr-2{stop-color:var(--primary);stop-opacity:var(--og-rim-tint)}
+.og-gs-0{stop-color:var(--glow);stop-opacity:var(--og-spec)}
+.og-gs-1{stop-color:var(--glow);stop-opacity:0}
+.og-key-tile{stroke-width:1}
+.og-key-spec{fill:none;stroke-width:1}
+.og-key-glow{fill:var(--primary);opacity:var(--og-glow);transition:opacity .2s ease}
+.og-orb:hover .og-key-glow,.og-orb.sel .og-key-glow{opacity:calc(var(--og-glow) * 1.6)}
+.g-node.og-orb .og-key-ic .ic{color:var(--primary)}
+.og-orb.sel .og-key-spec{opacity:.35}
+.og-orb.sel .og-key-tile{fill:var(--sel-bg);stroke:var(--sel-bg)}
+.g-node.og-orb.sel .og-key-ic .ic{color:var(--sel-ink)}
+.og-danger.risk-critical{color:var(--crit)}.og-danger.risk-high{color:var(--high)}
+.og-danger rect{fill:color-mix(in srgb,currentColor 8%,var(--rg-card));stroke:color-mix(in srgb,currentColor 45%,transparent);stroke-width:1}
+.g-node .og-danger text{font-size:11px;font-weight:600;fill:currentColor;text-anchor:middle}
+.g-node.og-orb .og-name{font-size:16px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.g-node.og-orb .og-sub{font-size:12.5px;font-weight:400;fill:var(--ink-2);text-anchor:middle}
+.g-node.og-orb.compact .og-name{font-size:14px}
+.og-xs .g-node.og-orb .og-name{font-size:13px}
+.og-xs .g-node.og-orb .og-sub{font-size:12px}
+/* 가운데 이름이 길면 아래 카드로 가는 선이 글자 끝을 지난다 — 글자 뒤에 그림 바탕색 테두리를 깔아 선을 가린다 */
+.g-node.og-orb .og-name,.g-node.og-orb .og-sub{paint-order:stroke;stroke:var(--surface-2);stroke-width:5px;stroke-linejoin:round}
+/* 열 그림의 '고르면 이름이 아래로 비킴'은 쓰지 않는다(노드 g의 transform 속성은 건드리지 않게 글자에만) */
+.rg-node.og-node.sel text{transform:none}
+.og-dot{transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+.og-orb:hover .og-dot{transform:scale(1.06)}
+.og-orb.sel .og-dot{transform:scale(1.14)}
+.og-node:focus{outline:none}
+.og-node:focus-visible .og-bg,.og-node:focus-visible .og-ring,.og-node:focus-visible .og-key-tile{stroke:var(--primary);stroke-width:2}
+.og-card .og-bg{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 19%,var(--surface));stroke-width:1}
+.og-card:hover .og-bg{stroke:var(--primary)}
+.og-card .og-tile{fill:color-mix(in srgb,var(--t) 15%,var(--rg-card));stroke:color-mix(in srgb,var(--t) 38%,transparent)}
+.g-node.og-card .og-tile-ic .ic{color:var(--t)}
+.g-node.og-card .og-chev .ic{color:var(--subtle)}
+.g-node.og-card .og-num{font-size:20px;font-weight:600;fill:var(--ink);text-anchor:start;font-variant-numeric:tabular-nums}
+.g-node.og-card .og-lab{font-size:13px;font-weight:500;fill:var(--ink-2);text-anchor:start}
+.g-node.og-card .og-num.unknown{font-size:14px;fill:var(--subtle)}
+.og-xs .g-node.og-card .og-num{font-size:18px}
+.og-xs .g-node.og-card .og-lab{font-size:12px}
+.og-xs .g-node.og-card .og-num.unknown{font-size:13px}
+.og-card.pick .og-bg{fill:var(--sel-bg);stroke:var(--sel-bg)}
+.g-node.og-card.pick :is(.og-num,.og-lab){fill:var(--sel-ink)}
+.og-card.pick .og-tile{fill:color-mix(in srgb,var(--sel-ink) 14%,var(--sel-bg));stroke:transparent}
+.g-node.og-card.pick .og-tile-ic .ic{color:var(--sel-ink)}
+.g-node.og-card.pick .og-chev .ic{color:color-mix(in srgb,var(--sel-ink) 84%,var(--sel-bg))}
+.og-leaf .og-end{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 14%,var(--surface));stroke-width:1}
+@media (prefers-reduced-motion:no-preference){.og-leaf .og-end{transition:stroke .18s,fill .18s}}
+.og-leaf:not(.more):is(:hover,.sel,:focus-visible) .og-end{stroke:var(--primary);fill:color-mix(in srgb,var(--primary) 5%,var(--surface))}
+.og-leaf .og-ring{fill:var(--rg-card);stroke:var(--t);stroke-width:1.4}
+.og-leaf.unknown .og-ring,.og-leaf.info .og-ring,.og-leaf.more .og-ring{stroke:var(--subtle)}
+.og-leaf.unknown .og-ring{stroke-dasharray:3 3}
+.g-node.og-leaf .ic{color:var(--muted)}
+.og-leaf .og-logo-bg{fill:var(--logo-tile)}
+.og-leaf .g-flash{fill:color-mix(in srgb,var(--t) 22%,transparent)}
+.og-leaf:not(.more):hover .og-dot{transform:scale(1.12)}
+.og-leaf.sel .og-dot{transform:scale(1.25)}
+.og-leaf.sel .og-ring{fill:var(--sel-bg);stroke:var(--sel-bg)}
+.g-node.og-leaf.sel .ic{color:var(--sel-ink)}
+.g-node.og-leaf .og-t{font-size:15px;font-weight:600;fill:var(--ink);text-anchor:start}
+.g-node.og-leaf .og-s{font-size:14px;font-weight:400;fill:var(--ink-2);text-anchor:start}
+.g-node.og-leaf.compact .og-t{font-size:14px}
+.g-node.og-leaf.compact .og-s{font-size:13px}
+.g-node.og-leaf .og-line{fill:var(--ink-2);font-size:12px;text-anchor:end;font-variant-numeric:tabular-nums}
+.og-card,.og-orb,.og-leaf:not(.more){cursor:pointer}
+.og-leaves{animation:og-in .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes og-in{from{opacity:0;transform:translateX(-12px)}}
+@media (prefers-reduced-motion:reduce){.og-leaves{animation:none}}
+/* 노출 위치 설명 칸: 요약 문장 → 이름표|값(공개 범위 뜻풀이·처음 발견·접근 주체) →
+   발견한 파일 카드(이름 굵게 · 폴더 · 지금 있는지(색 점) · 공개 범위·처음 발견·마지막 수정자 · 원본 링크). 고정폭 글씨 없이 기본 글씨, 칸 사이를 넓게 */
+.rg-place .rg-sum{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--surface-2);font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.rg-kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 12px;margin:18px 0 0;font-size:13.5px;line-height:1.5}
+.rg-kv dt{color:var(--subtle);font-size:12.5px;padding-top:1px}
+.rg-kv dd{margin:0;color:var(--ink);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;overflow-wrap:anywhere}
+.rg-sec-h{margin:22px 0 10px;font-size:12.5px;font-weight:600;color:var(--subtle)}
+.rg-finds{display:grid;gap:10px}
+.rg-find{display:grid;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);min-width:0}
+.rg-find-name{font-size:14px;font-weight:600;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.rg-find-name .ln{font-size:12.5px;font-weight:400;color:var(--subtle)}
+.rg-find-dir{margin-top:-3px;font-size:12px;color:var(--subtle);overflow-wrap:anywhere}
+.rg-find-state{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.rg-find-state::before{content:"";flex:none;width:7px;height:7px;margin-top:6.5px;border-radius:50%;background:var(--crit)}
+.rg-find-state.past::before{background:var(--high)}
+.rg-find-meta{font-size:12px;line-height:1.55;color:var(--subtle)}
+.rg-find-open{justify-self:start;display:inline-flex;align-items:center;gap:4px;margin-top:2px}
+.rg-more{margin-top:10px}
+/* 다른 노드 설명 칸도 칸 사이·줄 간격을 넓힌다 */
+.rg-facts{gap:16px;margin-top:16px}
+.rg-facts > div{gap:5px}
+.rg-facts dd{line-height:1.55}
+.rg-facts dd.rg-lines{gap:6px}
+.g-reach-chip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid currentColor;border-radius:3px;font-size:11.5px;font-weight:600}
+.g-reach-chip.ext{color:var(--crit);background:color-mix(in srgb,var(--crit) 12%,var(--surface))}
+.g-reach-chip.int{color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--surface))}
+/* 상세 창 머리: 위험 칩을 활성 여부 첫 줄에 맞춘다(아래 근거 줄이 있으면 묶음 가운데로 내려가 12px 어긋났다) */
+.dh-row2{align-items:flex-start}
+/* 칩 글자 대비: 배경 없이 색 글자만 쓰는 위험도·활성 여부는 라이트에서 글자색을 조금 진하게(12.5px 글자 대비 4.5 이상). 다크는 그대로 */
+:root{--chip-tone:80%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--chip-tone:100%}}
+:root[data-theme="dark"]{--chip-tone:100%}
+.risk-critical,.v-exposed{color:color-mix(in srgb,var(--crit) var(--chip-tone),var(--ink))}
+.risk-high{color:color-mix(in srgb,var(--high) var(--chip-tone),var(--ink))}
+.risk-medium{color:color-mix(in srgb,var(--med) var(--chip-tone),var(--ink))}
+.risk-low{color:color-mix(in srgb,var(--low) var(--chip-tone),var(--ink))}
+.v-active{color:color-mix(in srgb,var(--ok) var(--chip-tone),var(--ink))}
+/* 대시보드 노출 위치 카드의 공개 범위 칩: 색은 앞 점에만(다른 상태 칩과 같은 규칙), 글자는 기본색, 0인 범위는 옅게·빈 점 —
+   0인 "공개"까지 빨간 글자로 눈을 끌었다 */
+.v6-vis .vis{position:relative;height:24px;padding:0 10px 0 23px;background:transparent;border:1px solid var(--line);color:var(--ink-2);font-weight:500}
+.v6-vis .vis::before{content:"";position:absolute;left:10px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--vis-c,var(--subtle))}
+.v6-vis .vis-public{--vis-c:var(--crit)}
+.v6-vis .vis-org{--vis-c:var(--high)}
+.v6-vis .vis-internal{--vis-c:var(--med)}
+.v6-vis .vis-private{--vis-c:var(--subtle)}
+.v6-vis .vis.zero{color:var(--subtle)}
+.v6-vis .vis.zero::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
+.v6-vis .vis:hover{background:var(--surface-2)}
+/* 최근 발견: 이름 아래 발견한 곳 한 줄, 줄 사이를 조금 넓게 */
+.v6-recent-list button{padding:10px 8px}
+.v6-recent-list .r-text{display:grid;gap:2px;min-width:0}
+.v6-recent-list .r-name{font-weight:500;color:var(--ink)}
+.v6-recent-list .r-sub{font-size:13px;color:var(--subtle)}
+/* 처리 상태 점 색에 사용 상태(사용 중·비활성·만료)를 더한다 */
+.st-ok{--st-c:var(--ok)}
+.st-warn{--st-c:var(--high)}
+/* 권한 수준 고르기: 기본 "없음"이 눌린 칸은 강조색 대신 중립(흰 칸·기본 글자) — 고른 읽기·쓰기만 강조색(30줄의 "없음"이 모두 진한 파랑이라 실제로 고른 줄이 묻혔다) */
+.gn-path.c1 .gn-path-up,.gn-path.c1 .gn-path-up + .gn-path-sep,.gn-path.c2 .gn-path-up,.gn-path.c2 .gn-path-up + .gn-path-sep{display:none}
+/* 숫자 입력란은 칸 폭 전체가 아니라 값 길이만큼(설정 유효 시간이 1440px였다) */
+html:root input[inputmode="numeric"]{max-width:24ch}
+/* 뜨는 층 모서리: 카드(16px)와 어울리게 메뉴·검색 창 12px, 모달 16px, 토스트 10px, 풍선 8px(4px·3px로 각져 보였다) */
+html:root .menu,html:root .gs-panel{border-radius:12px}
+html:root .modal{border-radius:16px}
+html:root .toast{border-radius:10px}
+html:root #tip{border-radius:8px}
+/* 탐지 룰 펼친 줄: 안의 상자(정규식·값 형식)가 표의 열 폭 계산에 끼어들지 않게 — 펼치면 유형·서비스·생성자 열이 옆으로 밀렸다 */
+.rule-more > td > .rule-detail{width:0;min-width:100%}
+/* 요약 칸의 글자 값(없음·확인 필요·생성자)은 숫자보다 한 단계 작게 — 28px 숫자 옆에서 문장처럼 커 보였다 */
+html:root .tile .tile-n.tile-word{font-size:20px;font-weight:600;letter-spacing:-.01em}
+/* 운영 연결 상태 표: 연결 이름은 칸 폭까지(36ch에서 잘렸다) */
+.ops-health-tbl .list-value{max-width:100%}
+/* 감사 기록. 수행 주체는 한 번에 한 가지, 세부 조건은 여러 가지를 선택한다. */
+.audit-log .audit-filters{row-gap:12px}
+html:root .audit-filters .audit-groups{grid-auto-columns:minmax(94px,1fr);margin-right:10px}
+html:root .audit-filters .audit-groups>button{min-height:34px;font-size:13px;padding:5px 12px}
+.audit-time,.audit-source{font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.audit-time{display:inline-flex;gap:7px;flex-wrap:wrap;row-gap:0;vertical-align:middle}
+.audit-time strong{font-weight:600;color:var(--ink)}
+.audit-zone{font-size:12px;font-weight:500;color:var(--subtle);white-space:normal;overflow-wrap:anywhere}
+.audit-off{display:inline-flex;vertical-align:middle;margin-left:6px;color:var(--subtle)}
+.audit-table{table-layout:fixed}
+.audit-table th:nth-child(1){width:215px}
+.audit-table th:nth-child(2){width:19%}
+.audit-table th:nth-child(3){width:16%}
+.audit-table th:nth-child(5){width:17%}
+.audit-table :is(td,th){overflow-wrap:anywhere;word-break:keep-all}
+.audit-table .audit-actor{display:flex;align-items:center;gap:8px;min-width:0}
+.audit-avatar{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:8px;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink-2)}
+.audit-avatar.operator{background:color-mix(in srgb,var(--primary) 11%,transparent);color:var(--primary)}
+.audit-table .list-value{white-space:normal;max-width:100%;line-height:1.45}
+.audit-table .audit-source{font-size:13px}
+.audit-table .igs{height:auto;min-height:24px;max-width:100%;white-space:normal;line-height:1.4}
+@container main (max-width:1050px){
+  .audit-table th:first-child{width:134px}
+  .audit-table .audit-time{flex-direction:column}
+}
+@container main (max-width:820px){
+  html:root .audit-filters .audit-groups{grid-column:1/-1;margin-right:0;width:100%;grid-auto-columns:minmax(0,1fr)}
+  .audit-log .audit-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:10px}
+  .audit-filters .fchip{width:100%;min-width:0}
+  .audit-filters .fchip-open{flex:1;justify-content:center;min-width:0}
+  .audit-log .audit-table,.audit-table tbody{display:block;min-width:0;width:100%}
+  .audit-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .audit-table tbody tr[tabindex]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 8px;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+  html:root .card .tbl.audit-table tr[tabindex] td{padding:0;border:0;min-width:0;white-space:normal}
+  /* 한 행이 격자가 되면 줄무늬를 셀마다 칠하지 않고 행 전체에 적용한다. */
+  html:root:root .card .audit-table tbody tr[tabindex]:nth-child(even) td{background-color:transparent!important}
+  .audit-table tbody tr[tabindex]:nth-child(even){background:color-mix(in srgb,var(--ink) 3%,transparent)}
+  .audit-table tbody tr[tabindex]:is(:hover,[aria-selected=true]){background:color-mix(in srgb,var(--primary) 8%,transparent)}
+  .audit-table td:first-child:not([colspan]){display:flex;align-items:center}
+  .audit-table .audit-time{flex-direction:row;min-width:0}
+  .audit-table .audit-off{flex:none}
+  .audit-table td:nth-child(2){grid-column:1}
+  .audit-table td:nth-child(3){justify-self:end;max-width:15ch}
+  .audit-table td:nth-child(4){grid-column:1/-1}
+  .audit-table td:nth-child(5){grid-row:1;grid-column:2;justify-self:end;max-width:12ch}
+  .audit-table .audit-time::after{content:attr(data-zone);color:var(--subtle);font-size:12px;align-self:center}
+}
+@container main (max-width:640px){
+  html:root .audit-filters .audit-groups>button{padding-inline:2px;min-width:0;min-height:44px;white-space:normal}
+  .audit-table tbody tr[tabindex]{padding-inline:14px}
+}
+@container main (max-width:380px){
+  .audit-table .audit-time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 6px;line-height:1.45}
+  .audit-table .audit-time span{grid-column:1/-1}
+}
+/* 표 아래 "모두 보기"는 표 칸과 같은 안쪽 여백(카드 테두리에 붙었다) */
+.list-more{margin:0;padding:10px 14px 12px}
+.md-perms{display:flex;flex-wrap:wrap;gap:6px}
+.md-perms .tag{height:auto;min-height:22px;white-space:normal;overflow-wrap:anywhere}
+/* 줄마다 단추 수가 달라도 같은 단추가 같은 자리에 서게 하는 빈 자리 */
+.where-cell .where-n{font-size:12.5px;color:color-mix(in srgb,var(--crit) var(--chip-tone),var(--ink));font-weight:500;white-space:nowrap}
+/* 노출된 곳 수는 빨간 점 + 빨간 글자(활성 여부 칩과 같은 점 모양) — 빨강은 노출 하나만 뜻한다 */
+.where-cell .where-n::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin:0 6px 1px 0;vertical-align:middle}
+/* 상세 창 카드 안의 제목만 있는 빈 상태는 한 줄 글로("아직 쓴 적이 없습니다" 같은 한 줄이 큰 빈 상자로 카드마다 187px였다) */
+.drawer .card .empty-block:not(:has(p,button,a)){padding:2px 0;text-align:left}
+.drawer .card .empty-block:not(:has(p,button,a)) h3{margin:0;font-size:13.5px;font-weight:400;color:var(--muted)}
+/* 추가 연락 대상의 역할·근거 줄은 한 줄 말줄임(전체는 풍선 — 긴 근거가 여러 줄로 꺾였다) */
+.other-row .other-basis.clip{min-width:0;flex:1 1 0}
+/* 표의 이름 아래 보조 줄은 한 크기(12px — .small이 붙은 곳만 12.5px였다) */
+html:root .tbl .cred-hint{font-size:12px}
+/* 이력 타임라인 점은 모두 속 빈 원(대응 기록 점만 속을 채운 파랑이라 모양이 달랐다) */
+.timeline .dot.pri{background:var(--surface)}
+.lc.lc-zero :is(.lc-stroke,.lc-area,.lc-dot){opacity:.35}
+/* 수집·탐지 현황의 배포물 검사. 입력은 키보드로도 접근할 수 있다. */
+.artifact-drop{min-width:0;margin:14px 0;border:1px dashed var(--line-strong);border-radius:18px;background:var(--surface);color:var(--muted);font-size:14px;line-height:1.55}
+.artifact-picker{display:flex;align-items:flex-start;gap:14px;padding:15px 18px;cursor:pointer}
+.artifact-drop .artifact-details{margin:-6px 18px 14px 68px}
+.artifact-details{font-size:14px;line-height:1.55;min-width:0}
+.artifact-details summary{cursor:pointer;width:fit-content;color:var(--primary);font-weight:500;list-style-position:inside}
+.artifact-details div{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.artifact-details code{overflow-wrap:anywhere;border-radius:4px;padding:3px 7px;font-size:12px;color:var(--ink-2);background:var(--surface-2)}
+.run-reasons .artifact-details{grid-column:1 / -1}
+.artifact-drop:not(.busy):is(:has(.artifact-picker:hover),:has(input:focus-visible),.over) .artifact-choose{color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}
+.artifact-drop:has(input:focus-visible),.artifact-drop.over{outline:2px solid var(--primary);outline-offset:2px}
+.artifact-drop.busy .artifact-picker{cursor:progress}
+.artifact-drop.busy .artifact-choose{opacity:.55}
+.artifact-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--primary-soft);color:var(--primary)}
+.artifact-drop-text{display:grid;flex:1;min-width:0;gap:4px;overflow-wrap:anywhere;word-break:keep-all}
+.artifact-heading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;color:var(--ink)}
+.artifact-heading strong{font-size:16px;font-weight:600}
+.artifact-state{display:inline-flex;align-items:center;gap:5px;border-radius:3px;background:color-mix(in srgb,var(--tone) 12%,var(--surface));color:color-mix(in srgb,var(--tone) 56%,var(--ink));padding:2px 7px;font-size:12.5px;font-weight:500}
+.artifact-state.done{--tone:var(--ok)}
+.artifact-state.failed{--tone:var(--crit)}
+.artifact-state.partial{--tone:var(--med)}
+.artifact-state.pending{--tone:var(--low)}
+.artifact-count{font-size:14px;font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
+.artifact-file{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--muted)}
+.artifact-reuse{color:var(--ink-2);font-weight:500}
+.artifact-note{display:grid;gap:4px;margin-top:8px;padding-top:12px;border-top:1px solid var(--settings-line);color:var(--ink-2)}
+.artifact-note strong{color:var(--ink);font-weight:600}
+.artifact-note span{color:var(--settings-desc)}
+.artifact-drop .artifact-choose{flex:none;align-self:flex-start;justify-content:center;min-width:98px;height:36px;border-radius:9px;font-size:13px;font-weight:500}
+@media(max-width:640px){
+  .artifact-drop .artifact-details{margin-inline-start:14px}
+  .artifact-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;padding:14px}
+  .artifact-icon{display:none}
+  .artifact-drop-text{grid-area:1/1/2/-1}
+  .artifact-heading{min-height:36px;padding-inline-end:104px}
+  .artifact-drop .artifact-choose{grid-area:1/2;min-width:90px}
+}
+
+.vh{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+
+/* 화면이 뜰 때 그래프를 그린다: 원형은 고리를 감고, 추이 곡선은 왼쪽부터 그리며 점을 차례로, 막대는 왼쪽부터 채운다.
+   backwards라 끝나면 원래 값(0건 곡선의 옅은 점 등)으로 돌아간다 */
+@keyframes v6-arc{from{stroke-dasharray:0 var(--C)}}
+@keyframes v6-line{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -2% -10% 0)}}
+@keyframes v6-pop{from{opacity:0;transform:scale(.3)}}
+@keyframes v6-reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes v6-grow{from{transform:scaleX(0)}}
+.v6-ring-p{animation:v6-arc 1s cubic-bezier(.3,.7,.2,1) .15s backwards}
+.lc-line{animation:v6-line 1s cubic-bezier(.4,.1,.3,1) .2s backwards}
+.lc-dot{animation:v6-pop .3s ease-out backwards;animation-delay:calc(var(--i,0) * 120ms + 220ms)}
+:is(.v6-bar,.rp-bar){animation:v6-reveal .9s cubic-bezier(.3,.7,.2,1) .25s backwards}
+:is(.v6-track span,.v7-kpi-bar i){transform-origin:left center;animation:v6-grow .8s cubic-bezier(.3,.7,.2,1) backwards;animation-delay:calc(var(--i,0) * 70ms + 300ms)}
+@media (prefers-reduced-motion:reduce){:is(.v6-ring-p,.lc-line,.lc-dot,.v6-bar,.rp-bar,.v6-track span,.v7-kpi-bar i){animation:none}}
+/* 실패 알림은 왼쪽 빨간 띠와 아이콘색으로 성공과 가른다(모양이 같아 "저장하지 못했습니다"가 성공처럼 지나갔다).
+   토스트는 반대 색 바탕이라 --toast-bad도 반대 테마의 빨강 */
+.toast.bad{box-shadow:inset 3px 0 0 var(--toast-bad),var(--shadow-pop)}
+.toast.bad svg{color:var(--toast-bad)}
+/* 상세 창 머리 둘째 줄: 마지막 사용은 옆 활성 여부처럼 바탕 없는 글(테 꼬리표·점 글자·채운 칩 세 모양이 한 줄에 섞였다) */
+.dh-row2 .use-chip{background:none;padding:0;height:auto;color:var(--muted)}
+
+/* ---------- 연동: 저장 안내 높이 유지 ---------- */
+/* 저장 안내가 비어도 높이를 유지해 범위 선택 중 모달의 최대 스크롤이 줄지 않게 한다 */
+.ig-save-status{flex-basis:100%;min-height:1.5em;line-height:1.5}
+
+/* 설치 마무리 띠(대시보드): 남은 일은 한 줄씩 까닭+단추, 끝난 일은 초록 체크. 실패가 있으면 테두리가 빨갛다 */
+.setup-band{border:1px solid rgba(242,201,76,.28);background:rgba(242,201,76,.05);border-radius:12px;padding:14px 18px;margin:0 0 16px}
+.setup-band.bad{border-color:rgba(240,149,74,.45);background:rgba(240,149,74,.06)}
+.setup-band-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+.setup-band-err{color:var(--high);font-weight:600}
+.setup-band-bar{flex:0 0 150px;height:6px;border-radius:3px;background:rgba(127,127,127,.22);overflow:hidden}
+.setup-band-bar i{display:block;height:100%;background:var(--ok)}
+.setup-band-all{margin-left:auto}
+.setup-band-todo{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:max-content 1fr max-content;gap:8px 14px;align-items:center;font-size:13.5px}
+.setup-band-todo li{display:contents}
+.setup-band-name{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:help;text-decoration:underline dotted rgba(127,127,127,.6);text-underline-offset:4px}
+.setup-band-name .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.setup-band-todo .bad .setup-band-name{color:var(--high)}
+.setup-band-todo .warn .setup-band-name{color:var(--high)}
+.setup-band-todo .todo .setup-band-name{color:var(--med)}
+.setup-band-why{color:var(--muted);min-width:0}
+.setup-band-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+  background:rgba(77,120,210,.22);border:1px solid rgba(110,150,230,.6);color:inherit}
+.setup-band-btn:hover{background:rgba(77,120,210,.34)}
+.setup-band-btn.bad{background:rgba(224,128,58,.22);border-color:rgba(240,149,74,.65)}
+.setup-band-btn.bad:hover{background:rgba(224,128,58,.34)}
+.setup-band-done{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid rgba(127,127,127,.2);display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.setup-band-done li{display:inline-flex;align-items:center;gap:6px;cursor:help;text-decoration:underline dotted rgba(127,127,127,.5);text-underline-offset:4px}
+.setup-band-done svg{color:var(--ok)}
+@media (max-width:900px){.setup-band-todo{grid-template-columns:1fr}.setup-band-todo li{display:block}.setup-band-btn{margin-bottom:6px}}
+
+/* 조치 기록: 바로 가기가 없는 줄도 화살표 자리를 비워 숫자 끝을 맞춘다 */
+.rp-chev-blank{visibility:hidden}
+
+/* 대응 현황 원 아래 범례 */
+.v6-ring-leg{display:grid;gap:8px;width:100%;max-width:260px;margin:18px auto 0;font-size:13.5px}
+.v6-ring-leg>div{display:flex;align-items:center;justify-content:space-between}
+.v6-ring-leg dt{display:flex;align-items:center;gap:8px;color:var(--ink-2)}
+.v6-ring-leg dd{margin:0;font-weight:600}
+
+/* 발급 서비스별 노출률: 막대에 넣지 않는 이 외 노출 수 */
+.v6-extra{opacity:.6;font-weight:400}
+/* 최근 발견: 같은 키의 다른 위치 수(외 n곳) */
+.v6-recent-list .r-more{color:var(--text);opacity:.8}
+
+/* 연동 서비스 추가 카드: 연결이 있는 카드는 카드 전체를 누르는 대신 "설정 보기"·"대상 범위 추가" 두 단추.
+   카드 자체는 눌리지 않으므로 떠오름·테두리 강조를 빼고, "연동 완료"는 단추 줄 대신 기능 칩 줄 오른쪽에 둔다 */
+.ig-card.ig-card-acts:hover{transform:none;border-color:var(--line)}
+.ig-card.ig-card-acts.is-on:hover{border-color:var(--ok-line)}
+.ig-card .ig-caps{align-items:start}
+.ig-card .ig-caps:has(.ig-badge){display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start}
+.ig-card .ig-caps:has(.ig-badge) .cap{grid-column:1}
+.ig-card .ig-caps .ig-badge{grid-area:1 / 2}
+.ig-card .ig-caps .cap .clip{white-space:normal;text-align:left;overflow:visible}
+.ig-card .ig-card-foot{align-items:start}
+.ig-card .ig-card-cta{height:auto;min-height:32px;justify-content:center;gap:5px;padding:4px 12px;white-space:normal;text-align:left;font-weight:500;color:var(--primary)}
+.ig-card:enabled:is(:hover,:focus-visible) .ig-card-cta{background:var(--primary-soft,var(--surface-3))}
+.ig-card:disabled .ig-card-cta{color:var(--muted);border-color:var(--line)}
+/* 300px 계정 카드 안쪽 266px에 두 단추가 한 줄로 들어가게 좌우 여백 10px · 간격 6px. 그래도 모자라면(영어 등) 다음 줄로 내려가고 글은 자르지 않는다.
+   단추가 하나뿐인 카드(대상 범위 추가를 계정 카드에서 하는 서비스의 콘텐츠 카드)는 카드 폭으로 늘이지 않는다 */
+.ig-card-btns{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.ig-card-btns .ghost-btn{flex:1 1 auto;justify-content:center;min-width:0;padding:0 10px;gap:5px;font-weight:500;white-space:nowrap}
+.ig-card-btns .ghost-btn:only-child{flex:0 0 auto;padding:0 14px}
+.ig-card-btns .ghost-btn:first-child{color:var(--primary);border-color:var(--primary-line)}
+.ig-card-btns .ghost-btn:first-child:hover{background:var(--primary-soft,var(--surface-3))}
+/* 설정 보기 고르기 메뉴: 로고와 연결 이름을 한 줄로(메뉴 글 칸의 span이 한 줄 블록이라 로고만 위 줄에 있었다) */
+/* 글이 여러 줄이면 로고는 첫 줄에 맞춘다 */
+.menu-item .mi-text > .mi-conn{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.mi-conn .logo{flex:none;margin-top:1px}
+.mi-conn-t{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.mi-conn-main{display:block;color:var(--ink);font-weight:500}
+.mi-conn-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+/* 연결이 여럿이면 긴 주소·그룹이 붙어 서로 구분이 어려웠다: 줄 안쪽 여백을 늘리고 연결 사이에 가는 선을 둔다.
+   상태(14일 뒤 만료)는 첫 줄 높이에 맞춘다(메뉴 폭은 띄우는 부품이 340px로 정해 긴 주소는 줄을 바꿔 다 보인다) */
+.menu-item:has(.mi-conn){position:relative;align-items:flex-start;padding:10px}
+.menu-item:has(.mi-conn) .end{margin-top:1px;flex:none}
+.menu-item:has(.mi-conn) + .menu-item:has(.mi-conn){margin-top:5px}
+.menu-item:has(.mi-conn) + .menu-item:has(.mi-conn)::before{content:"";position:absolute;left:10px;right:10px;top:-3px;height:1px;background:var(--line)}
+/* 메뉴 안의 "대상 범위 추가"는 단추 모양 */
+.menu-item.mi-add{margin-top:4px;justify-content:center;border:1px solid var(--primary-line);background:var(--surface);color:var(--primary);font-weight:500}
+.menu-item.mi-add .mi-text{flex:none}
+.menu-item.mi-add:hover,.menu-item.mi-add.hl{background:var(--primary-soft,var(--surface-3))}

@@ -1,0 +1,1005 @@
+{
+  "schema_version": 1,
+  "semgrep_version": "1.183.0",
+  "reviewed_at": "2026-12-13",
+  "source_run": "Semgrep CE 1.183.0 검사 결과의 탐지 줄을 원문 코드와 대조해 판정했다. 근거 파일(files)의 내용이 바뀌면 그 판정은 다시 검토할 때까지 미검토로 센다.",
+  "scope": "저장소 전체를 p/default와 security/semgrep/rules로 검사한 결과(Helm 템플릿 제외) 가운데 오탐·중복·예제·배포 조건으로 판정한 항목.",
+  "files": {
+    "cremore/config.py": "sha256:67eb4334f30ff6b446df843cd47f5e5a50638d468e8ac31c26d71526feba8716",
+    "cremore/engine/aws/iam_inventory_sync.py": "sha256:fedd10bd63900de07461d764a5e7d7cd285f05ed5c3dad714f782061fd5e3a41",
+    "cremore/engine/aws/investigation/key_usage_engine.py": "sha256:7d7d1ccf03a5d26a13f04280651e2ae1f255dd6d56e2667a2cb69ef6b52eb86a",
+    "cremore/engine/aws/s3_inventory_sync.py": "sha256:1713aa0bab9233476f3eae9b3a6d964e20e5c06cef49076cbb43aaf34f4be8fa",
+    "cremore/engine/aws/scanner_identity_engine.py": "sha256:ef8c698389189829c82fb66a4070262766f10affa763f3e75a963936a3a4c2d8",
+    "cremore/engine/coverage/coverage_model.py": "sha256:819b8bba958609678d8521de5fb8e3bd7a62710ac9f41e38d054f44070ac7434",
+    "cremore/engine/coverage/issuer_link_engine.py": "sha256:89c2c38ccd6d1a9d2f173457ea8836d50e4603c276959ec540fb3d1db47991a8",
+    "cremore/engine/coverage/metadata_correlation_engine.py": "sha256:4641ffa9ecef8b4fa81079f744ecdee3ddc85b51b811873ea1a306102d562476",
+    "cremore/engine/coverage/provider_registry_engine.py": "sha256:18e63305f9eb3be546c881fade08f20b5aa97642b5238e4bce57712e70bbd02f",
+    "cremore/engine/detection/docker_auth_engine.py": "sha256:7ce788f74013298d0176970c8d1226e5a31ecf630c0b9e905b69689206d18458",
+    "cremore/engine/detection/openpgp_engine.py": "sha256:43881b04fca9347b751dc166e9dde9cd7757de3ec5aabb40ef0a981f90e28d28",
+    "cremore/engine/entra/graph_call_engine.py": "sha256:5a283a64625eafd1c1e291cc2c92bfe97065130a00ccb55308984b87ea30d0ee",
+    "cremore/engine/extraction/parser_server_engine.py": "sha256:cff226a17f25205a994f23532c161fb7585a0c9093d98f5bf7eb7795c81e969a",
+    "cremore/engine/gcp/api_key_restriction_engine.py": "sha256:6e5345b42194831ac86ae888fae2a2499fa66f9c7a0f6796ac99d5910ccdd2a0",
+    "cremore/engine/github/token_checker.py": "sha256:ec30206041712457cca4a77a97fbb7c7e264681aa117f7e8f1b93f1be1287c3a",
+    "cremore/engine/gitlab/project_collector_sync.py": "sha256:f9cfdd5dd99a8fa18d9699f9b07c6ae695e793a72577618dc03257f1dc3b1ff7",
+    "cremore/engine/governance/contact_delivery_engine.py": "sha256:72605a62f9e5ba861f7d23d370d1beb0e257c9c55bce60379633051dcdabce4f",
+    "cremore/engine/governance/ownership_context_engine.py": "sha256:fb6e6ad2e3cd4a05e9bdb53818ef55bb7e1a916fb7000985041508bb5b390b45",
+    "cremore/engine/identity/app_certificate_engine.py": "sha256:0ded7c8125caf103793881ec182c0fdf297ad9f80f8b8295c37d9e2f0f2bbf77",
+    "cremore/engine/okta/onboarding_engine.py": "sha256:14e43db3870e8b752d263282f5fd0fae700841412e839812027f85f33d806416",
+    "cremore/engine/okta/service_app_engine.py": "sha256:68e64c19aa7ab80d91823880975a760412aba84014b443b1dd3298deba435b23",
+    "cremore/engine/onboarding/connection_catalog_engine.py": "sha256:a8e5826295069c05ff5cd8c46fda641cc3a3d881c2947e2edb5e6eec72891a93",
+    "cremore/engine/secretstore/credential_source_engine.py": "sha256:15264e778f94b84d17a9a2031554969dfd27c23647da9b48cb0b805e7e4b08ba",
+    "cremore/engine/siem/sink_registry_engine.py": "sha256:b38980326975a5ed418a266eb58b008d7e93dc893210d4e9ea499ee41ae6404e",
+    "cremore/engine/siem/sinks/slack_alert_sink.py": "sha256:f98ac66da7786436d266d94547b4e6c438a6f9b4e3812d1b8a77b76090423b1a",
+    "cremore/engine/slack/slack_connection_engine.py": "sha256:91a583ad9ae58fd32233101ba9f2938fb22d1de175e241639999ff350db82557",
+    "cremore/engine/source/archive_stream_engine.py": "sha256:1990f86f1a9c9533b5cb1a4fe0a080c82e085ce4a21e4872e43d2aeaad8dcb6d",
+    "cremore/engine/source/git_host_collector_sync.py": "sha256:53591b7a226fb476b3baa5adb1c41ae01982480fc20b3a8e4be2c12d4335e422",
+    "cremore/engine/store/db_privilege_engine.py": "sha256:dd8c7dc436e9e075a6850b3546f77d7b418f4ef7d82db4c13fd4047278362e00",
+    "cremore/engine/store/db_write_policy_engine.py": "sha256:8be97be96e59ad3575aa6b24a27d335016a1ea6ad53e83dc0ec4def154b5dd25",
+    "cremore/engine/store/schema_startup_engine.py": "sha256:420a1489d15ccabeef381aa5e421a52b78807c0a426fd38986753645b02cd580",
+    "cremore/service/credential_record_service.py": "sha256:169a06de8a5291533b98b83691bb2788e004f2dcf71cdb7d3b738ad0ad2157cd",
+    "cremore/service/identity_setup_service.py": "sha256:76b2e9c246143060b0d45caee88a4402cb6cae3414eb5b8cda116adbc9ae98b5",
+    "cremore/service/issuer_lookup_service.py": "sha256:b2d12b65fe490cc9fe092b50781e0acd852c02fd96e37c5ff51ef173c750d029",
+    "cremore/service/scan_orchestration_service.py": "sha256:8196bc29e1bd62bdd106c08615cd5e260722a8e893a3c68a9a6e1dd545bf1c75",
+    "cremore/service/settings_service.py": "sha256:930f9f8acb56e18491363d00eefe6f5c5c292f92d3e6f548941cda16785fbde9",
+    "cremore/service/setup_service.py": "sha256:0bdb8992f068c1ca83811af81acc7cf0fe9871b491908586fde0d40319ee40c1",
+    "cremore/service/siem_service.py": "sha256:66c4281b235e0c7b053255c00057ad2e01b48273b4de09b42d507c6761298e74",
+    "cremore/service/worker_service.py": "sha256:f5ee72239344f781b4cab6209e2a370272f1a271d3b8bd6ed2cc11a1ac5ecea3",
+    "cremore/utils/logger.py": "sha256:f1bb589258819d1ca02ffd8d68b46bfe1f2b134162b7d7a07343fa3a0c81de5c",
+    "cremore/utils/oauth_client.py": "sha256:7143013f5b46e2c1d9416c74881d1352204f86bc32c28f69da6e4977fae59b70",
+    "deploy/cloudformation/member-account-role.yaml": "sha256:c86bfd892f932bf8afbd8b50cb6c0b237797e344d5381fe4fe30afd39c8798f7",
+    "deploy/terraform/aws-account-role/main.tf": "sha256:a6792eb4a2e28d2d9f57696f194d98c2a9f22290be4bc41c0e2adad38f761244",
+    "web/console/views/rules/page.tsx": "sha256:9ccb4c1f7809db3df1c59da06e5eb826d3d527ef8a194a26d078acb2cdb46a65",
+    "web/console/views/rules/preview.worker.ts": "sha256:52addc4624158764860e6a00f22c9749ec574eaca23595c749d70e1cbb82f219",
+    "web/console/views/rules/regex.ts": "sha256:2be73bba838455b4c145789cc85aea5c199c49df5709501cbaec802d2194f599",
+    "web/console/views/rules/use-preview.ts": "sha256:9dcfa61cd64d6a5f5856fb660be60403c70db79aa37b46c99d55b7ced5de0b04",
+    "web/lib/client-config.ts": "sha256:173f054f1f214d96b7359028bc510811f90f137ac27f834e7f4e16532b29488c",
+    "cremore/engine/detection/signed_value_verifier_engine.py": "sha256:769c6fc0812b001a68863fc2003a39fb416855306c1e05c39e29abb41d0a785c"
+  },
+  "findings": [
+    {
+      "id": "SG003",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 286,
+      "end_line": 286,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG004",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 295,
+      "end_line": 295,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG005",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 336,
+      "end_line": 336,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG006",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 342,
+      "end_line": 342,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG007",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 440,
+      "end_line": 440,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG008",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 447,
+      "end_line": 447,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG009",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/iam_inventory_sync.py",
+      "line": 453,
+      "end_line": 453,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/iam_inventory_sync.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG010",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/investigation/key_usage_engine.py",
+      "line": 358,
+      "end_line": 358,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/investigation/key_usage_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG011",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/investigation/key_usage_engine.py",
+      "line": 443,
+      "end_line": 443,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/investigation/key_usage_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG014",
+      "rule": "python.lang.security.audit.insecure-file-permissions.insecure-file-permissions",
+      "path": "cremore/engine/aws/s3_inventory_sync.py",
+      "line": 440,
+      "end_line": 440,
+      "reason": "디렉터리에 소유자 전용 0700을 적용하는 호출이다. setup은 fd/O_NOFOLLOW로 대상도 검증한다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/s3_inventory_sync.py",
+        "cremore/service/setup_service.py"
+      ]
+    },
+    {
+      "id": "SG015",
+      "rule": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+      "path": "cremore/engine/aws/s3_inventory_sync.py",
+      "line": 450,
+      "end_line": 450,
+      "reason": "SQLite 삽입 식별자는 고정 OBJECT_TABLES 둘 중 하나이고 PRAGMA 값은 계산된 정수다. 동일 위치 중복은 별도 처리했다. 16KiB 페이지와 WITHOUT ROWID를 적용한 뒤에도 SQL 식별자는 고정 표 이름이며 페이지 한도는 정수로 계산한다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/s3_inventory_sync.py"
+      ]
+    },
+    {
+      "id": "SG016",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "path": "cremore/engine/aws/s3_inventory_sync.py",
+      "line": 450,
+      "end_line": 450,
+      "reason": "같은 SQL 호출 위치를 두 규칙이 중복 탐지했다.",
+      "disposition": "duplicate",
+      "sources": [
+        "cremore/engine/aws/s3_inventory_sync.py"
+      ]
+    },
+    {
+      "id": "SG017",
+      "rule": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+      "path": "cremore/engine/aws/s3_inventory_sync.py",
+      "line": 452,
+      "end_line": 452,
+      "reason": "SQLite 삽입 식별자는 고정 OBJECT_TABLES 둘 중 하나이고 PRAGMA 값은 계산된 정수다. 동일 위치 중복은 별도 처리했다. 16KiB 페이지와 WITHOUT ROWID를 적용한 뒤에도 SQL 식별자는 고정 표 이름이며 페이지 한도는 정수로 계산한다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/s3_inventory_sync.py"
+      ]
+    },
+    {
+      "id": "SG018",
+      "rule": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+      "path": "cremore/engine/aws/s3_inventory_sync.py",
+      "line": 452,
+      "end_line": 452,
+      "reason": "같은 SQL 호출 위치를 두 규칙이 중복 탐지했다.",
+      "disposition": "duplicate",
+      "sources": [
+        "cremore/engine/aws/s3_inventory_sync.py"
+      ]
+    },
+    {
+      "id": "SG019",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/aws/scanner_identity_engine.py",
+      "line": 151,
+      "end_line": 151,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/aws/scanner_identity_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG021",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/engine/coverage/issuer_link_engine.py",
+      "line": 74,
+      "end_line": 74,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG022",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/coverage/metadata_correlation_engine.py",
+      "line": 250,
+      "end_line": 250,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/metadata_correlation_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG023",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/engine/coverage/provider_registry_engine.py",
+      "line": 84,
+      "end_line": 84,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG024",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/detection/docker_auth_engine.py",
+      "line": 104,
+      "end_line": 104,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/detection/docker_auth_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG025",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/detection/docker_auth_engine.py",
+      "line": 137,
+      "end_line": 138,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/detection/docker_auth_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG026",
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/detection/openpgp_engine.py",
+      "line": 244,
+      "end_line": 244,
+      "reason": "OpenPGP v4 공개 지문 또는 Git blob 식별자 재계산을 위한 기존 형식 호환용 SHA-1이며 usedforsecurity=False다. 비밀번호 해시/토큰 서명 코드가 아니다. SHA-1 자체의 무충돌성 보장으로 확대하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/detection/openpgp_engine.py"
+      ]
+    },
+    {
+      "id": "SG027",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/engine/extraction/parser_server_engine.py",
+      "line": 214,
+      "end_line": 214,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/extraction/parser_server_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG029",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/github/token_checker.py",
+      "line": 93,
+      "end_line": 93,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/github/token_checker.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG030",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/governance/contact_delivery_engine.py",
+      "line": 229,
+      "end_line": 229,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/governance/contact_delivery_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG031",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/governance/ownership_context_engine.py",
+      "line": 462,
+      "end_line": 462,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/governance/ownership_context_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG032",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/slack/slack_connection_engine.py",
+      "line": 349,
+      "end_line": 349,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/slack/slack_connection_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG033",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/okta/service_app_engine.py",
+      "line": 190,
+      "end_line": 190,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/okta/service_app_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG034",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/engine/onboarding/connection_catalog_engine.py",
+      "line": 487,
+      "end_line": 487,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG035",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/secretstore/credential_source_engine.py",
+      "line": 149,
+      "end_line": 149,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/secretstore/credential_source_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG036",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/engine/siem/sink_registry_engine.py",
+      "line": 70,
+      "end_line": 70,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG037",
+      "rule": "python.lang.security.audit.httpsconnection-detected.httpsconnection-detected",
+      "path": "cremore/engine/siem/sinks/slack_alert_sink.py",
+      "line": 209,
+      "end_line": 209,
+      "reason": "Slack 고정 허용 호스트/443/검증된 웹훅 경로, 기본 검증 TLS context·TLS1.2 하한·전체 timeout·응답 상한·debuglevel0이 있다. HTTPSConnection 호출 자체는 TLS 비검증이나 취약점의 근거가 아니다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/siem/sinks/slack_alert_sink.py"
+      ]
+    },
+    {
+      "id": "SG038",
+      "rule": "python.lang.security.audit.httpsconnection-detected.httpsconnection-detected",
+      "path": "cremore/engine/siem/sinks/slack_alert_sink.py",
+      "line": 213,
+      "end_line": 213,
+      "reason": "Slack 고정 허용 호스트/443/검증된 웹훅 경로, 기본 검증 TLS context·TLS1.2 하한·전체 timeout·응답 상한·debuglevel0이 있다. HTTPSConnection 호출 자체는 TLS 비검증이나 취약점의 근거가 아니다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/siem/sinks/slack_alert_sink.py"
+      ]
+    },
+    {
+      "id": "SG039",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 90,
+      "end_line": 90,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG040",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 94,
+      "end_line": 94,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG042",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 102,
+      "end_line": 102,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG046",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 118,
+      "end_line": 118,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG047",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 123,
+      "end_line": 123,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG048",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 127,
+      "end_line": 127,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG049",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 131,
+      "end_line": 132,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG050",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 136,
+      "end_line": 136,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG051",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_privilege_engine.py",
+      "line": 140,
+      "end_line": 140,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG052",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_write_policy_engine.py",
+      "line": 178,
+      "end_line": 178,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG053",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/db_write_policy_engine.py",
+      "line": 181,
+      "end_line": 181,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG056",
+      "rule": "python.sqlalchemy.security.audit.avoid-sqlalchemy-text.avoid-sqlalchemy-text",
+      "path": "cremore/engine/store/schema_startup_engine.py",
+      "line": 189,
+      "end_line": 189,
+      "reason": "검사한 호출 경로의 SQL 조각은 검증·인용한 식별자, 고정 상수/마이그레이션 목록, 명시적 권한 어휘다. 값 인자는 bind한다. 문자열 조합 존재 자체를 SQL 주입으로 판정하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/config.py",
+        "cremore/engine/store/db_privilege_engine.py",
+        "cremore/engine/store/db_write_policy_engine.py",
+        "cremore/engine/store/schema_startup_engine.py"
+      ]
+    },
+    {
+      "id": "SG064",
+      "rule": "python.lang.security.audit.non-literal-import.non-literal-import",
+      "path": "cremore/service/credential_record_service.py",
+      "line": 800,
+      "end_line": 800,
+      "reason": "모듈명은 코드의 고정 등록부/목록에서 선택한다. 해당 import 지점으로 임의 모듈 경로를 직접 주입하는 외부 입력 경로는 없다. 설치된 외부 플러그인은 별도 신뢰 경계다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/coverage/coverage_model.py",
+        "cremore/engine/coverage/issuer_link_engine.py",
+        "cremore/engine/coverage/provider_registry_engine.py",
+        "cremore/engine/onboarding/connection_catalog_engine.py",
+        "cremore/engine/siem/sink_registry_engine.py",
+        "cremore/service/credential_record_service.py"
+      ]
+    },
+    {
+      "id": "SG069",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/scan_orchestration_service.py",
+      "line": 450,
+      "end_line": 451,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/scan_orchestration_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG077",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/settings_service.py",
+      "line": 180,
+      "end_line": 180,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/settings_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG079",
+      "rule": "security.semgrep.rules.cremore.raw-credential-log",
+      "path": "cremore/service/siem_service.py",
+      "line": 114,
+      "end_line": 115,
+      "reason": "row[token]은 내부 작업 임대에 사용하는 값이며 이 로그 호출은 그 값을 출력하지 않는다. 고정 코드·destination·event_id만 출력한다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/siem_service.py"
+      ]
+    },
+    {
+      "id": "SG080",
+      "rule": "security.semgrep.rules.cremore.raw-credential-log",
+      "path": "cremore/service/siem_service.py",
+      "line": 122,
+      "end_line": 123,
+      "reason": "row[token]은 내부 작업 임대에 사용하는 값이며 이 로그 호출은 그 값을 출력하지 않는다. 고정 코드·destination·event_id만 출력한다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/siem_service.py"
+      ]
+    },
+    {
+      "id": "SG084",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/worker_service.py",
+      "line": 1053,
+      "end_line": 1053,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/worker_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG085",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/worker_service.py",
+      "line": 1103,
+      "end_line": 1103,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/worker_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG086",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/worker_service.py",
+      "line": 1133,
+      "end_line": 1133,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/worker_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG087",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/utils/oauth_client.py",
+      "line": 135,
+      "end_line": 136,
+      "reason": "전체 탐지 호출을 대조했다. credential/token 등 고정 메시지의 단어·이름/횟수/ID/상태/예외종류가 탐지됐고 토큰 원문은 인자로 출력하지 않는다. 예외 원문은 STACK_ONLY/TagFormatter로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/utils/logger.py",
+        "cremore/utils/oauth_client.py"
+      ]
+    },
+    {
+      "id": "SG102",
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "path": "web/console/views/rules/regex.ts",
+      "line": 358,
+      "end_line": 358,
+      "reason": "사용자 패턴의 실제 matching은 Worker의 hits로 실행된다. hook은 패턴1000자/예시64KiB 제한과 1000ms 후 Worker terminate를 적용하며 실패 시 UI 스레드 fallback을 실행하지 않는다. UI의 다른 호출은 컴파일 또는 내장 prefix 패턴이다.",
+      "disposition": "false_positive",
+      "sources": [
+        "web/console/views/rules/page.tsx",
+        "web/console/views/rules/preview.worker.ts",
+        "web/console/views/rules/regex.ts",
+        "web/console/views/rules/use-preview.ts",
+        "web/lib/client-config.ts"
+      ]
+    },
+    {
+      "id": "SG103",
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "path": "web/console/views/rules/regex.ts",
+      "line": 359,
+      "end_line": 359,
+      "reason": "사용자 패턴의 실제 matching은 Worker의 hits로 실행된다. hook은 패턴1000자/예시64KiB 제한과 1000ms 후 Worker terminate를 적용하며 실패 시 UI 스레드 fallback을 실행하지 않는다. UI의 다른 호출은 컴파일 또는 내장 prefix 패턴이다.",
+      "disposition": "false_positive",
+      "sources": [
+        "web/console/views/rules/page.tsx",
+        "web/console/views/rules/preview.worker.ts",
+        "web/console/views/rules/regex.ts",
+        "web/console/views/rules/use-preview.ts",
+        "web/lib/client-config.ts"
+      ]
+    },
+    {
+      "id": "SG104",
+      "rule": "javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp",
+      "path": "web/console/views/rules/regex.ts",
+      "line": 410,
+      "end_line": 410,
+      "reason": "POSIX 테이블의 고정 문자집합으로만 RegExp를 만든다. 정규식 패턴 전체가 외부 입력인 경로가 아니다.",
+      "disposition": "false_positive",
+      "sources": [
+        "web/console/views/rules/regex.ts"
+      ]
+    },
+    {
+      "id": "SG156",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/entra/graph_call_engine.py",
+      "line": 142,
+      "end_line": 142,
+      "reason": "Entra 토큰 요청 실패 로그는 고정 메시지와 예외 종류 이름(type(exc).__name__)만 남긴다. 예외 원문·assertion·토큰은 인자로 출력하지 않고 STACK_ONLY로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/entra/graph_call_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG157",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/engine/gcp/api_key_restriction_engine.py",
+      "line": 43,
+      "end_line": 43,
+      "reason": "API 키 제한 읽기의 대체 경로 로그는 고정 메시지와 예외 종류 이름만 남긴다. 찾은 키·응답 원문은 인자로 출력하지 않고 STACK_ONLY로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/gcp/api_key_restriction_engine.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG158",
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/gitlab/project_collector_sync.py",
+      "line": 89,
+      "end_line": 89,
+      "reason": "GitLab이 주는 blob ID와 견주는 Git blob 식별자(SHA-1, usedforsecurity=False) 재계산이다. 비밀번호 해시·서명이 아니다. SHA-1 무충돌성 보장으로 확대하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/gitlab/project_collector_sync.py"
+      ]
+    },
+    {
+      "id": "SG159",
+      "rule": "python.cryptography.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/identity/app_certificate_engine.py",
+      "line": 69,
+      "end_line": 69,
+      "reason": "Entra 앱 등록 화면이 보이는 인증서 지문(SHA-1 thumbprint)과 client assertion 머리 x5t(인증서를 가리키는 이름)다. 서명은 PS256, 인증서 지정은 x5t#S256(SHA-256)이 함께 간다 — SHA-1을 검증·서명에 쓰지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/identity/app_certificate_engine.py"
+      ]
+    },
+    {
+      "id": "SG160",
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/identity/app_certificate_engine.py",
+      "line": 108,
+      "end_line": 108,
+      "reason": "Entra 앱 등록 화면이 보이는 인증서 지문(SHA-1 thumbprint)과 client assertion 머리 x5t(인증서를 가리키는 이름)다. 서명은 PS256, 인증서 지정은 x5t#S256(SHA-256)이 함께 간다 — SHA-1을 검증·서명에 쓰지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/identity/app_certificate_engine.py"
+      ]
+    },
+    {
+      "id": "SG161",
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/source/archive_stream_engine.py",
+      "line": 256,
+      "end_line": 256,
+      "reason": "아카이브 안 파일을 Git blob 식별자(SHA-1, usedforsecurity=False)로 트리 항목과 견준다. 비밀번호 해시·서명이 아니다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/source/archive_stream_engine.py"
+      ]
+    },
+    {
+      "id": "SG162",
+      "rule": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+      "path": "cremore/service/issuer_lookup_service.py",
+      "line": 194,
+      "end_line": 194,
+      "reason": "GCP API 키 발급자 조회의 대체 경로 로그는 고정 메시지와 예외 종류 이름만 남긴다. 키 값은 인자로 출력하지 않고 STACK_ONLY로 숨긴다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/service/issuer_lookup_service.py",
+        "cremore/utils/logger.py"
+      ]
+    },
+    {
+      "id": "SG164",
+      "rule": "python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1",
+      "path": "cremore/engine/source/git_host_collector_sync.py",
+      "line": 189,
+      "end_line": 189,
+      "reason": "Gitea·Forgejo·Bitbucket 나열이 주는 blob ID와 견주는 Git blob 식별자(SHA-1, usedforsecurity=False) 재계산이다(git_sha). Git 객체 형식이 정한 값이라 바꿀 수 없다. 비밀번호 해시·서명이 아니다. SHA-1 무충돌성 보장으로 확대하지 않는다.",
+      "disposition": "false_positive",
+      "sources": [
+        "cremore/engine/source/git_host_collector_sync.py"
+      ]
+    },
+    {
+      "id": "SG165",
+      "rule": "terraform.lang.security.iam.no-iam-creds-exposure.no-iam-creds-exposure",
+      "path": "deploy/terraform/aws-account-role/main.tf",
+      "line": 406,
+      "end_line": 410,
+      "disposition": "false_positive",
+      "reason": "EC2 서버 검사를 켰을 때만(count) 수집 역할이 같은 계정의 CreMoreServerScan 역할 하나를 넘겨받는 정책이다(sts:AssumeRole·SetSourceIdentity·TagSession, Resource는 그 역할 ARN 하나). CloudFormation 템플릿의 AssumeServerScan과 같은 문장이다. 받은 임시 자격은 작업자 메모리에서 고정 문서 보내기에만 쓰고 저장·출력하지 않는다(서버 검사 예외).",
+      "sources": [
+        "deploy/terraform/aws-account-role/main.tf",
+        "deploy/cloudformation/member-account-role.yaml"
+      ]
+    },
+    {
+      "id": "SG166",
+      "rule": "python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size",
+      "path": "cremore/engine/identity/app_certificate_engine.py",
+      "line": 61,
+      "end_line": 61,
+      "disposition": "deployment_condition",
+      "reason": "Entra·Teams 앱 등록에 올리는 외부 호환 인증서 키다. RSA 2048은 해당 SaaS가 받는 최소 호환 크기이며 인증서는 SHA-256으로 서명하고 개인 키는 봉인한다. 3072비트 강제가 필요한 배포는 SaaS 호환성과 성능을 별도로 확인해야 한다.",
+      "sources": [
+        "cremore/engine/identity/app_certificate_engine.py"
+      ]
+    },
+    {
+      "id": "SG167",
+      "rule": "python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size",
+      "path": "cremore/engine/okta/onboarding_engine.py",
+      "line": 206,
+      "end_line": 206,
+      "disposition": "deployment_condition",
+      "reason": "Okta 서비스 앱의 RS256 공개 JWK와 짝인 키다. Okta 호환 최소 크기인 RSA 2048을 만들고 개인 JWK는 봉인한다. 3072비트 강제가 필요한 배포는 Okta 앱 등록 호환성과 서명 비용을 별도로 확인해야 한다.",
+      "sources": [
+        "cremore/engine/okta/onboarding_engine.py"
+      ]
+    },
+    {
+      "id": "SG168",
+      "rule": "python.cryptography.security.insufficient-rsa-key-size.insufficient-rsa-key-size",
+      "path": "cremore/engine/okta/service_app_engine.py",
+      "line": 117,
+      "end_line": 117,
+      "disposition": "deployment_condition",
+      "reason": "Okta 토큰 요청 한 회차의 DPoP proof에만 쓰는 메모리 내 임시 RSA 키다. 공개 JWK만 요청에 싣고 개인 키는 저장하지 않는다. RSA 2048은 Okta RS256 호환 크기이며 더 큰 키 강제는 공급자 호환성과 요청 비용을 확인해야 한다.",
+      "sources": [
+        "cremore/engine/okta/service_app_engine.py"
+      ]
+    },
+    {
+      "id": "SG169",
+      "rule": "python.cryptography.security.insufficient-ec-key-size.insufficient-ec-key-size",
+      "path": "cremore/service/identity_setup_service.py",
+      "line": 110,
+      "end_line": 110,
+      "disposition": "false_positive",
+      "reason": "내부 mTLS 클라이언트 인증서 CSR에 쓰는 NIST P-256 키다. P-256은 약 128비트 보안 강도를 제공하고 서버 인증서 검증 계약도 P-256·P-384를 명시적으로 허용한다. 약한 곡선이나 비밀값의 하드코딩이 아니다.",
+      "sources": [
+        "cremore/service/identity_setup_service.py"
+      ]
+    },
+    {
+      "id": "SG170",
+      "rule": "python.jwt.security.unverified-jwt-decode.unverified-jwt-decode",
+      "path": "cremore/engine/detection/signed_value_verifier_engine.py",
+      "line": 508,
+      "end_line": 508,
+      "disposition": "false_positive",
+      "reason": "찾은 JWT의 만료(exp)·발급자(iss)를 읽어 부를지와 어느 공식 발급자의 공개 키 목록을 받을지 고르는 데만 쓴다. 유효 판정은 그 뒤 같은 함수에서 발급자 JWKS로 서명을 확인한 jwt.decode(verify_signature 기본 참)만 한다. 서명 없는 값으로 인증·권한을 주지 않고, 발급자는 코드에 적은 공식 모양일 때만 받는다(검사한 내용 속 다른 주소로 요청하지 않는다).",
+      "sources": [
+        "cremore/engine/detection/signed_value_verifier_engine.py"
+      ]
+    }
+  ]
+}

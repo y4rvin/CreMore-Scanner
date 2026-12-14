@@ -1,0 +1,329 @@
+/* 콘솔 유리 테마(console-v7.css 다음에 불러온다).
+   두 테마 공통: 떠 있는 상단 막대(글자 CreMore 왼쪽 · 로고 오른쪽), 화면 탭·언어·테마 고르기는 입체감 없이 고른 칸을 뒤집는다,
+   전체 메뉴·상세 창은 상단 아래 떠 있는 판, 카드·칸·목록 줄은 둥근 유리판과 얇은 빛 테. 요약 칸은 지나가면 그대로 뒤집는다.
+   다크: 거의 검정 배경 + 흰빛에 로고 색(#a8c8fa)이 조금 섞인 빛. 라이트: Behance "M.tech" 색 견본의 그라데이션(흰 · #DCE4FF · #3366FF,
+   가장자리만 옅은 #1A33FF), 평평한 반투명 흰 글래스 판, 상단 흰 유리, 고른 칸 #3366FF, 메뉴는 조금 불투명, 보조 글자·그래프 회색·경계선은
+   조금 진하게, 색 채도는 살짝 올림. 색은 토큰으로만 쓴다.
+   선택자의 :root:root는 console-v7.css 규칙(html:root …)보다 앞서게 우선순위를 올린 것이다. */
+/* ---------- 공통 레이아웃: 상단 막대는 화면 위쪽 끝·양 끝에 붙은 유리 띠(카드처럼 띄우지 않는다), 스크롤하면 본문과 같이 올라간다(따라오지 않는다) ---------- */
+:root:root { --gn-h: 102px; }
+:root:root .main { position: relative; z-index: 1; }
+:root:root .gnav { position: relative !important; top: auto !important; margin: 0; border-radius: 0; background: transparent !important; }
+/* 흐림은 막대 뒤의 층에: 막대 자체에 걸면 그 안에서 열리는 전체 메뉴(position: fixed)가 막대 크기에 갇힌다 */
+:root:root .gnav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; }
+/* 양 끝을 본문(--page-x)과 맞춘다: 메뉴 단추·첫 탭의 왼쪽 끝 = 본문 제목·카드의 왼쪽 끝, 프로필의 오른쪽 끝 = 카드의 오른쪽 끝 */
+:root:root .gn-top { height: 58px; padding: 0 var(--page-x) !important; }
+:root:root .gn-sep { background: transparent !important; width: 6px; }
+:root:root .gn-brand { padding: 0 6px; background: none !important; box-shadow: none !important; }
+@media (max-width: 900px) { :root:root .gn-brand { padding-inline: 5px; } }
+:root:root .gn-path { padding: 5px 12px; border-radius: 12px; font-size: 15px; }
+:root:root .gn-path-g { font-weight: 500; }
+:root:root .gn-icon, :root:root .gnav .icon-btn { border-radius: 11px !important; }
+:root:root .gn-search { height: 38px; border-radius: 12px !important; }
+/* 언어·테마 고르기와 화면 탭: 입체감 없이, 고른 칸은 뒤집는다 */
+:root:root .gnav .seg { border-radius: 11px !important; padding: 0; box-shadow: none !important; }
+:root:root .gnav .seg button { height: 36px; border-radius: 11px !important; box-shadow: none !important; }
+/* 상단 언어·테마 고르기: 고른 칸이 바깥 칸 안에 들여 그려져 한 단계 작아 보였다 → 고른 칸이 바깥 칸 높이를 꽉 채운다 */
+:root:root .gn-tabs { border-top: 0 !important; height: 44px; gap: 6px; padding: 0 var(--page-x) 8px !important; background: none !important; box-shadow: none !important; }
+/* 탭·위치 표시 글자를 조금 키운다(라이트에서 상단이 잘 안 보였다): 14px → 15px, 고르지 않은 탭도 500 */
+:root:root .gn-tab { font-size: 15px !important; font-weight: 500; height: 34px; padding: 0 13px !important; margin-left: 0; border-radius: 8px !important; border-bottom: 0 !important; color: var(--gn-muted); background: transparent !important; box-shadow: none !important; }
+:root:root .gn-tab[aria-current="page"] { box-shadow: none !important; font-weight: 600; }
+/* 전체 메뉴: 떠 있는 판. 어둡게 덮는 층은 화면 맨 위부터 고르게(막대 아래부터 덮으면 막대 둘레 여백과 톤이 달라 가로선처럼 보였다),
+   상단 첫 줄(메뉴 단추·로고·경로·검색)만 덮는 층 위로 올린다(메뉴 단추를 다시 눌러 닫을 수 있게). 화면 탭 줄은 어두워지고 메뉴판이 덮는다 */
+/* 메뉴를 열면 띠까지 포함해 화면 전체를 고르게 어둡게 한다(띠만 밝게 두면 띠 아래 끝이 선처럼 보였다) */
+:root:root .vm-scrim { top: 0 !important; }
+/* 메뉴 단추·로고·현재 위치(위치 표시)는 메뉴판 위 같은 자리에 그대로 보인다 — 메뉴를 열어도 지금 어디인지 보이게 */
+:root:root .gnav :is(.gn-icon, .gn-brand, .gn-path) { position: relative; z-index: 49; }
+/* 메뉴가 열린 동안 본문은 스크롤하지 않는다 */
+:root:root:has(.vm) { overflow: hidden; }
+/* 메뉴를 열면 상단 막대는 밝게 두고 막대 바깥만 어둡게(막대가 드리우는 큰 그림자 — 이음매 없음) */
+:root:root .gnav:has(.vm) .gn-icon { background: var(--gn-hover) !important; }
+/* 넓은 화면은 현재 위치 다음에 남는 폭을 검색칸에 준다. 좁은 화면은 기본 상단 바의 검색 아이콘을 쓴다.
+   검색칸의 기본 폭을 작게 두고 남는 폭으로 늘린다: 기본 폭이 520px이면 1181~1439px에서 현재 위치도 함께 줄어
+   1280px 영어 'Exposed credential check'가 잘렸다. */
+@media (min-width: 901px) {
+  :root:root .gn-top { display: flex !important; grid-template-columns: none !important; gap: 16px; }
+  :root:root .gn-top > .gn-left { flex: 0 1 auto; min-width: 0; }
+  :root:root .gn-top > .gn-search { flex: 1 1 220px; min-width: 200px; max-width: 520px; margin: 0 auto !important; }
+  :root:root .gn-top > .gn-right { flex: 0 0 auto; margin-left: auto; }
+}
+/* 로고 옆의 현재 위치가 먼저 잘리지 않도록 좁은 창에서는 검색칸이 160px부터 늘어난다. */
+@media (min-width: 901px) and (max-width: 1180px) { :root:root .gn-top > .gn-search { flex: 1 1 160px; min-width: 160px; } }
+:root:root .gn-path, :root:root .gn-path-t { white-space: nowrap; }
+/* 메뉴판은 화면 왼쪽 맨 위부터 아래까지 붙은 판이다. 메뉴 단추·로고가 같은 자리에서 판 위에 보여 단추에서 펼쳐진 것처럼 보인다(애니메이션 없음) */
+/* 폭 624px: 가장 긴 현재 위치(세 단계, 오른쪽 끝 605px)가 메뉴판 위에서 잘리지 않고 끝에 20px쯤 남게 */
+:root:root .vm { position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important; height: auto; width: min(624px, 100vw) !important; z-index: 48 !important; padding-top: 58px;
+  border-radius: 0 !important; overflow: hidden; border: 0 !important;
+  -webkit-backdrop-filter: blur(28px) saturate(150%); backdrop-filter: blur(28px) saturate(150%); }
+:root:root .vm::before { display: none; }
+/* 메뉴판은 세 영역: 맨 위 줄(메뉴 단추·로고·현재 위치) · 왼쪽 대분류 · 오른쪽 중분류가 각각 다른 톤, 사이는 옅은 선 하나씩, 반듯한 칸.
+   맨 위 줄 톤은 판 바탕의 위 58px에 깔아 현재 위치가 지나가도 갈라지지 않는다 */
+:root:root .vm .vm-a { background: transparent !important; }
+:root:root .vm .vm-b { border-radius: 0; }
+:root:root .vm .vm-b { flex: 1 1 auto; width: auto !important; }
+/* 상세 창: 화면 위·오른쪽·아래 14px 떠 있는 판(상단 띠가 스크롤로 사라지므로 띠 아래가 아니라 화면 위부터, 띠보다 위) */
+:root:root .drawer { top: 14px !important; right: 14px; bottom: 14px; z-index: 46 !important; border-radius: 20px; overflow: hidden auto;
+  -webkit-backdrop-filter: blur(28px) saturate(150%); backdrop-filter: blur(28px) saturate(150%); }
+:root:root .drawer .drawer-body { background: transparent !important; }
+/* 상세 창 머리와 아래 단추 줄은 창이 스크롤해도 붙어 있으므로 비치지 않는 바탕(테마 토큰) */
+:root:root .drawer .drawer-head { background: var(--glass-drawer-edge) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+/* 96% 바탕만으로는 창을 내릴 때 아래 글(노출 위치 제목·표 머리·범례)이 머리 뒤로 흐리게 읽혔다 — 흐림을 더해 비치는 것은 색만 */
+/* 너비 손잡이: 떠 있는 상세 창의 왼쪽 끝 */
+:root:root .drawer-resize { top: 14px !important; bottom: 14px !important; right: calc(var(--drawer-w) + 14px) !important; z-index: 47 !important; }
+:root:root :is(.menu, .modal, #tip, .vmenu, .gn-menu) { -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%); }
+@supports not selector(:popover-open) {
+  :root:root .modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* 유리판 공통 모양: 둥근 18px, 투명 테두리 + 빛 테(::before) */
+:root:root :is(.card, .v7-kpi, .tile) { position: relative; -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid transparent !important; border-radius: 18px !important; }
+:root:root :is(.card, .v7-kpi, .tile)::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 0;
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0); }
+/* 지나가면: 요약 칸·위 칸은 그대로 뒤집는다(안의 막대·글자는 원래 뒤집기 규칙), 목록 줄·서비스 카드는 유리가 조금 밝아진다 */
+:root:root :is(.v7-kpi, .tiles > .tile):is(:hover, :focus-visible) { background: var(--inv-bg) !important; border-color: var(--inv-border) !important; color: var(--inv-ink) !important; }
+:root:root :is(.v7-kpi, .tiles > .tile):is(:hover, :focus-visible) :is(.v7-kpi-s, .tile-sub) { background: var(--inv-soft) !important; border-top-color: var(--inv-line) !important; }
+/* Keep active credential filters visible after hover ends. Override glass surfaces and inverse hover colors together. */
+:root:root .cred-tiles > .tile[aria-pressed="true"] {
+  background: var(--sel-bg) !important; border-color: var(--sel-bg) !important; color: var(--sel-ink) !important; box-shadow: none !important;
+}
+:root:root .cred-tiles > .tile[aria-pressed="true"] :is(.tile-label, .tile-value, .tile-n, .tile-of, .tile-i, .tile-ic, .tile-sub, .tile-sub *) { color: var(--sel-ink) !important; }
+:root:root .cred-tiles > .tile[aria-pressed="true"] .tile-ic { background: color-mix(in srgb, var(--sel-ink) 12%, var(--sel-bg)) !important; }
+:root:root .cred-tiles > .tile[aria-pressed="true"] .tile-sub { background: transparent !important; border-top-color: color-mix(in srgb, var(--sel-ink) 20%, transparent) !important; }
+/* 표 머리글은 스크롤 중에도 불투명하게 두고 선택 행은 줄무늬 색보다 우선한다. */
+:root:root .card :is(tbody tr, tbody td) { background-color: transparent !important; }
+:root:root .card .tbl > thead > tr > th {
+  background-color: var(--surface);
+  box-shadow: inset 0 -1px var(--line);
+}
+/* 본문의 단추·입력란: 둥글게 */
+:root:root main :is(.ghost-btn, .icon-btn.bordered, select) { border-radius: 10px !important; }
+:root:root main label.search { border-radius: 12px !important; }
+/* ---------- 다크 배경: 거의 검정 + 흰빛에 로고 색이 조금 섞인 빛(오른쪽 위 강하게, 왼쪽 아래 약하게, 사선 빛줄기) ---------- */
+:root:root[data-theme="dark"] { --glass-base: #070709; --glass-pick-bg: #fff; --glass-pick-ink: #0a0a0c; --glass-drawer-edge: rgba(24, 24, 29, .96); }
+:root:root[data-theme="dark"] body {
+  background:
+    radial-gradient(1150px 740px at 104% -10%, rgba(196, 216, 255, .22), transparent 62%),
+    radial-gradient(780px 540px at 80% 12%, rgba(168, 200, 250, .11), transparent 64%),
+    radial-gradient(760px 560px at 98% 46%, rgba(168, 200, 250, .07), transparent 66%),
+    radial-gradient(1000px 820px at -12% 112%, rgba(168, 200, 250, .13), transparent 62%),
+    linear-gradient(118deg, transparent 38%, rgba(226, 236, 255, .05) 49%, transparent 60%),
+    radial-gradient(900px 520px at 22% -6%, rgba(255, 255, 255, .05), transparent 70%),
+    var(--glass-base);
+  background-attachment: fixed;
+}
+:root:root[data-theme="dark"] body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .035 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+:root:root[data-theme="dark"] :is(.card, .v7-kpi, .tile) {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 36%, rgba(255, 255, 255, .01) 68%, rgba(168, 200, 250, .035) 100%),
+    rgba(17, 18, 23, .42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(0, 0, 0, .45), inset -1px 0 0 rgba(0, 0, 0, .22), 0 0 0 1px rgba(0, 0, 0, .32), 0 24px 46px -26px rgba(0, 0, 0, .9) !important;
+}
+/* 얇은 테: 위·왼쪽 모서리에서 가장 밝고 아래·오른쪽으로 옅어지다 끝에 푸른 반사 */
+:root:root[data-theme="dark"] :is(.card, .v7-kpi, .tile)::before { background: linear-gradient(150deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .08) 26%, rgba(255, 255, 255, .03) 58%, rgba(168, 200, 250, .16)); }
+:root:root[data-theme="dark"] :is(.card, .v7-kpi, .tile) :is(.v7-kpi-s, .tile-sub) { background: rgba(255, 255, 255, .025) !important; border-top-color: rgba(255, 255, 255, .06) !important; }
+:root:root[data-theme="dark"] button.card:is(:hover, :focus-visible) { background: linear-gradient(135deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .06) 100%), rgba(26, 26, 31, .55) !important; }
+:root:root[data-theme="dark"] :is(.card) tbody tr:where(:not([aria-selected="true"])):nth-child(even) td { background-color: rgba(255, 255, 255, .018) !important; }
+:root:root[data-theme="dark"] :is(.card) tbody tr:where(:not([aria-selected="true"])):hover td { background-color: rgba(255, 255, 255, .045) !important; }
+/* 상단 막대 */
+/* 상단 띠 아래 구분선 없음 — 띠의 유리 바탕만으로 나눈다 */
+:root:root[data-theme="dark"] .gnav { border: 0 !important; box-shadow: none; }
+/* 상단 띠는 바탕 없이 배경 그대로(띠와 본문 사이 색 경계가 보였다). 메뉴가 열린 동안만 메뉴판과 같은 색 */
+:root:root[data-theme="dark"] .gnav::before { background: transparent; }
+:root:root[data-theme="dark"] .vm-scrim { background: rgba(0, 0, 0, .55) !important; }
+:root:root[data-theme="dark"] .gnav .icon-btn { background: rgba(255, 255, 255, .04); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(255, 255, 255, .05); }
+:root:root[data-theme="dark"] .gn-search { background: rgba(0, 0, 0, .28) !important; border: 1px solid rgba(255, 255, 255, .09) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .05); }
+:root:root[data-theme="dark"] .gnav .seg { background: rgba(255, 255, 255, .06) !important; }
+:root:root[data-theme="dark"] .gnav .seg button:not([aria-pressed="true"]):hover, :root:root[data-theme="dark"] .gn-tab:hover { background: rgba(255, 255, 255, .08) !important; }
+:root:root[data-theme="dark"] .gnav .seg button[aria-pressed="true"], :root:root[data-theme="dark"] .gn-tab[aria-current="page"] { background: var(--glass-pick-bg) !important; color: var(--glass-pick-ink) !important; }
+/* 메뉴·상세 창 */
+:root:root[data-theme="dark"] .vm { background: linear-gradient(to bottom, rgba(36, 36, 42, .99) 0 57px, rgba(255, 255, 255, .08) 57px 58px, transparent 58px), rgba(25, 25, 30, .99) !important; border-right: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: 0 34px 70px -20px rgba(0, 0, 0, .95) !important; }
+:root:root[data-theme="dark"] .vm .vm-b { background: rgba(16, 16, 20, .99) !important; border-left: 1px solid rgba(255, 255, 255, .07); }
+:root:root[data-theme="dark"] .drawer { background: linear-gradient(180deg, rgba(30, 30, 36, .78), rgba(14, 14, 18, .74)) !important; border: 1px solid rgba(255, 255, 255, .09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 30px 60px -20px rgba(0, 0, 0, .95) !important; }
+/* 본문의 단추·입력란 */
+:root:root[data-theme="dark"] main :is(.ghost-btn, .icon-btn.bordered, select) { background-color: rgba(255, 255, 255, .045) !important; border-color: rgba(255, 255, 255, .10) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+:root:root[data-theme="dark"] main :is(.ghost-btn, .icon-btn.bordered):hover { background-color: rgba(255, 255, 255, .09) !important; }
+:root:root[data-theme="dark"] main :is(.ghost-btn, .icon-btn.bordered)[aria-pressed="true"] { background-color: var(--glass-pick-bg) !important; color: var(--glass-pick-ink) !important; border-color: transparent !important; }
+:root:root[data-theme="dark"] main label.search { background: rgba(0, 0, 0, .26) !important; border-color: rgba(255, 255, 255, .09) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .04); }
+@media (prefers-color-scheme: dark) {
+:root:root:not([data-theme="light"]) { --glass-base: #070709; --glass-pick-bg: #fff; --glass-pick-ink: #0a0a0c; --glass-drawer-edge: rgba(24, 24, 29, .96); }
+:root:root:not([data-theme="light"]) body {
+  background:
+    radial-gradient(1150px 740px at 104% -10%, rgba(196, 216, 255, .22), transparent 62%),
+    radial-gradient(780px 540px at 80% 12%, rgba(168, 200, 250, .11), transparent 64%),
+    radial-gradient(760px 560px at 98% 46%, rgba(168, 200, 250, .07), transparent 66%),
+    radial-gradient(1000px 820px at -12% 112%, rgba(168, 200, 250, .13), transparent 62%),
+    linear-gradient(118deg, transparent 38%, rgba(226, 236, 255, .05) 49%, transparent 60%),
+    radial-gradient(900px 520px at 22% -6%, rgba(255, 255, 255, .05), transparent 70%),
+    var(--glass-base);
+  background-attachment: fixed;
+}
+:root:root:not([data-theme="light"]) body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .035 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+:root:root:not([data-theme="light"]) :is(.card, .v7-kpi, .tile) {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 36%, rgba(255, 255, 255, .01) 68%, rgba(168, 200, 250, .035) 100%),
+    rgba(17, 18, 23, .42) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(0, 0, 0, .45), inset -1px 0 0 rgba(0, 0, 0, .22), 0 0 0 1px rgba(0, 0, 0, .32), 0 24px 46px -26px rgba(0, 0, 0, .9) !important;
+}
+:root:root:not([data-theme="light"]) :is(.card, .v7-kpi, .tile)::before { background: linear-gradient(150deg, rgba(255, 255, 255, .30), rgba(255, 255, 255, .08) 26%, rgba(255, 255, 255, .03) 58%, rgba(168, 200, 250, .16)); }
+:root:root:not([data-theme="light"]) :is(.card, .v7-kpi, .tile) :is(.v7-kpi-s, .tile-sub) { background: rgba(255, 255, 255, .025) !important; border-top-color: rgba(255, 255, 255, .06) !important; }
+:root:root:not([data-theme="light"]) button.card:is(:hover, :focus-visible) { background: linear-gradient(135deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .04) 45%, rgba(255, 255, 255, .06) 100%), rgba(26, 26, 31, .55) !important; }
+:root:root:not([data-theme="light"]) :is(.card) tbody tr:where(:not([aria-selected="true"])):nth-child(even) td { background-color: rgba(255, 255, 255, .018) !important; }
+:root:root:not([data-theme="light"]) :is(.card) tbody tr:where(:not([aria-selected="true"])):hover td { background-color: rgba(255, 255, 255, .045) !important; }
+:root:root:not([data-theme="light"]) .gnav { border: 0 !important; box-shadow: none; }
+:root:root:not([data-theme="light"]) .gnav::before { background: transparent; }
+:root:root:not([data-theme="light"]) .vm-scrim { background: rgba(0, 0, 0, .55) !important; }
+:root:root:not([data-theme="light"]) .gnav .icon-btn { background: rgba(255, 255, 255, .04); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 0 0 1px rgba(255, 255, 255, .05); }
+:root:root:not([data-theme="light"]) .gn-search { background: rgba(0, 0, 0, .28) !important; border: 1px solid rgba(255, 255, 255, .09) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .05); }
+:root:root:not([data-theme="light"]) .gnav .seg { background: rgba(255, 255, 255, .06) !important; }
+:root:root:not([data-theme="light"]) .gnav .seg button:not([aria-pressed="true"]):hover, :root:root:not([data-theme="light"]) .gn-tab:hover { background: rgba(255, 255, 255, .08) !important; }
+:root:root:not([data-theme="light"]) .gnav .seg button[aria-pressed="true"], :root:root:not([data-theme="light"]) .gn-tab[aria-current="page"] { background: var(--glass-pick-bg) !important; color: var(--glass-pick-ink) !important; }
+:root:root:not([data-theme="light"]) .vm { background: linear-gradient(to bottom, rgba(36, 36, 42, .99) 0 57px, rgba(255, 255, 255, .08) 57px 58px, transparent 58px), rgba(25, 25, 30, .99) !important; border-right: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: 0 34px 70px -20px rgba(0, 0, 0, .95) !important; }
+:root:root:not([data-theme="light"]) .vm .vm-b { background: rgba(16, 16, 20, .99) !important; border-left: 1px solid rgba(255, 255, 255, .07); }
+:root:root:not([data-theme="light"]) .drawer { background: linear-gradient(180deg, rgba(30, 30, 36, .78), rgba(14, 14, 18, .74)) !important; border: 1px solid rgba(255, 255, 255, .09) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 30px 60px -20px rgba(0, 0, 0, .95) !important; }
+:root:root:not([data-theme="light"]) main :is(.ghost-btn, .icon-btn.bordered, select) { background-color: rgba(255, 255, 255, .045) !important; border-color: rgba(255, 255, 255, .10) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); }
+:root:root:not([data-theme="light"]) main :is(.ghost-btn, .icon-btn.bordered):hover { background-color: rgba(255, 255, 255, .09) !important; }
+:root:root:not([data-theme="light"]) main :is(.ghost-btn, .icon-btn.bordered)[aria-pressed="true"] { background-color: var(--glass-pick-bg) !important; color: var(--glass-pick-ink) !important; border-color: transparent !important; }
+:root:root:not([data-theme="light"]) main label.search { background: rgba(0, 0, 0, .26) !important; border-color: rgba(255, 255, 255, .09) !important; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), 0 1px 0 rgba(255, 255, 255, .04); }
+}
+/* ---------- 라이트(Behance "M.tech" 색 견본의 그라데이션: #FFFFFF · #DCE4FF · #3366FF · 가장자리만 옅은 #1A33FF, 쨍한 파랑은 넓게 쓰지 않음) ---------- */
+:root:root[data-theme="light"] body {
+  background:
+    radial-gradient(1020px 780px at 102% -6%, rgba(26, 51, 255, .27), transparent 60%),
+    radial-gradient(960px 760px at -6% 106%, rgba(26, 51, 255, .30), transparent 60%),
+    radial-gradient(900px 720px at 94% 58%, rgba(51, 102, 255, .22), transparent 62%),
+    radial-gradient(640px 440px at 30% 62%, rgba(51, 102, 255, .10), transparent 70%),
+    radial-gradient(760px 600px at 4% 6%, rgba(220, 228, 255, .85), transparent 66%),
+    radial-gradient(1000px 720px at 42% 32%, var(--glass-white), transparent 70%),
+    radial-gradient(760px 560px at 70% 96%, rgba(255, 255, 255, .9), transparent 66%),
+    linear-gradient(135deg, var(--glass-bg-a) 0%, var(--glass-bg-b) 45%, var(--glass-bg-c) 100%);
+  background-attachment: fixed;
+}
+/* 상단: 흰 유리, 글자는 중립 회색(남색 띠 대신) */
+:root:root[data-theme="light"] { --glass-white: #fff; --glass-accent: #3366ff; --glass-menu-ink: #2a2e38; --glass-bg-a: #e8edff; --glass-bg-b: #f6f8ff; --glass-bg-c: #eaf0ff; --glass-drawer-edge: rgba(255, 255, 255, .96); --surface-2: #eef2fa; --surface-3: #dde4f0; --line: #b3c0dc; --line-strong: #8797ba; --zebra: #f1f4fb; --s6: #7a88a2; --ink: #11151f; --ink-2: #262d3b; --muted: #3f4757; --subtle: #565e6e; --gn-ink: #14161c; --gn-muted: #2c313c; --gn-line: rgba(40, 62, 130, .24); --gn-hover: rgba(20, 22, 28, .05); --gn-field: rgba(255, 255, 255, .78); --gn-field-line: rgba(20, 22, 28, .10); }
+:root:root[data-theme="light"] .gnav { color: var(--gn-ink); border: 0 !important; box-shadow: none; }
+:root:root[data-theme="light"] .gnav::before { background: transparent; }
+:root:root[data-theme="light"] .vm-scrim { background: rgba(20, 26, 45, .34) !important; }
+:root:root[data-theme="light"] .gnav :is(.gn-icon, .icon-btn, .gn-brand, .gn-path, .gn-path *, .gn-fav) { color: var(--gn-ink); }
+/* 라이트 상단: 배경 그라데이션 위에 바로 놓이므로 보조 글자(고르지 않은 탭·위치 표시 묶음·검색 안내)를 진하게 */
+:root:root[data-theme="light"] .gn-path-g { color: var(--gn-muted) !important; }
+:root:root[data-theme="light"] .gn-tab:not([aria-current="page"]) { color: var(--gn-muted) !important; }
+:root:root[data-theme="light"] .gn-search { color: var(--gn-muted) !important; }
+:root:root[data-theme="light"] .gnav .icon-btn { background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(20, 22, 28, .07); }
+:root:root[data-theme="light"] .gn-search { background: rgba(255, 255, 255, .78) !important; border: 1px solid rgba(20, 22, 28, .10) !important; color: var(--gn-muted) !important; box-shadow: none; }
+:root:root[data-theme="light"] .gnav .seg { background: rgba(20, 22, 28, .05) !important; }
+:root:root[data-theme="light"] .gnav .seg button { color: var(--gn-muted) !important; }
+:root:root[data-theme="light"] .gnav .seg button:not([aria-pressed="true"]):hover, :root:root[data-theme="light"] .gn-tab:hover { background: rgba(20, 22, 28, .06) !important; }
+/* 고른 칸: 견본의 강조색 #3366FF 바탕 · 흰 글자 */
+:root:root[data-theme="light"] .gnav .seg button[aria-pressed="true"], :root:root[data-theme="light"] .gn-tab[aria-current="page"] { background: var(--glass-accent) !important; color: var(--glass-white) !important; }
+/* 글래스 카드(카드와 그라데이션이 겹쳐 보이지 않게): 거의 불투명한 흰 판 + 흐림 + 둘레의 얇은 흰 테 + 옅은 그림자.
+   반사광 띠·아래 안쪽 그늘은 볼록해 보여 쓰지 않는다. 글자는 진한 색(위 토큰)이라 흐린 판 위에서도 읽힌다 */
+:root:root[data-theme="light"] :is(.card, .v7-kpi, .tile) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .88) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important; backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 0 0 1px rgba(51, 102, 255, .05), 0 10px 32px -12px rgba(31, 45, 135, .18) !important;
+}
+:root:root[data-theme="light"] :is(.card, .v7-kpi, .tile)::before { background: linear-gradient(135deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .45) 40%, rgba(255, 255, 255, .35) 65%, rgba(255, 255, 255, .7) 100%); }
+:root:root[data-theme="light"] :is(.card, .v7-kpi, .tile) :is(.v7-kpi-s, .tile-sub) { background: rgba(244, 247, 255, .6) !important; border-top-color: rgba(20, 22, 28, .06) !important; }
+:root:root[data-theme="light"] button.card:is(:hover, :focus-visible) { background: var(--glass-white) !important; }
+:root:root[data-theme="light"] :is(.card) tbody tr:where(:not([aria-selected="true"])):nth-child(even) td { background-color: rgba(20, 22, 28, .02) !important; }
+:root:root[data-theme="light"] :is(.card) tbody tr:where(:not([aria-selected="true"])):hover td { background-color: rgba(51, 102, 255, .06) !important; }
+/* 전체 메뉴: 조금 더 불투명하게, 고른 묶음은 강조색 */
+:root:root[data-theme="light"] .vm { background: linear-gradient(to bottom, rgba(247, 248, 252, .99) 0 57px, rgba(40, 62, 130, .24) 57px 58px, transparent 58px), rgba(236, 239, 246, .99) !important; border-right: 1px solid rgba(40, 62, 130, .24) !important; box-shadow: 0 34px 70px -24px rgba(26, 51, 255, .30) !important; }
+/* 라이트 선은 조금 진하고 푸르게(잘 안 보였다): 메뉴판의 칸 사이 선·구분선·제목 아래 선, 본문의 --line·--line-strong */
+:root:root[data-theme="light"] .vm .vm-b { background: var(--glass-white) !important; border-left: 1px solid rgba(40, 62, 130, .22); }
+:root:root[data-theme="light"] .vm :is(.vm-sep) { background: rgba(40, 62, 130, .24) !important; }
+:root:root[data-theme="light"] .vm .vm-title { border-bottom-color: rgba(40, 62, 130, .24) !important; }
+:root:root[data-theme="light"] .vm :is(.vm-row, .vm-title) { color: var(--gn-ink) !important; }
+:root:root[data-theme="light"] .vm .vm-item { color: var(--glass-menu-ink) !important; }
+:root:root[data-theme="light"] .vm :is(.vm-row, .vm-item):hover { background: rgba(20, 22, 28, .05) !important; }
+:root:root[data-theme="light"] .vm .vm-row.on, :root:root[data-theme="light"] .vm .vm-item.on, :root:root[data-theme="light"] .vm .vm-item[aria-current="page"] { background: var(--glass-accent) !important; color: var(--glass-white) !important; }
+/* 상세 창: 흰 판에 가깝게 */
+:root:root[data-theme="light"] .drawer { background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(248, 250, 255, .90)) !important; border: 1px solid rgba(255, 255, 255, .95) !important;
+  box-shadow: inset 0 1px 0 var(--glass-white), 0 0 0 1px rgba(20, 22, 28, .07), 0 30px 60px -22px rgba(26, 51, 255, .30) !important; }
+/* 본문의 단추·입력란 */
+:root:root[data-theme="light"] main :is(.ghost-btn, .icon-btn.bordered, select) { background-color: rgba(255, 255, 255, .75) !important; border-color: rgba(20, 22, 28, .10) !important; }
+:root:root[data-theme="light"] main :is(.ghost-btn, .icon-btn.bordered):hover { background-color: var(--glass-white) !important; }
+:root:root[data-theme="light"] main :is(.ghost-btn, .icon-btn.bordered)[aria-pressed="true"] { background-color: var(--glass-accent) !important; color: var(--glass-white) !important; border-color: transparent !important; }
+:root:root[data-theme="light"] main label.search { background: rgba(255, 255, 255, .75) !important; border-color: rgba(20, 22, 28, .10) !important; }
+/* 라이트 색 채도 살짝 올림(유리 위에서 그래프 회색·경계가 흐려 보임) */
+:root:root[data-theme="light"] { --primary: #1257fb; --primary-soft: #dae4ff; --primary-line: #a1bcff; --crit: #dc2538; --crit-soft: #ffdde1; --crit-line: #f59ca5; --high: #e65619; --high-soft: #ffe9db; --high-line: #fab78d; --med: #b77c00; --med-soft: #fff1ce; --med-line: #f2cd75; --low: #276dd8; --low-soft: #dbe9fe; --low-line: #a1c2f4; --ok: #0c8e5b; --ok-soft: #d9f4e7; --ok-line: #95dcb9; --violet: #663edd; --violet-soft: #e6ddff; --pink: #c72e7a; --pink-soft: #fedbed; --teal: #099082; --teal-soft: #d5f3ef; --v6-red: #ce5056; --v6-orange: #e98c48; --v6-yellow: #f1d076; --v6-green: #61baa7; --v6-blue: #5681ba; --s1: #1257fb; --s2: #663edd; --s3: #0c8e5b; --s4: #e65619; --s5: #c72e7a; --inv-bg: #cddeff; --inv-border: #a1c0ff; }
+@media (prefers-color-scheme: light) {
+:root:root:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(1020px 780px at 102% -6%, rgba(26, 51, 255, .27), transparent 60%),
+    radial-gradient(960px 760px at -6% 106%, rgba(26, 51, 255, .30), transparent 60%),
+    radial-gradient(900px 720px at 94% 58%, rgba(51, 102, 255, .22), transparent 62%),
+    radial-gradient(640px 440px at 30% 62%, rgba(51, 102, 255, .10), transparent 70%),
+    radial-gradient(760px 600px at 4% 6%, rgba(220, 228, 255, .85), transparent 66%),
+    radial-gradient(1000px 720px at 42% 32%, var(--glass-white), transparent 70%),
+    radial-gradient(760px 560px at 70% 96%, rgba(255, 255, 255, .9), transparent 66%),
+    linear-gradient(135deg, var(--glass-bg-a) 0%, var(--glass-bg-b) 45%, var(--glass-bg-c) 100%);
+  background-attachment: fixed;
+}
+:root:root:not([data-theme="dark"]) { --glass-white: #fff; --glass-accent: #3366ff; --glass-menu-ink: #2a2e38; --glass-bg-a: #e8edff; --glass-bg-b: #f6f8ff; --glass-bg-c: #eaf0ff; --glass-drawer-edge: rgba(255, 255, 255, .96); --surface-2: #eef2fa; --surface-3: #dde4f0; --line: #b3c0dc; --line-strong: #8797ba; --zebra: #f1f4fb; --s6: #7a88a2; --ink: #11151f; --ink-2: #262d3b; --muted: #3f4757; --subtle: #565e6e; --gn-ink: #14161c; --gn-muted: #2c313c; --gn-line: rgba(40, 62, 130, .24); --gn-hover: rgba(20, 22, 28, .05); --gn-field: rgba(255, 255, 255, .78); --gn-field-line: rgba(20, 22, 28, .10); }
+:root:root:not([data-theme="dark"]) .gnav { color: var(--gn-ink); border: 0 !important; box-shadow: none; }
+:root:root:not([data-theme="dark"]) .gnav::before { background: transparent; }
+:root:root:not([data-theme="dark"]) .vm-scrim { background: rgba(20, 26, 45, .34) !important; }
+:root:root:not([data-theme="dark"]) .gnav :is(.gn-icon, .icon-btn, .gn-brand, .gn-path, .gn-path *, .gn-fav) { color: var(--gn-ink); }
+:root:root:not([data-theme="dark"]) .gn-path-g { color: var(--gn-muted) !important; }
+:root:root:not([data-theme="dark"]) .gn-tab:not([aria-current="page"]) { color: var(--gn-muted) !important; }
+:root:root:not([data-theme="dark"]) .gn-search { color: var(--gn-muted) !important; }
+:root:root:not([data-theme="dark"]) .gnav .icon-btn { background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px rgba(20, 22, 28, .07); }
+:root:root:not([data-theme="dark"]) .gn-search { background: rgba(255, 255, 255, .78) !important; border: 1px solid rgba(20, 22, 28, .10) !important; color: var(--gn-muted) !important; box-shadow: none; }
+:root:root:not([data-theme="dark"]) .gnav .seg { background: rgba(20, 22, 28, .05) !important; }
+:root:root:not([data-theme="dark"]) .gnav .seg button { color: var(--gn-muted) !important; }
+:root:root:not([data-theme="dark"]) .gnav .seg button:not([aria-pressed="true"]):hover, :root:root:not([data-theme="dark"]) .gn-tab:hover { background: rgba(20, 22, 28, .06) !important; }
+:root:root:not([data-theme="dark"]) .gnav .seg button[aria-pressed="true"], :root:root:not([data-theme="dark"]) .gn-tab[aria-current="page"] { background: var(--glass-accent) !important; color: var(--glass-white) !important; }
+:root:root:not([data-theme="dark"]) :is(.card, .v7-kpi, .tile) {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .94) 0%, rgba(255, 255, 255, .88) 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important; backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 0 0 1px rgba(51, 102, 255, .05), 0 10px 32px -12px rgba(31, 45, 135, .18) !important;
+}
+:root:root:not([data-theme="dark"]) :is(.card, .v7-kpi, .tile)::before { background: linear-gradient(135deg, rgba(255, 255, 255, .95) 0%, rgba(255, 255, 255, .45) 40%, rgba(255, 255, 255, .35) 65%, rgba(255, 255, 255, .7) 100%); }
+:root:root:not([data-theme="dark"]) :is(.card, .v7-kpi, .tile) :is(.v7-kpi-s, .tile-sub) { background: rgba(244, 247, 255, .6) !important; border-top-color: rgba(20, 22, 28, .06) !important; }
+:root:root:not([data-theme="dark"]) button.card:is(:hover, :focus-visible) { background: var(--glass-white) !important; }
+:root:root:not([data-theme="dark"]) :is(.card) tbody tr:where(:not([aria-selected="true"])):nth-child(even) td { background-color: rgba(20, 22, 28, .02) !important; }
+:root:root:not([data-theme="dark"]) :is(.card) tbody tr:where(:not([aria-selected="true"])):hover td { background-color: rgba(51, 102, 255, .06) !important; }
+:root:root:not([data-theme="dark"]) .vm { background: linear-gradient(to bottom, rgba(247, 248, 252, .99) 0 57px, rgba(40, 62, 130, .24) 57px 58px, transparent 58px), rgba(236, 239, 246, .99) !important; border-right: 1px solid rgba(40, 62, 130, .24) !important; box-shadow: 0 34px 70px -24px rgba(26, 51, 255, .30) !important; }
+:root:root:not([data-theme="dark"]) .vm .vm-b { background: var(--glass-white) !important; border-left: 1px solid rgba(40, 62, 130, .22); }
+:root:root:not([data-theme="dark"]) .vm :is(.vm-sep) { background: rgba(40, 62, 130, .24) !important; }
+:root:root:not([data-theme="dark"]) .vm .vm-title { border-bottom-color: rgba(40, 62, 130, .24) !important; }
+:root:root:not([data-theme="dark"]) .vm :is(.vm-row, .vm-title) { color: var(--gn-ink) !important; }
+:root:root:not([data-theme="dark"]) .vm .vm-item { color: var(--glass-menu-ink) !important; }
+:root:root:not([data-theme="dark"]) .vm :is(.vm-row, .vm-item):hover { background: rgba(20, 22, 28, .05) !important; }
+:root:root:not([data-theme="dark"]) .vm .vm-row.on, :root:root:not([data-theme="dark"]) .vm .vm-item.on, :root:root:not([data-theme="dark"]) .vm .vm-item[aria-current="page"] { background: var(--glass-accent) !important; color: var(--glass-white) !important; }
+:root:root:not([data-theme="dark"]) .drawer { background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(248, 250, 255, .90)) !important; border: 1px solid rgba(255, 255, 255, .95) !important;
+  box-shadow: inset 0 1px 0 var(--glass-white), 0 0 0 1px rgba(20, 22, 28, .07), 0 30px 60px -22px rgba(26, 51, 255, .30) !important; }
+:root:root:not([data-theme="dark"]) main :is(.ghost-btn, .icon-btn.bordered, select) { background-color: rgba(255, 255, 255, .75) !important; border-color: rgba(20, 22, 28, .10) !important; }
+:root:root:not([data-theme="dark"]) main :is(.ghost-btn, .icon-btn.bordered):hover { background-color: var(--glass-white) !important; }
+:root:root:not([data-theme="dark"]) main :is(.ghost-btn, .icon-btn.bordered)[aria-pressed="true"] { background-color: var(--glass-accent) !important; color: var(--glass-white) !important; border-color: transparent !important; }
+:root:root:not([data-theme="dark"]) main label.search { background: rgba(255, 255, 255, .75) !important; border-color: rgba(20, 22, 28, .10) !important; }
+:root:root:not([data-theme="dark"]) { --primary: #1257fb; --primary-soft: #dae4ff; --primary-line: #a1bcff; --crit: #dc2538; --crit-soft: #ffdde1; --crit-line: #f59ca5; --high: #e65619; --high-soft: #ffe9db; --high-line: #fab78d; --med: #b77c00; --med-soft: #fff1ce; --med-line: #f2cd75; --low: #276dd8; --low-soft: #dbe9fe; --low-line: #a1c2f4; --ok: #0c8e5b; --ok-soft: #d9f4e7; --ok-line: #95dcb9; --violet: #663edd; --violet-soft: #e6ddff; --pink: #c72e7a; --pink-soft: #fedbed; --teal: #099082; --teal-soft: #d5f3ef; --v6-red: #ce5056; --v6-orange: #e98c48; --v6-yellow: #f1d076; --v6-green: #61baa7; --v6-blue: #5681ba; --s1: #1257fb; --s2: #663edd; --s3: #0c8e5b; --s4: #e65619; --s5: #c72e7a; --inv-bg: #cddeff; --inv-border: #a1c0ff; }
+}
+/* 휴대폰 폭: 상세 창이 왼쪽 0·오른쪽 14px로 한쪽에 쏠렸다 — 네 변 8px로 고르게, 폭 조절 손잡이는 숨긴다 */
+@media (max-width: 640px) { :root:root .drawer { top: 8px !important; right: 8px !important; bottom: 8px !important; left: 8px !important; width: auto !important; border-radius: 16px; } :root:root .drawer-resize { display: none !important; } }
+/* 카드 안 요약 칸: 카드 안에 카드를 또 겹치지 않고 테두리 없는 숫자 줄 — 칸 사이 세로 구분선, 아래 띠는 바탕 없이 작은 글 */
+:root:root .card .tiles { gap: 0 !important; margin: 0 !important; border-bottom: 1px solid var(--line); }
+:root:root .card .tiles > .tile { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 14px 20px !important; }
+:root:root .card .tiles > .tile::before { display: none !important; }
+:root:root .card .tiles > .tile + .tile { border-left: 1px solid var(--line) !important; }
+:root:root .card .tiles > .tile .tile-sub { background: transparent !important; border-top: 0 !important; margin: 0 !important; padding: 0 !important; height: auto !important; min-height: 0 !important; }
+/* 전체 메뉴: 펼친 묶음 줄과 지금 화면 줄이 둘 다 꽉 찬 색이라 강조가 둘이었다 → 묶음 줄은 옅은 바탕 + 왼쪽 막대, 진한 색은 지금 화면 줄만 */
+:root:root .vm .vm-row.on.on { background: color-mix(in srgb, var(--primary) 10%, transparent) !important; color: var(--gn-ink) !important; border-left-color: var(--primary) !important; font-weight: 600; }
+:root:root .vm .vm-row.on.on svg { color: var(--primary); }
+
+/* Loading placeholders should not sample or glow over the preceding screen. Keep glass effects on real content only. */
+:root:root :is(.sk-page, .sk-block) :is(.card, .v7-kpi, .tile) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root:root :is(.sk-page, .sk-block) :is(.card, .v7-kpi, .tile)::before { content: none !important; }

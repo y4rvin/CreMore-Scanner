@@ -1,0 +1,30 @@
+.git
+third_party
+.env
+.env.*
+!.env.example
+work
+outputs
+output
+web
+tmp
+*.log
+# 실행 프로필·스캔 입력·지문 키는 마운트로 넣고 이미지에 굽지 않는다.
+configs/
+secrets/
+secrets-backup*/
+**/web
+**/.local
+**/node_modules
+**/.next
+**/__pycache__
+**/.ruff_cache
+**/.venv
+**/venv
+**/*.pyc
+**/*.pyo
+**/.env
+**/.env.*
+!.env.example
+# Rust 빌드 결과(로컬 cargo가 rust/ 안에 만든 경우)
+rust/target

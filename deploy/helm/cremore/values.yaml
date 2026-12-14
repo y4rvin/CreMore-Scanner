@@ -1,0 +1,158 @@
+# CreMore Helm 차트 값. 관리 구역 하나를 올리고, 서비스 사이 길은 NetworkPolicy가 나눈다(정책을 집행하는 CNI가 있어야 한다).
+# 비밀 값은 이 파일에 넣지 않는다: setup이 만든 키 파일로 Secret을 먼저 만들고 그 이름만 적는다
+# (docs/onboarding/onprem.md의 Kubernetes 절).
+
+# 이미지: 릴리스의 helm-values.release.yaml 또는 회사가 검증한 digest 값을 반드시 넣는다.
+# 태그만으로 Secret을 가진 workload를 시작하지 않는다.
+images:
+  api: ""
+  worker: ""
+  web: ""
+  caddy: caddy:2.11.7@sha256:504a44d7d74bd2bc28a66afc4774912fc21223ca8a67734af1c54ab2f999b489
+  postgres: postgres:17-alpine@sha256:d3244e8ce3f165ee3c93d9c4a4b1d0fe48b3a89e2287b717fdcbbde92d405065
+  pullPolicy: IfNotPresent
+
+# 키 파일·소켓을 읽고 쓰는 사용자(Compose의 CREMORE_UID·CREMORE_GID와 같다)
+uid: 65532
+
+namespaces:
+  # 차트가 네임스페이스를 만든다. 회사가 미리 만들어 두면 false
+  create: true
+  management: cremore
+
+# 관리 구역: api·worker·slack-events·web. 로그인이 없다 — 기본 닿기는 이 명령을 돌린 PC에서만:
+#   kubectl -n cremore port-forward svc/web 3100:3000   (브라우저 http://127.0.0.1:3100)
+# CreMore 콘솔과 API에는 로그인이 없습니다. 사내망 밖(인터넷)에 열지 마세요.
+management:
+  enabled: true
+  # 초기 스케줄링 예약값이며 실측 사용량·성능 보장이 아니다. 동시 작업 수와 노드 여유에 맞춰 조정한다.
+  # 메모리 상한은 두지 않는다. worker는 실행기 하나만으로도 약 0.9 GiB를 쓸 수 있다.
+  resources:
+    api: {requests: {cpu: 100m, memory: 128Mi}}
+    worker: {requests: {cpu: 250m, memory: 1Gi}}
+    slack-events: {requests: {cpu: 100m, memory: 128Mi}}
+    web: {requests: {cpu: 100m, memory: 256Mi}}
+    siem: {requests: {cpu: 100m, memory: 128Mi}}
+  # 콘솔 주소(사내 인그레스를 켤 때만). api·web의 Host 허용 이름(PUBLIC_HOST)이 된다
+  consoleHost: ""
+  # setup이 만든 키 파일로 만든 Secret(FINGERPRINT_KEY·POSTGRES_PASSWORD·SEALING_KEY·AUDIT_CHAIN_KEY·PRIVATE_CA).
+  # /run/cremore-secrets에 붙는다(CREMORE_SECRETS_DIR)
+  secretName: cremore-management
+  # 회사 PostgreSQL 주소(비밀번호 없이 — Secret의 POSTGRES_PASSWORD를 붙인다), 예 postgresql+psycopg://cremore@pg.corp.example:5432/cremore?sslmode=verify-full
+  # (sslrootcert를 적지 않으면 Secret의 PRIVATE_CA로 확인한다). 동봉 DB(database.enabled)면 비워 둔다 — 둘을 함께 켜면 렌더가 멈춘다
+  databaseUrl: ""
+  # 회사 송신 프록시(http://host:port). 비우면 직접(networkPolicy.managementEgress로 좁힌다). noProxy에는 클러스터 안 이름과
+  # 사내 대상(GitHub Enterprise Server·GitLab 자체 운영 등 프록시를 거치지 않는 곳)을 적는다
+  egressProxy:
+    url: ""
+    noProxy: "localhost,127.0.0.1,.svc,.cluster.local"
+  # 그 밖의 설정(.env.example의 이름 그대로, 비밀 아닌 값만)
+  env: {}
+  api:
+    replicas: 1
+  # 작업자를 여러 대로 늘리면(replicas) 같은 DB 대기열의 작업을 나눠 가진다(작업마다 임대 — 한 작업은 한 대가 돈다). 한 대의
+  # 동시 검사 수는 env의 WORKER_CONCURRENCY(0이면 CPU 수와 쓸 수 있는 메모리로 자동 — 메모리 limits가 없으면 노드의 남은
+  # 메모리를 보므로, 다른 서비스와 노드를 나눠 쓰면 limits나 WORKER_CONCURRENCY를 정한다). 늘린 만큼 DB 연결도 는다
+  worker:
+    replicas: 1
+  # api·worker의 서비스 계정(AWS 서버 신원을 받는 둘만 쓴다 — slack-events·web·DB는 네임스페이스 기본 계정 그대로).
+  # EKS IRSA: annotations에 eks.amazonaws.com/role-arn(역할 신뢰는 system:serviceaccount:<관리 네임스페이스>:<name>).
+  # EKS Pod Identity: 차트 값 없이 AWS 쪽에서 <관리 네임스페이스>/<name>에 역할을 연결한다.
+  # 둘 다 따로 붙는 AWS 토큰을 쓰므로 Kubernetes API 토큰은 붙이지 않는다(automountServiceAccountToken: false 그대로).
+  # https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html
+  # https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html
+  serviceAccount:
+    # false면 만들지 않고 name의 기존 서비스 계정을 쓴다
+    create: true
+    name: cremore-server
+    annotations: {}
+  # 다른 PC에서 쓰는 콘솔 인그레스(기본 끔). 회사가 고른 사내 인그레스 클래스만 쓴다 — 인터넷에 붙은 인그레스에 걸지 않는다.
+  # 켜면 consoleHost와 tlsSecretName(콘솔 주소의 인증서 Secret)이 필요하다(평문 콘솔 인그레스를 만들지 않는다).
+  # 다른 PC의 CLI는 CREMORE_API_URL=https://<consoleHost>
+  ingress:
+    enabled: false
+    className: ""
+    annotations: {}
+    tlsSecretName: ""
+  # API 전용 주소(다른 서버의 고객 쪽 수집기 경로만). 비우면 만들지 않는다
+  apiIngress:
+    host: ""
+    className: ""
+    annotations: {}
+    tlsSecretName: ""
+  # 알림만 받는 주소(Notion 웹훅·Slack 이벤트·사내 SVN 커밋 알림 등). 콘솔을 바깥에 열지 않고 받기 경로만 연다.
+  # 적으면 HOOK_PUBLIC_HOST=https://<host>가 되고(management.env에 같은 이름을 함께 적지 않는다), 받기 경로만 콘솔 서버(web)로 넘긴다
+  hooksIngress:
+    host: ""
+    className: ""
+    annotations: {}
+    tlsSecretName: ""
+
+# 동봉 DB(회사 PostgreSQL이 없을 때만). 운영은 회사 PostgreSQL을 권한다
+# SIEM 내보내기(cremore-siem, 기본 꺼짐 — docs/onboarding/siem.md). 관리 구역에서 돌고 SIEM 발신 대기열만 읽는다
+siem:
+  enabled: false
+  # 목적지 파일(JSON 그대로 — deploy/siem/*.example.json). 토큰은 적지 않고 환경변수 이름(token_env 등)만 적는다
+  destinations: ""
+  # 키 SIEM_DATABASE_URL(SIEM 전용 역할 cremore_siem의 접속, 비밀번호 없이)과 목적지 토큰(token_env 등이 가리키는 이름)을 가진 Secret.
+  # 키마다 같은 이름의 환경변수가 된다
+  secretName: cremore-siem
+  # 키 POSTGRES_PASSWORD(DB 관리자가 cremore_siem에 정한 비밀번호) 하나를 가진 Secret. /run/secrets/POSTGRES_PASSWORD 파일로만 붙는다
+  # (환경변수가 되지 않게 위 Secret과 나눈다). 비었거나 자리표시면 시작하지 않는다
+  databasePasswordSecretName: cremore-siem-database
+  # syslog_tls·사설 CA 목적지의 ca_file·cert_file·key_file이 /etc/cremore-siem 아래에서 가리키는 파일의 Secret(비우면 붙이지 않는다).
+  # 회사 CA로 낸 목적지 인증서는 관리 Secret의 PRIVATE_CA로도 믿는다
+  tlsSecretName: ""
+
+database:
+  enabled: false
+  storage: 20Gi
+  storageClassName: ""
+
+# 서버 기본 신원: 수집 쪽(api·worker, 읽기) 서버 인증서와 클라우드 임시 자격
+serverIdentity:
+  # 회사 발급자(cert-manager ClusterIssuer·Issuer — 회사 CA 발급자·사내 ACME·회사 PKI 연동. Vault 발급자는 쓰지 않는다).
+  # 적으면 차트가 Certificate를 만든다. 비우면 아래 secretName의 Secret(tls.crt·tls.key)을 관리자가 만든다
+  issuerRef: {}
+  # 인증서 주체: CN cremore-<역할>.<installName>, SAN URI spiffe://<spiffeDomain>/cremore/<역할>
+  installName: ""
+  spiffeDomain: ""
+  duration: 2160h
+  # cert_manager | company_pki | manual (비우면 issuerRef가 있을 때 cert_manager, 없으면 manual)
+  renewal: ""
+  collector:
+    enabled: false
+    secretName: cremore-collector-identity
+    # 회사 규칙의 CN(비우면 cremore-collector.<installName>)
+    commonName: ""
+    # 수집 쪽 AWS IAM Roles Anywhere(보안 계정 스택 출력 TrustAnchorArn·CollectorProfileArn·CollectorBaseRoleArn). roleArn을 적으면
+    # api·worker가 서명 도우미(아래 signingHelper)로 임시 자격을 받는다. cremore-setup --identity install이 같은 값을 helm-values.yaml에 쓴다
+    rolesAnywhere:
+      trustAnchorArn: ""
+      profileArn: ""
+      roleArn: ""
+  # AWS 서명 도우미: initContainer가 받아 SHA-256을 대조한다(AWS 공개 값 — 노드가 Aarch64면 그 줄의 주소·해시로,
+  # 폐쇄망은 같은 파일을 둔 회사 미러 주소로). https://docs.aws.amazon.com/rolesanywhere/latest/userguide/credential-helper.html
+  signingHelper:
+    url: https://rolesanywhere.amazonaws.com/releases/1.8.6/X86_64/Linux/Amzn2023/aws_signing_helper
+    sha256: 3553fdc515e5682541a9ebdd37031ec7f461169aa13ccbb6fbd5b7259644113d
+  # GCP Workload Identity Federation(X.509, 수집 쪽 인증서)
+  gcp:
+    audience: ""
+    serviceAccount: ""
+
+networkPolicy:
+  # 클러스터 DNS
+  dns:
+    namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+    podSelector: {matchLabels: {k8s-app: kube-dns}}
+  # 회사 인그레스 컨트롤러가 있는 네임스페이스(인그레스를 켰을 때 콘솔·api 전용·알림 주소로 들어오는 길)
+  ingressNamespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+  # 공개 수집기·hook 인그레스 컨트롤러의 네임스페이스. 콘솔도 열면 별도 컨트롤러/네임스페이스를 지정한다.
+  publicIngressNamespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ingress-nginx}}
+  # 관리 구역이 바깥(SaaS·클라우드, 회사 송신 프록시)으로 나가는 길. 회사 송신 프록시 주소로 좁힌다
+  managementEgress: []
+  # 회사 PostgreSQL로 가는 길(동봉 DB면 쓰지 않는다)
+  databaseEgress: []
+  # SIEM 내보내기가 목적지(또는 회사 송신 프록시)로 가는 길. 회사 PostgreSQL로 가는 길은 databaseEgress를 같이 쓴다
+  siemEgress: []

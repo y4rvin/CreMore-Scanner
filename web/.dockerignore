@@ -1,0 +1,7 @@
+node_modules
+.next
+npm-debug.log
+# 실행 시 인증 설정이 빌드 레이어에 들어가면 안 된다.
+.env
+.env.*
+!.env.example

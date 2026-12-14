@@ -1,0 +1,66 @@
+# CreMore (Apache-2.0).
+#
+# 탐지 엔진, 디코더, 오탐 판단 로직, 탐지기 목록은 공개된 인코딩 명세와 SaaS·클라우드 문서를 바탕으로 작성했다.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cremore"
+version = "0.1.0"
+description = "Self-hosted credential inventory, exposure detection and audit logs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "CreMore contributors" }]
+dependencies = [
+    "fastapi>=0.163.2",
+    "uvicorn>=0.32",          # ASGI 서버. [standard] extra(websockets, reload, dotenv, YAML logging)는 쓰지 않는다
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "httpx>=0.27",
+    "certifi>=2026.10.19",   # 취약한 emSign 루트 인증서를 제거한 CA 번들 (GHSA-6q48-6c7w-9gw2)
+    "slack-bolt==1.30.0",     # HTTPS Events API 미들웨어·리스너 (Socket Mode는 사용하지 않는다)
+    "slack-sdk==3.45.0",      # Web API/OAuth. 제한된 HTTP 전송 어댑터와 함께 버전을 고정한다
+    "boto3>=1.43.93",         # IAM 서비스 자격증명 페이지 넘김과 Control Tower baseline API를 확인한 버전
+    "google-re2>=1.1",        # 신뢰할 수 없는 내용에 쓰는 선형 시간 정규식(RE2)
+    "PyJWT[crypto]>=2.15.0",  # GitHub App·Okta·Google Cloud·Entra 인증서 요청용 JWT 서명
+    "bcrypt>=5.0.0",          # 암호가 걸린 OpenSSH 꼴 키를 cryptography가 풀 때 쓴다(Subversion svn+ssh 연결, Apache-2.0)
+    "dnspython>=2.9.2",       # DNS 압축 포인터 순회 DoS 패치. 다운로드 주소를 직접 풀어 고정한다
+    "pypdf>=7.0.1,<8",       # PDF 파싱 보안 패치 포함. 자식 프로세스에서 메모리 안에서 한도를 두고 추출한다
+    "olefile>=0.47,<0.48",    # Word 97-2003·HWP 5 복합 문서
+    "defusedxml>=0.7.1,<0.8", # 외부 엔티티 없이 읽는 Office XML
+    "striprtf>=0.0.33,<0.1",  # RTF 본문. 포함된 객체는 실행하지 않는다
+    "tzdata>=2026.4",          # OS IANA DB 없는 최소 이미지/Windows의 zoneinfo 데이터(Apache-2.0/public domain)
+    "PyMySQL>=1.1.1",          # 찾은 DB 접속 정보 확인: MySQL·MariaDB 로그인까지만(MIT, 순수 파이썬)
+    "pymongo>=4.10",           # 찾은 DB 접속 정보 확인: MongoDB 인증까지만(Apache-2.0)
+    "python-tds>=1.16",        # 찾은 DB 접속 정보 확인: SQL Server·Azure SQL 로그인까지만(MIT, 순수 파이썬)
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.7",
+]
+
+[project.scripts]
+cremore-api = "cremore.main:run"
+cremore-setup = "cremore.main_setup:run"
+cremore-worker = "cremore.main_worker:run"
+cremore-coverage = "cremore.main_coverage:run"
+cremore-siem = "cremore.main_siem:run"
+cremore-slack-monitor = "cremore.main_slack_monitor:run"
+cremore = "cremore.main_cli:run"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint.flake8-bugbear]
+# fastapi.Depends 호출은 앱 등록 때 상태 없는 의존성 선언을 만들 뿐이다.
+# 요청 인증은 매번 돌려받은 의존성을 거쳐 실행된다.
+extend-immutable-calls = ["fastapi.Depends"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["cremore"]

@@ -1,0 +1,29 @@
+name: cremore
+
+# 송신 프록시 선택 구성(DMZ). 회사에 송신 프록시가 없을 때만 쓴다. 제품 기본값에는 들어가지 않는다.
+# Envoy(Apache-2.0)가 관리 서버(api·worker·slack-events)의 HTTP CONNECT를 받아 envoy.yaml의 허용 "호스트:포트"로만 잇는다.
+#   DMZ 서버에서(저장소 폴더에서):
+#     docker compose --project-directory . -f deploy/compose/egress-proxy/compose.yml up -d
+#   관리 서버: Docker 프록시 설정의 HTTPS_PROXY를 http://<DMZ 서버>:3128로 둔다(NO_PROXY에는 db·사내 주소). 방화벽은 관리 서버에서
+#   오는 3128만 열고, 이 서버는 허용 "호스트:포트"로만 나간다.
+# 이미지: Docker Hub 공식 envoyproxy/envoy의 지원 판(2026-11-06 공식 release 표 기준 1.37~1.40이 지원, 1.36은 2026-10-14 지원 끝).
+# 판과 digest를 함께 고정한다. 한계: Envoy 지원 기간은 출시 뒤 12개월이라 v1.40은 2027-10 무렵 끝난다. 그 전에 새 지원 판으로 바꾼다.
+services:
+  egress-proxy:
+    image: envoyproxy/envoy:v1.40.2@sha256:8de97e654644827d62afdbf7e1d3dc9fee01a8690d410dd1c63a30dc6b6cecbb
+    volumes:
+      - ./deploy/compose/egress-proxy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "3128:3128"
+    networks: [dmz]
+    # 이미지의 envoy 사용자로 바로 띄운다(시작 스크립트가 사용자를 바꾸지 않는다)
+    user: "101:101"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  # DMZ. 이 망만 바깥(허용 호스트)으로 나간다
+  dmz: {}

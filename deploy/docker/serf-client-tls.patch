@@ -1,0 +1,34 @@
+Two client TLS changes for company servers.
+
+TLS 1.3 has no renegotiation. A server that asks for the client certificate
+only for some locations (mod_ssl SSLVerifyClient inside <Location>) asks for it
+after the handshake instead, and OpenSSL answers only when the client allowed
+post-handshake authentication. Allow it so such servers get the certificate
+the svn client already offers (servers that never ask are unaffected).
+
+A company server often sends only its certificate and the issuing
+(intermediate) CA, and the company CA a user trusts (ssl-authority-files) may
+be that issuing CA. Let a trusted certificate end the chain like a root does
+(X509_V_FLAG_PARTIAL_CHAIN, the default of Python's ssl since 3.13). Only
+certificates already in the trust store can end a chain.
+
+--- a/buckets/ssl_buckets.c
++++ b/buckets/ssl_buckets.c
+@@ -1435,7 +1435,17 @@ static serf_ssl_context_t *ssl_init_context(serf_bucket_alloc_t *allocator)
+     ssl_ctx->ctx = SSL_CTX_new(SSLv23_client_method());
+     SSL_CTX_set_options(ssl_ctx->ctx, SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3);
+
+     SSL_CTX_set_client_cert_cb(ssl_ctx->ctx, ssl_need_client_cert);
++#if OPENSSL_VERSION_NUMBER >= 0x10101000L
++    /* TLS 1.3: let a server that asks for the client certificate per
++     * location ask after the handshake (there is no renegotiation). */
++    SSL_CTX_set_post_handshake_auth(ssl_ctx->ctx, 1);
++#endif
++    /* A trusted company CA may be an issuing (intermediate) CA when the
++     * server does not send its root: let it end the chain. */
++    X509_STORE_set_flags(SSL_CTX_get_cert_store(ssl_ctx->ctx),
++                         X509_V_FLAG_PARTIAL_CHAIN);
++
+     ssl_ctx->cached_cert = 0;
+     ssl_ctx->cached_cert_pw = 0;
+     ssl_ctx->pending_err = APR_SUCCESS;

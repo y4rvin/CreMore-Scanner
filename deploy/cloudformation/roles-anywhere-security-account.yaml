@@ -1,0 +1,115 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  CreMore server identity in the security account: one IAM Roles Anywhere trust anchor (the company CA bundle),
+  and a collector base role with its profile. The base role trusts only certificates
+  whose subject CN is its own, and may only assume the matching per-account roles in the organization.
+  Deploy once in the security account. Per-account roles are deployed by the member-account template.
+
+Parameters:
+  CompanyCaBundle:
+    Type: String
+    Description: PEM of the company issuing CA (or CA chain) that issues the CreMore server certificates
+    MinLength: 100
+  CollectorCommonName:
+    Type: String
+    Description: Subject CN of the collector (management server) certificate
+    Default: cremore-collector.example
+  OrganizationId:
+    Type: String
+    Description: AWS Organizations ID (o-xxxxxxxxxx). Base roles may assume roles only inside this organization
+    AllowedPattern: "^o-[a-z0-9]{10,32}$"
+  CollectorMemberRoleName:
+    Type: String
+    Description: Name of the per-account read role the collector base role may assume
+    Default: CreMoreCollector
+  EnableOrganizationsRead:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "true"
+    Description: >-
+      Let the collector base role read the organization (accounts, roots, OUs) to list target accounts. Works only
+      when this security account is the management account or a delegated administrator for AWS Organizations
+      (a resource-based delegation policy set from the management account). Set false to register accounts by hand.
+  SessionDurationSeconds:
+    Type: Number
+    Default: 3600
+    MinValue: 900
+    MaxValue: 3600
+
+Conditions:
+  OrganizationsReadEnabled: !Equals [!Ref EnableOrganizationsRead, "true"]
+
+Resources:
+  TrustAnchor:
+    Type: AWS::RolesAnywhere::TrustAnchor
+    Properties:
+      Name: cremore-company-ca
+      Enabled: true
+      Source:
+        SourceType: CERTIFICATE_BUNDLE
+        SourceData:
+          X509CertificateData: !Ref CompanyCaBundle
+
+  CollectorBaseRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: CreMoreCollectorBase
+      Path: /cremore/
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: rolesanywhere.amazonaws.com}
+            Action: [sts:AssumeRole, sts:TagSession, sts:SetSourceIdentity]
+            Condition:
+              StringEquals:
+                aws:PrincipalTag/x509Subject/CN: !Ref CollectorCommonName
+              ArnEquals:
+                aws:SourceArn: !GetAtt TrustAnchor.TrustAnchorArn
+      Policies:
+        # The Roles Anywhere source identity and session tags carry into the member role session (role chaining)
+        - PolicyName: assume-member-read-role
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [sts:AssumeRole, sts:SetSourceIdentity, sts:TagSession]
+                Resource: !Sub "arn:${AWS::Partition}:iam::*:role/${CollectorMemberRoleName}"
+                Condition:
+                  StringEquals:
+                    aws:ResourceOrgID: !Ref OrganizationId
+        - !If
+          - OrganizationsReadEnabled
+          # Read-only account discovery (the operations CreMore calls)
+          - PolicyName: read-organization
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement:
+                - Effect: Allow
+                  Action:
+                    - organizations:DescribeOrganization
+                    - organizations:DescribeAccount
+                    - organizations:ListAccounts
+                    - organizations:ListAccountsForParent
+                    - organizations:ListOrganizationalUnitsForParent
+                    - organizations:ListRoots
+                  Resource: "*"
+          - !Ref AWS::NoValue
+
+  CollectorProfile:
+    Type: AWS::RolesAnywhere::Profile
+    Properties:
+      Name: cremore-collector
+      Enabled: true
+      DurationSeconds: !Ref SessionDurationSeconds
+      RoleArns: [!GetAtt CollectorBaseRole.Arn]
+
+Outputs:
+  TrustAnchorArn:
+    Value: !GetAtt TrustAnchor.TrustAnchorArn
+  CollectorProfileArn:
+    Value: !GetAtt CollectorProfile.ProfileArn
+  CollectorBaseRoleArn:
+    Description: Give this to the member-account template as the trusted collector base role
+    Value: !GetAtt CollectorBaseRole.Arn

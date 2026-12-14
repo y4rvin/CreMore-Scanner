@@ -1,0 +1,16 @@
+# docker-compose.yml과 reverse-proxy/compose.public.yml 뒤에 더한다.
+# 호스트의 CLI 자격증명 파일 없이 IMDSv2로 EC2 인스턴스 역할을 쓴다.
+# 이 역할은 api·worker·slack-events가 함께 쓴다
+services:
+  api:
+    environment: &instance-role
+      AWS_PROFILE: ""
+      AWS_CONFIG_FILE: /dev/null
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      AWS_EC2_METADATA_DISABLED: "false"
+  worker:
+    environment: *instance-role
+  # KMS로 봉인한 Slack 봇 토큰을 열 때 API와 같은 인스턴스 신원이 필요하다.
+  # 키나 IAM 권한을 새로 만들지 않는다. 이 역할의 kms:Decrypt 허용 범위는 운영자가 제한한다.
+  slack-events:
+    environment: *instance-role

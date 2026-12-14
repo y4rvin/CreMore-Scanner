@@ -1,0 +1,112 @@
+{{- if .Values.management.enabled }}
+{{- $m := .Values.management }}
+{{- $public := or $m.apiIngress.host $m.hooksIngress.host }}
+{{- if and $m.ingress.enabled $public }}
+{{- if and $m.apiIngress.host (eq $m.consoleHost $m.apiIngress.host) }}{{ fail "관리 콘솔과 공개 수집기에는 다른 호스트 이름을 쓴다" }}{{ end }}
+{{- if and $m.hooksIngress.host (eq $m.consoleHost $m.hooksIngress.host) }}{{ fail "관리 콘솔과 공개 hook에는 다른 호스트 이름을 쓴다" }}{{ end }}
+{{- if not $m.ingress.className }}{{ fail "공개 인그레스와 콘솔을 함께 켜면 management.ingress.className을 지정한다" }}{{ end }}
+{{- if not .Values.networkPolicy.publicIngressNamespaceSelector }}{{ fail "공개 인그레스의 networkPolicy.publicIngressNamespaceSelector를 지정한다" }}{{ end }}
+{{- if deepEqual .Values.networkPolicy.ingressNamespaceSelector .Values.networkPolicy.publicIngressNamespaceSelector }}{{ fail "콘솔과 공개 인그레스는 서로 다른 컨트롤러 네임스페이스를 써야 한다" }}{{ end }}
+{{- if and $m.apiIngress.host (or (not $m.apiIngress.className) (eq $m.ingress.className $m.apiIngress.className)) }}{{ fail "management.apiIngress.className은 콘솔과 다른 공개 컨트롤러여야 한다" }}{{ end }}
+{{- if and $m.hooksIngress.host (or (not $m.hooksIngress.className) (eq $m.ingress.className $m.hooksIngress.className)) }}{{ fail "management.hooksIngress.className은 콘솔과 다른 공개 컨트롤러여야 한다" }}{{ end }}
+{{- end }}
+{{- if $m.ingress.enabled }}
+{{- $console := required "management.ingress.enabled면 management.consoleHost를 적는다" $m.consoleHost }}
+{{- $_ := required "management.ingress.enabled면 management.ingress.tlsSecretName을 적는다(평문 콘솔 인그레스를 만들지 않는다)" $m.ingress.tlsSecretName }}
+---
+# 콘솔 주소(회사가 고른 사내 인그레스만 — 인터넷에 붙은 인그레스에 걸지 않는다. 로그인이 없다).
+# / → 콘솔(web), /api/v1/ → api(다른 PC의 CLI — 콘솔이 /api/backend로 쓰는 같은 API), /api/v1/hooks/ → 닫음(알림 전용 주소로만).
+# 회사 인그레스가 TLS를 끝낸다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: console
+  namespace: {{ .Values.namespaces.management }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "web") | nindent 4 }}
+  {{- with $m.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $m.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  tls: [{hosts: [{{ $console | quote }}], secretName: {{ $m.ingress.tlsSecretName }}}]
+  rules:
+    - host: {{ $console | quote }}
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: web, port: {number: 3000}}}}
+          - {path: /api/v1/, pathType: Prefix, backend: {service: {name: api, port: {number: 8080}}}}
+          # 받기 경로는 끝점 없는 Service로 보내 열리지 않게 한다
+          - {path: /api/v1/hooks/, pathType: Prefix, backend: {service: {name: api-closed, port: {number: 80}}}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-closed
+  namespace: {{ .Values.namespaces.management }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "api") | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports: [{name: closed, port: 80}]
+{{- end }}
+{{- if $m.apiIngress.host }}
+{{- $_ := required "management.apiIngress.host를 열면 TLS Secret을 적는다" $m.apiIngress.tlsSecretName }}
+---
+# API 전용 주소: 다른 서버의 고객 쪽 수집기가 결과를 올리는 경로(연결 토큰)와 /healthz만 api로 넘긴다(Compose의 api-host.caddy와
+# 같다). 로그인 없는 관리 API는 이 이름으로 열지 않는다. 한계: 쿠키 머리글 지우기는 인그레스 컨트롤러 설정 몫이다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  namespace: {{ .Values.namespaces.management }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "api") | nindent 4 }}
+  {{- with $m.apiIngress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $m.apiIngress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $m.apiIngress.tlsSecretName }}
+  tls: [{hosts: [{{ $m.apiIngress.host | quote }}], secretName: {{ $m.apiIngress.tlsSecretName }}}]
+  {{- end }}
+  rules:
+    - host: {{ $m.apiIngress.host | quote }}
+      http:
+        paths:
+          {{- range $path := list "/api/v1/coverage/collector/" "/api/v2/coverage/collector/" "/healthz" }}
+          - {path: {{ $path }}, pathType: Prefix, backend: {service: {name: api, port: {number: 8080}}}}
+          {{- end }}
+{{- end }}
+{{- if $m.hooksIngress.host }}
+{{- $_ := required "management.hooksIngress.host를 열면 TLS Secret을 적는다" $m.hooksIngress.tlsSecretName }}
+---
+# 알림만 받는 주소. Compose의 hooks-host.caddy처럼 받기 경로만 콘솔 서버의 받기 입구(web)로 연다(나머지는 인그레스 기본 404).
+# 받기 주소의 비밀·서명은 api가 확인한다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hooks
+  namespace: {{ .Values.namespaces.management }}
+  labels: {{- include "cremore.labels" (dict "root" . "component" "web") | nindent 4 }}
+  {{- with $m.hooksIngress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $m.hooksIngress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- if $m.hooksIngress.tlsSecretName }}
+  tls: [{hosts: [{{ $m.hooksIngress.host | quote }}], secretName: {{ $m.hooksIngress.tlsSecretName }}}]
+  {{- end }}
+  rules:
+    - host: {{ $m.hooksIngress.host | quote }}
+      http:
+        paths:
+          - {path: /api/v1/hooks/notion/, pathType: Prefix, backend: {service: {name: web, port: {number: 3000}}}}
+          {{- range $path := list "/api/v1/hooks/slack" "/api/v1/hooks/svn" }}
+          - {path: {{ $path }}, pathType: Exact, backend: {service: {name: web, port: {number: 3000}}}}
+          {{- end }}
+{{- end }}
+{{- end }}

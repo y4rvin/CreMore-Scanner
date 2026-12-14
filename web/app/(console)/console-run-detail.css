@@ -1,0 +1,96 @@
+/* 실행 이력의 결과와 상세 창 안에서만 적용한다. */
+.logs-tbl .run-result > span {
+  display: block;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.logs-tbl .run-result > span + span { margin-top: 3px; }
+.logs-tbl .ig-note { font-size: 12.5px; line-height: 1.5; word-break: keep-all; }
+
+.run-head .dh-top { flex-wrap: nowrap; }
+.run-head .dh-main { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.run-detail { grid-template-columns: minmax(0, 1fr); }
+.run-detail .run-controls:has(> .md-actions:empty) { display: none; }
+.run-detail .ig-result.fail { margin: 0; overflow-wrap: anywhere; line-height: 1.6; }
+.run-detail :is(.run-info, .run-issues) .card-head { padding: 16px 18px; border-bottom: 1px solid var(--settings-line); }
+.run-detail .card-head h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+.run-info .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin: 0; }
+.run-info .card-body { padding-block: 0; }
+.run-info .fact { min-width: 0; padding-block: 13px; }
+.run-info .fact dt { font-size: 13px; line-height: 1.5; color: var(--settings-desc); font-weight: 500; }
+.run-info .fact dd { font-size: 15px; line-height: 1.5; font-weight: 600; font-variant-numeric: tabular-nums; }
+.run-detail .fact.run-reading { border-top: 1px solid var(--settings-line); }
+@container (max-width: 355px) {
+  .run-info .facts { column-gap: 12px; }
+  .run-info .fact dd { font-size: 14px; }
+}
+
+/* 긴 사유와 호스트는 좁은 창에서도 레이블 아래 전체 폭을 사용한다. */
+.run-detail .fact.run-reading { display: block; min-width: 0; }
+.run-detail .run-reading dt {
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.run-detail :is(.run-reasons, .run-issue-list, .run-hosts) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.run-detail .run-reasons { min-width: 0; }
+.run-detail .run-reasons > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 12px 0;
+  word-break: keep-all;
+}
+.run-detail .run-reasons > li:first-child { padding-top: 0; }
+.run-detail .run-reasons > li:last-child { padding-bottom: 0; }
+.run-detail :is(.run-reasons, .run-issue-list) > li + li { border-top: 1px solid var(--settings-line); }
+.run-reason-title { color: var(--ink); font-size: 14.5px; line-height: 1.5; font-weight: 600; }
+.run-reason-count {
+  min-width: 30px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.run-reason-help { grid-column: 1 / -1; color: var(--settings-desc); font-size: 14px; line-height: 1.55; font-weight: 400; }
+.run-hosts { display: flex; flex-wrap: wrap; gap: 6px; }
+.run-hosts > li {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.run-issues .card-head { gap: 6px 12px; }
+.run-issues .run-unread { font-size: 13.5px; font-weight: 500; color: var(--settings-desc); word-break: keep-all; }
+.run-issues .card-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 16px; }
+.run-issues .facts { margin: 0; }
+.run-issues .facts > .fact.run-reading { padding-block: 15px 0; }
+.run-issues .facts > .fact.run-reading dt { margin-bottom: 10px; }
+.run-issues .card-body > p { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.run-issue-list > li { color: var(--ink-2); line-height: 1.55; }
+.run-issue-list > li + li { margin-top: 12px; padding-top: 12px; }
+.run-issue-list b { display: block; color: var(--ink); margin-bottom: 3px; }
+.run-issue-list .run-code { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 640px) {
+  .run-info .card-body { padding-block: 14px; }
+  .run-info .fact { padding-block: 10px; }
+}
+@container drawer (max-width: 480px) {
+  .run-detail .run-reasons > li { padding-inline: 0; column-gap: 8px; }
+}

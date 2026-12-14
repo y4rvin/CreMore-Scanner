@@ -1,0 +1,10 @@
+{{- if and .Values.namespaces.create .Values.management.enabled }}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.namespaces.management }}
+  labels:
+    cremore.io/zone: management
+    pod-security.kubernetes.io/enforce: restricted
+{{- end }}

@@ -1,0 +1,62 @@
+.onboarding-shade,.onboarding-transition{position:fixed;z-index:1000}
+.onboarding-shade{background:rgba(1,4,10,.66);backdrop-filter:blur(.6px);pointer-events:auto}
+[data-onboarding-autofocus]:focus-visible{outline:none}
+.onboarding-tour.focusing .onboarding-shade{transition:left .76s cubic-bezier(.7,0,.15,1),top .76s cubic-bezier(.7,0,.15,1),width .76s cubic-bezier(.7,0,.15,1),height .76s cubic-bezier(.7,0,.15,1)}
+.onboarding-transition{inset:0;background:transparent;z-index:1001}
+.onboarding-coach{position:fixed;z-index:1002;display:flex;flex-direction:column;width:min(376px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden;border:1px solid color-mix(in srgb,var(--primary) 40%,var(--line));border-radius:17px;background:var(--surface);color:var(--ink);box-shadow:0 16px 60px #0007;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .22s ease,transform .3s cubic-bezier(.16,1,.3,1)}
+.onboarding-coach.shown{opacity:1;visibility:visible;transform:none}
+.onboarding-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--primary) 7%,var(--surface));color:var(--primary);font-size:12px;font-weight:500;flex:none}
+.onboarding-head>span{display:flex;align-items:center;gap:7px}
+.onboarding-head button{padding:3px;color:var(--muted)}
+.onboarding-content{padding:19px 21px 18px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.onboarding-step{font-size:12px;color:var(--primary);font-weight:600;letter-spacing:.045em;margin-bottom:8px}
+.onboarding-content h2{font-size:21px;line-height:1.4;letter-spacing:-.025em;font-weight:600;margin:0 0 11px}
+.onboarding-body{font-size:15px;line-height:1.85;color:var(--ink-2)}
+.onboarding-body a{display:inline-flex;align-items:center;gap:5px;color:var(--primary);font-size:14px;margin-top:10px}
+.onboarding-body a+a{margin-left:14px}
+.onboarding-body p{margin:0}
+.onboarding-instructions{padding-left:20px;margin:0}
+.onboarding-instructions li+li{margin-top:8px}
+.onboarding-hint{font-size:12px;line-height:1.7;color:var(--muted);margin:13px 0 0}
+.onboarding-progress{height:3px;background:var(--surface-3);flex:none}
+.onboarding-progress span{display:block;height:100%;background:var(--primary);transition:width .16s ease}
+.onboarding-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 17px;flex:none}
+.onboarding-foot>button{font-size:12px;color:var(--muted)}
+/* "이전"·주 단추는 같은 크기의 블록(1fr 칸 — 넓은 글에 맞춰 둘이 같은 폭). 긴 동작 이름은 줄을 바꾼다 */
+.onboarding-nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-left:auto;min-width:0;max-width:100%}
+.onboarding-nav .primary-btn,.onboarding-nav .ghost-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-width:96px;min-height:40px;height:auto;padding:9px 12px;font-size:14px;line-height:1.4;white-space:normal;border-radius:8px}
+.onboarding-nav .primary-btn>span:last-child{flex-shrink:0}
+.onboarding-coach button:disabled{opacity:.45;cursor:not-allowed}
+.onboarding-foot .primary-btn:disabled{background:var(--surface-3);color:var(--muted);opacity:.65}
+.onboarding-foot .primary-btn[aria-busy="true"]{background:var(--primary-soft);color:var(--primary);opacity:1}
+.onboarding-foot .spinner{width:13px;height:13px}
+.onboarding-start{margin-top:12px;font-size:14px;display:flex;align-items:center;gap:7px;color:var(--primary)}
+.modal.onboarding-welcome{padding:28px;border:1px solid var(--line)}
+.onboarding-welcome-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.onboarding-welcome-mark{display:grid;place-items:center;width:60px;height:60px;border-radius:17px;background:var(--primary-soft);color:var(--primary)}
+.onboarding-welcome-top .icon-btn{color:var(--muted)}
+.onboarding-welcome-label{margin:24px 0 10px;font-size:14px;font-weight:500;color:var(--primary)}
+.modal.onboarding-welcome h2{display:block;font-size:27px;line-height:1.45;letter-spacing:-.035em;word-break:keep-all}
+.onboarding-welcome-copy{margin:16px 0 0;font-size:16px;line-height:1.85;color:var(--ink-2)}
+.onboarding-welcome-note{margin:20px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
+.onboarding-welcome-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}
+.onboarding-welcome-actions button{min-height:42px;font-size:14px}
+.onboarding-welcome-actions .onboarding-snooze{margin-right:auto;padding-inline:0;color:var(--muted);font-size:13px}
+.onboarding-welcome-actions .onboarding-snooze:hover{color:var(--ink)}
+.onboarding-snooze-error{margin:16px 0 0;color:var(--crit);font-size:14px;line-height:1.7}
+.onboarding-launcher{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:60;width:min(316px,calc(100vw - 32px));border:1px solid var(--primary-line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow-pop);color:var(--ink)}
+.onboarding-launcher-start{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px 10px;width:100%;padding:20px 40px 18px 18px;text-align:left;border-radius:inherit}
+.onboarding-launcher-icon{grid-row:1 / span 2;display:grid;place-items:center;align-self:start;width:32px;height:32px;border-radius:9px;background:var(--primary-soft);color:var(--primary)}
+.onboarding-launcher-start strong{font-size:14px;font-weight:600;line-height:1.6}
+.onboarding-launcher-copy{grid-column:2;font-size:13px;line-height:1.65;color:var(--muted)}
+.onboarding-launcher-link{grid-column:2;font-size:14px;color:var(--primary);margin-top:3px}
+.onboarding-launcher-close{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--muted)}
+.onboarding-launcher-close:hover{color:var(--ink);background:var(--surface-2)}
+.onboarding-launcher:has(.onboarding-launcher-start:hover){border-color:var(--primary)}
+/* 창·서랍이 열렸을 때와 좁은 폭에서는 숨긴다 — 서랍 위에 뜨고, 좁은 폭에서는 화면 아래 내용(카드·줄 메뉴)을 가렸다.
+   다시 시작은 상단 도움말(ⓘ)의 '연동 튜토리얼 시작하기' */
+body:has(.modal) .onboarding-launcher,body:has(#drawer) .onboarding-launcher{display:none}
+@media(max-width:650px){.onboarding-head{padding:11px 15px}.onboarding-content{padding:16px 18px}.onboarding-content h2{font-size:20px}.onboarding-body{font-size:14px}.onboarding-foot{padding:12px 14px}}
+@media(max-width:650px){.onboarding-launcher{display:none}}
+@media(max-width:480px){.modal.onboarding-welcome{padding:22px}.modal.onboarding-welcome h2{font-size:24px}.onboarding-welcome-actions{gap:8px}.onboarding-welcome-actions button{flex:1}.onboarding-welcome-actions .onboarding-snooze{flex:1 0 100%;text-align:left}}
+@media(prefers-reduced-motion:reduce){.onboarding-tour *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

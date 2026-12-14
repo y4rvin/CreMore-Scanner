@@ -1,0 +1,8 @@
+apiVersion: v2
+name: cremore
+description: CreMore on Kubernetes — credential inventory, exposure detection and audit log in one namespace
+type: application
+# 차트 판은 제품 판과 같다(릴리스가 태그 판으로 바꿔 묶는다)
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.29.0-0"

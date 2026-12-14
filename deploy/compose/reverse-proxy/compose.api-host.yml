@@ -1,0 +1,17 @@
+# API 전용 주소 overlay(선택). compose.public.yml 뒤에 더한다.
+#
+#   API_PUBLIC_HOST의 외부 443 → 앞단 포트 전달 → 이 서버 8444(Caddy, TLS) → api:8080
+#   8444에는 수집기 경로와 /healthz만 있고 콘솔·관리 API는 없다. 이 서버의 443은 사내망 전용이다.
+#
+# 다른 서버의 고객 쪽 수집기(AWS·GitHub 메타데이터)가 결과를 올릴 때만 연다. 다른 PC의 CLI는 콘솔 주소를 쓴다.
+#   docker compose -f docker-compose.yml -f deploy/compose/reverse-proxy/compose.public.yml \
+#     -f deploy/compose/reverse-proxy/compose.api-host.yml up -d
+
+services:
+  caddy:
+    ports:
+      - "${CREMORE_BIND_ADDRESS:?set CREMORE_BIND_ADDRESS to this server's internal IP}:8444:8444"
+    environment:
+      API_PUBLIC_HOST: ${API_PUBLIC_HOST:?set API_PUBLIC_HOST in .env}
+    volumes:
+      - ./deploy/compose/reverse-proxy/api-host.caddy:/etc/caddy/sites/api-host.caddy:ro

@@ -1,0 +1,49 @@
+[package]
+name = "cremore-scan"
+description = "CreMore 노출 탐지 검사 핵심(Python 확장 모듈 cremore_scan)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "cremore_scan"
+# cdylib exposes the Python extension; rlib exposes the Rust library.
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Maturin enables Python bindings for wheel builds. Rust-only builds do not need them.
+python = ["dep:pyo3"]
+
+[dependencies]
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+serde_json = "1"
+# 여러 키워드를 한 번에 찾기. Unlicense OR MIT(MIT로 쓴다)
+aho-corasick = "1.1.5"
+# 규칙 정규식(선형 시간, RE2 계열 문법)과 그 구문 트리(RE2와 뜻이 같은지 고르고 옮길 때). 둘 다 MIT OR Apache-2.0
+regex = "1.11"
+regex-syntax = "0.8"
+# 디코딩한 보기·중간 버퍼를 놓을 때 지운다. Apache-2.0 OR MIT
+zeroize = "1.8"
+# 탐지 결과의 지문(HMAC-SHA256, Python hmac·hashlib과 같은 값). 둘 다 MIT OR Apache-2.0
+hmac = "0.13"
+sha2 = "0.11"
+# 받아 둔 git pack 읽기(검증·인덱스 쓰기, 객체 풀기, 커밋·트리 해석). 모두 MIT OR Apache-2.0(gitoxide).
+# gix-pack의 기본 기능을 끈다: 네트워크·작업 폴더·pack 만들기 없이 SHA-1과 pack 스트림 인덱스 쓰기(streaming-input)만.
+# 나머지는 gix-pack이 이미 끌어오는 하위 크레이트를 이름으로 부를 뿐이다(오류 분류, 진행 표시 끄기, 압축 해제 상태).
+# 압축 해제 구현은 gix-zlib가 끌어오는 zlib-rs(Zlib 라이선스 — 07 라이선스 규칙 표의 예외 행)
+gix-pack = { version = "0.77.0", default-features = false, features = ["sha1", "streaming-input"] }
+gix-object = "0.66.1"
+gix-hash = { version = "0.28.1", features = ["sha1"] }
+gix-error = "0.5.2"
+gix-utils = "0.5.2"
+gix-zlib = "0.4.0"
+# svn 클라이언트의 info·list·log --xml 출력을 흘려 읽는다. DTD·외부 개체를 펼치지 않는 풀 파서. MIT
+quick-xml = { version = "0.42.0", default-features = false }
+# 배포물 안 LZ4 블록·프레임과 zstd 프레임 풀기. 둘 다 순수 Rust, MIT. 판은 정확히 고정한다.
+# lz4_flex는 안전한 디코더(safe-decode·checked-decode)만, 압축은 쓰지 않는다. ruzstd는 검사 합(hash) 없이 풀기만
+lz4_flex = { version = "=0.14.0", default-features = false, features = ["std", "safe-decode", "checked-decode", "frame"] }
+ruzstd = { version = "=0.9.1", default-features = false, features = ["std"] }
+# Python 연결. MIT OR Apache-2.0. abi3-py311: wheel 하나가 Python 3.11 이상을 모두 덮는다
+pyo3 = { version = "0.30.1", optional = true, features = ["abi3-py311", "extension-module"] }

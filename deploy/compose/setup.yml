@@ -1,0 +1,27 @@
+name: cremore
+
+# 처음 설치할 때 한 번: 키(DB 비밀번호, 지문 키, 첫 설치의 봉인 키·감사 키)를 무작위로 만들어 secrets/에
+# 키마다 파일 하나로 둔다. 예전 설치의 .env에 있던 키는 secrets/로 옮긴다. Linux는 CREMORE_UID·CREMORE_GID도
+# 이 폴더 주인으로 채운다. 이미 있는 값은 바꾸지 않는다.
+# 터미널에서 돌리면 콘솔·API를 열 주소를 묻고(사내 주소면 HTTPS 앞단을 켠다) .env에 쓴다(-T로 돌리면 묻지 않는다).
+# 저장소 루트에서:
+#   docker compose -f deploy/compose/setup.yml run --rm setup
+# 서버를 나눌 때 관리 서버: cremore-setup /project --role management
+# docker-compose.yml과 따로 둔다: 거기는 키 파일이 없으면 시작하지 않으므로 이 서비스도 띄울 수 없다.
+# 소스 설치의 이미지 이름은 api·worker와 같은 <프로젝트 이름>-python이다. 이 파일은 deploy/compose 아래라 Compose가 저장소
+# 루트의 .env를 읽지 않으므로 설치 도구가 COMPOSE_PROJECT_NAME을 넘긴다(손으로 돌리면 -p <프로젝트 이름>).
+
+services:
+  setup:
+    image: ${CREMORE_SETUP_IMAGE:-${COMPOSE_PROJECT_NAME:-cremore}-python}
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    command: ["cremore-setup", "/project"]
+    # 저장소 폴더에 secrets/와 .env를 만들고 컨테이너 사용자에게 넘기려면 root여야 한다. 네트워크 없이 이 폴더만 본다.
+    user: "0:0"
+    network_mode: none
+    volumes:
+      - type: bind
+        source: ../..
+        target: /project

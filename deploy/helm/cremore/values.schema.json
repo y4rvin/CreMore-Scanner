@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["images"],
+  "properties": {
+    "images": {
+      "type": "object",
+      "required": ["api", "worker", "web"],
+      "properties": {
+        "api": {"type": "string", "pattern": "@sha256:[a-f0-9]{64}$"},
+        "worker": {"type": "string", "pattern": "@sha256:[a-f0-9]{64}$"},
+        "web": {"type": "string", "pattern": "@sha256:[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

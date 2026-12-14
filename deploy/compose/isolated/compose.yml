@@ -1,0 +1,293 @@
+# 단독 배포다. docker-compose.yml이나 identity overlay와 합치지 않는다.
+# 처음 시작하기 전에 외부 기본 거부(deny-default) 네트워크를 만들어 둔다.
+name: cremore-isolated
+
+x-hardened: &hardened
+  user: "65532:65532"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  restart: unless-stopped
+  pids_limit: 256
+  ulimits: {core: 0}
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=67108864,mode=1777
+  logging:
+    driver: local
+    options: {max-size: "10m", max-file: "3"}
+
+x-python: &python
+  <<: *hardened
+  image: "${CREMORE_PYTHON_REPOSITORY:?set the reviewed Python repository}@sha256:${CREMORE_PYTHON_SHA256:?set the reviewed Python digest}"
+  dns: ["${CREMORE_DNS_SERVER:?set the constrained resolver IP}"]
+
+x-platform-env: &platform-env
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  ISOLATED_DEPLOYMENT: "true"
+  FINGERPRINT_KEY: ${FINGERPRINT_KEY:?set the stable installation fingerprint key}
+  SEALING_PUBLIC_KEYS_FILE: /run/cremore/recipients.json
+  AWS_EC2_METADATA_DISABLED: "true"
+  # CreMore가 보내는 링크(탐지 알림)가 https://<PUBLIC_HOST>로 시작한다. api·web의 Host 허용 이름이기도 하다
+  PUBLIC_HOST: ${PUBLIC_HOST:?set the public hostname}
+  # 수집 기록(발급 목록·감사 이벤트 수집 결과)을 며칠 보관할지(30-3650). collector가 정리하고 가장 최근의 완료 수집은 늘 남긴다
+  CREMORE_METADATA_RETENTION_DAYS: ${CREMORE_METADATA_RETENTION_DAYS:-365}
+
+x-recipients: &recipients
+  type: bind
+  source: ${SEALING_PUBLIC_KEYS_PATH:?set the absolute public recipient policy path}
+  target: /run/cremore/recipients.json
+  read_only: true
+  bind: {create_host_path: false}
+
+x-database-ca: &database-ca
+  type: bind
+  source: ${DATABASE_CA_PATH:?set the absolute PostgreSQL CA bundle path}
+  target: /run/cremore/database-ca.pem
+  read_only: true
+  bind: {create_host_path: false}
+
+# DB 로그인 역할마다 비밀번호 파일 하나(DB 관리자가 그 역할을 만들 때 정한 값). 접속 주소(*_DATABASE_URL)에는 비밀번호를 넣지
+# 않고, 서비스마다 자기 파일만 /run/secrets/POSTGRES_PASSWORD로 붙는다(환경변수·docker inspect에 남지 않는다).
+# 파일은 컨테이너 사용자(65532)가 읽을 수 있어야 한다(.env.example의 CREMORE_DATABASE_PASSWORD_DIR)
+secrets:
+  api-database-password:
+    file: ${CREMORE_DATABASE_PASSWORD_DIR:?set the folder with one database password file per role}/api
+  collector-database-password:
+    file: ${CREMORE_DATABASE_PASSWORD_DIR:?set the folder with one database password file per role}/collector
+  control-database-password:
+    file: ${CREMORE_DATABASE_PASSWORD_DIR:?set the folder with one database password file per role}/control
+  siem-database-password:
+    file: ${CREMORE_DATABASE_PASSWORD_DIR:?set the folder with one database password file per role}/siem
+  migration-database-password:
+    file: ${CREMORE_DATABASE_PASSWORD_DIR:?set the folder with one database password file per role}/migration
+
+x-worker-health: &worker-health
+  test: [CMD, python, -c, "import os,time; assert time.time()-os.stat('/tmp/cremore-worker.heartbeat').st_mtime < 180"]
+  interval: 30s
+  timeout: 5s
+  start_period: 60s
+  retries: 3
+
+services:
+  api:
+    <<: *python
+    command: [cremore-api]
+    environment:
+      <<: *platform-env
+      DATABASE_URL: ${API_DATABASE_URL:?set the distinct API database login}
+      AUDIT_CHAIN_KEY: ${AUDIT_CHAIN_KEY:?set the stable dedicated audit key}
+      CONTROL_SEALING_KEY: ${CONTROL_SEALING_KEY:?set the API and control sealing key}
+      # Notion 웹훅·Slack 이벤트·사내 SVN 커밋 알림을 받는 주소(선택, https://로 시작하는 주소 하나).
+      # 비우면 알림 없이 주기 수집만 한다
+      HOOK_PUBLIC_HOST: ${HOOK_PUBLIC_HOST:-}
+      # 감사 출발 주소: 앞단(gateway Caddy)이 붙인 X-Forwarded-For의 맨 오른쪽 값
+      CREMORE_TRUSTED_PROXY_HOPS: "1"
+      API_BIND: 0.0.0.0:8080
+    secrets: [{source: api-database-password, target: POSTGRES_PASSWORD}]
+    volumes:
+      - *recipients
+      - *database-ca
+    networks: [web-api, api-egress]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=3).close()"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  collector:
+    <<: *python
+    command: [cremore-worker]
+    # 작업 실행기 하나가 pid를 약 16개 쓴다(자기 스레드, 미리 읽기 풀, 문서 파서). 1024면 control loop
+    # 옆에 실행기 32개를 둘 수 있다.
+    pids_limit: 1024
+    tmpfs: []
+    # 멈출 때 진행 중인 control tick을 기다린 뒤 실행기를 끝낸다(약 11초). Docker 기본값 10초로는 작업 도중에
+    # 죽어서 그 작업이 임대가 끝날 때까지 기다리게 된다.
+    stop_grace_period: 30s
+    environment:
+      <<: *platform-env
+      WORKER_EXECUTION_ROLE: collector
+      TMPDIR: /tmp
+      WORKER_HEARTBEAT_FILE: /tmp/cremore-worker.heartbeat
+      # 작업 실행기 프로세스 수(1-32). 0이면 CPU 수와 쓸 수 있는 메모리(한도·남은 메모리)로 고른다(실행기마다 768MiB, min(4, CPU 수)보다 줄이지 않는다).
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-0}
+      WORKER_COLLECTION_CONCURRENCY: ${WORKER_COLLECTION_CONCURRENCY:-1}
+      WORKER_CHECK_CONCURRENCY: ${WORKER_CHECK_CONCURRENCY:-2}
+      DATABASE_URL: ${COLLECTOR_DATABASE_URL:?set the distinct collector database login}
+      SEALING_PRIVATE_KEYS_FILE: /run/cremore/collector-private.json
+      AWS_CONFIG_FILE: /run/cloud-identity/aws/config
+      AWS_SHARED_CREDENTIALS_FILE: /dev/null
+      AWS_ROLE_ARN: ${COLLECTOR_AWS_ROLE_ARN:-}
+      AWS_WEB_IDENTITY_TOKEN_FILE: ${COLLECTOR_AWS_WEB_IDENTITY_TOKEN_FILE:-}
+      AWS_ROLES_ANYWHERE_CONFIG: ${COLLECTOR_AWS_ROLES_ANYWHERE_CONFIG:-}
+      AWS_DEFAULT_REGION: ${COLLECTOR_AWS_REGION:-ap-northeast-2}
+      # 회사 CA로 서명한 사내 서버(Jenkins·S3 호환 저장소·GitLab 자체 운영 등)를 공용 신뢰 목록에 더해 믿는다.
+      # 격리 설치는 https 주소만 받으므로 이 묶음이 없으면 사내 CA 서버에 닿지 못한다
+      CREMORE_EXTRA_CA_FILE: /run/cremore/company-ca.pem
+    secrets: [{source: collector-database-password, target: POSTGRES_PASSWORD}]
+    volumes:
+      - worker-tmp:/tmp
+      - *recipients
+      - *database-ca
+      # 회사 CA 묶음. 비우면 DB를 확인하는 CA 묶음(DATABASE_CA_PATH)을 쓴다
+      - type: bind
+        source: ${COMPANY_CA_PATH:-${DATABASE_CA_PATH:?set the absolute PostgreSQL CA bundle path}}
+        target: /run/cremore/company-ca.pem
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${COLLECTOR_PRIVATE_KEYS_PATH:?set the absolute collector private keyring path}
+        target: /run/cremore/collector-private.json
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${COLLECTOR_CLOUD_IDENTITY_DIR:?set the separate collector identity directory}
+        target: /run/cloud-identity
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [collector-egress]
+    healthcheck: *worker-health
+
+  control:
+    <<: *python
+    command: [cremore-worker]
+    # control 프로세스는 Slack 탐지 알림도 보낸다. 멈출 때 진행 중인 한 바퀴가 확인 처리를 마치게 해,
+    # 알림이 claim 임대가 끝나기를 기다렸다가 두 번 나가지 않게 한다.
+    stop_grace_period: 30s
+    environment:
+      <<: *platform-env
+      WORKER_EXECUTION_ROLE: control
+      WORKER_HEARTBEAT_FILE: /tmp/cremore-worker.heartbeat
+      DATABASE_URL: ${CONTROL_DATABASE_URL:?set the distinct control database login}
+      AUDIT_CHAIN_KEY: ${AUDIT_CHAIN_KEY:?set the stable dedicated audit key}
+      CONTROL_SEALING_KEY: ${CONTROL_SEALING_KEY:?set the API and control sealing key}
+    secrets: [{source: control-database-password, target: POSTGRES_PASSWORD}]
+    volumes: [*recipients, *database-ca]
+    networks: [control-egress]
+    healthcheck: *worker-health
+
+  siem:
+    <<: *python
+    command: [cremore-siem, --config, /run/cremore/siem.json]
+    environment:
+      ISOLATED_DEPLOYMENT: "true"
+      SIEM_DATABASE_URL: ${SIEM_DATABASE_URL:?set the distinct restricted SIEM database login}
+      SIEM_HEARTBEAT_FILE: /tmp/cremore-siem.heartbeat
+      # 내장 어댑터는 모두 JSON 설정에서 환경변수 이름 참조를 받는다.
+      # 이 토큰 하나는 고른 목적지에만 쓰고 collector 토큰을 넣지 않는다.
+      SIEM_DESTINATION_TOKEN: ${SIEM_DESTINATION_TOKEN:-}
+      SLACK_ALERT_WEBHOOK_URL: ${SLACK_ALERT_WEBHOOK_URL:-}
+    secrets: [{source: siem-database-password, target: POSTGRES_PASSWORD}]
+    volumes:
+      - *database-ca
+      - type: bind
+        source: ${SIEM_CONFIG_PATH:?set the absolute SIEM destination JSON path}
+        target: /run/cremore/siem.json
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${SIEM_TLS_DIR:?set the separate SIEM certificate directory}
+        target: /etc/cremore-siem
+        read_only: true
+        bind: {create_host_path: false}
+    networks: [siem-egress]
+    healthcheck:
+      test: [CMD, python, -c, "import os,time; assert time.time()-os.stat('/tmp/cremore-siem.heartbeat').st_mtime < 180"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  migrate:
+    <<: *python
+    profiles: [migration]
+    restart: "no"
+    command: [python, -m, cremore.main_admin, db-schema]
+    environment:
+      DATABASE_URL: ${MIGRATION_DATABASE_URL:?set the distinct migration database login}
+    secrets: [{source: migration-database-password, target: POSTGRES_PASSWORD}]
+    volumes: [*database-ca]
+    networks: [migration-egress]
+
+  web:
+    <<: *hardened
+    image: "${CREMORE_WEB_REPOSITORY:?set the reviewed web repository}@sha256:${CREMORE_WEB_SHA256:?set the reviewed web digest}"
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      CREMORE_API_URL: http://api:8080
+      # Host 허용 이름(콘솔 이름·받기 경로만 받는 알림 이름)과 감사 출발 주소(gateway가 붙인 값)
+      PUBLIC_HOST: ${PUBLIC_HOST:?set the public hostname}
+      HOOK_PUBLIC_HOST: ${HOOK_PUBLIC_HOST:-}
+      CREMORE_TRUSTED_PROXY_HOPS: "1"
+    networks: [gateway-web, web-api]
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, /usr/bin/node, -e, "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+  gateway:
+    <<: *hardened
+    # 높은 포트에서도 공식 Caddy 실행 파일의 capability 검사는 남는다.
+    cap_add: [NET_BIND_SERVICE]
+    image: "${CREMORE_CADDY_REPOSITORY:?set the reviewed Caddy repository}@sha256:${CREMORE_CADDY_SHA256:?set the reviewed Caddy digest}"
+    command: [caddy, run, --config, /etc/caddy/Caddyfile, --adapter, caddyfile]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?set the public hostname}
+      XDG_DATA_HOME: /data
+      XDG_CONFIG_HOME: /config
+    ports:
+      - "${PUBLIC_BIND_IP:?set the host address for HTTPS}:443:8443"
+    volumes:
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${TLS_CERT_DIRECTORY:?set the absolute gateway TLS directory}
+        target: /run/tls
+        read_only: true
+        bind: {create_host_path: false}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16777216,mode=1777
+      - /data:rw,noexec,nosuid,nodev,size=16777216,mode=0700,uid=65532,gid=65532
+      - /config:rw,noexec,nosuid,nodev,size=16777216,mode=0700,uid=65532,gid=65532
+    networks: [edge, gateway-web]
+    depends_on:
+      web: {condition: service_healthy}
+
+# Compose가 만드는 네트워크는 서로 붙은 애플리케이션 연결 두 개뿐이다. 어떤 서비스도 암묵적인
+# default 네트워크에 들어가지 않는다. 외부 네트워크가 각 역할의 egress를 이미 통제하고 있어야 한다.
+# 일반 Docker bridge는 인터넷 egress를 거르지 않는다.
+networks:
+  gateway-web: {internal: true}
+  web-api: {internal: true}
+  edge:
+    external: true
+    name: ${CREMORE_EDGE_NETWORK:?provision the constrained edge network first}
+  api-egress:
+    external: true
+    name: ${CREMORE_API_NETWORK:?provision the constrained API network first}
+  collector-egress:
+    external: true
+    name: ${CREMORE_COLLECTOR_NETWORK:?provision the constrained collector network first}
+  control-egress:
+    external: true
+    name: ${CREMORE_CONTROL_NETWORK:?provision the constrained control network first}
+  siem-egress:
+    external: true
+    name: ${CREMORE_SIEM_NETWORK:?provision the constrained SIEM network first}
+  migration-egress:
+    external: true
+    name: ${CREMORE_MIGRATION_NETWORK:?provision the constrained migration network first}
+
+volumes:
+  worker-tmp:

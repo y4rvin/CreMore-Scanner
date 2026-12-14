@@ -1,0 +1,32 @@
+{{- /*
+서버 기본 신원 인증서(수집 쪽 — 관리 구역 api·worker).
+회사 발급자(serverIdentity.issuerRef — 회사 CA 발급자·사내 ACME·회사 PKI 연동 발급자, Vault 발급자는 쓰지 않는다)를 적으면 cert-manager가
+낸다. 비우면 같은 이름의 Secret(tls.crt·tls.key)을 관리자가 만든다. 주체: CN cremore-<역할>.<installName>(회사 규칙이면 commonName),
+SAN URI spiffe://<spiffeDomain>/cremore/<역할>. 키는 PKCS#8
+*/ -}}
+{{- $si := .Values.serverIdentity }}
+{{- if $si.issuerRef }}
+{{- range $role := list "collector" }}
+{{- $one := index $si $role }}
+{{- $zone := "management" }}
+{{- if and $one.enabled (index $.Values $zone).enabled }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $one.secretName }}
+  namespace: {{ index $.Values.namespaces $zone }}
+  labels: {{- include "cremore.labels" (dict "root" $ "component" "server-identity") | nindent 4 }}
+spec:
+  secretName: {{ $one.secretName }}
+  commonName: {{ required "serverIdentity.installName 또는 그 역할의 commonName을 적는다" (include "cremore.identityCN" (dict "root" $ "role" $role)) | quote }}
+  {{- if $si.spiffeDomain }}
+  uris: [{{ printf "spiffe://%s/cremore/%s" $si.spiffeDomain $role | quote }}]
+  {{- end }}
+  duration: {{ $si.duration }}
+  usages: [digital signature, client auth]
+  privateKey: {algorithm: ECDSA, size: 256, encoding: PKCS8, rotationPolicy: Always}
+  issuerRef: {{- toYaml $si.issuerRef | nindent 4 }}
+{{- end }}
+{{- end }}
+{{- end }}

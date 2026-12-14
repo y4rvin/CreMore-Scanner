@@ -1,0 +1,499 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  CreMore server scanning for one account and Region: the fixed read-only Systems Manager document CreMore-ServerScan,
+  which prints the configuration files it reads encrypted to CreMore's public key, the output bucket
+  cremore-server-scan-<account ID>-<Region> (objects expire after one day; only CreMore's role may read it) and, with
+  Scope=AccountAndRegion, the role CreMoreServerScan, which only the account's CreMore scanner role may assume and which
+  may send only that document to the Regions listed in ServerScanRegions. Create it with Scope=AccountAndRegion once
+  per account, and with Scope=RegionOnly in every other listed Region. The account role stack needs
+  EnableServerScan=true.
+
+Parameters:
+  ScannerRoleName:
+    Type: String
+    Default: CreMoreCollector
+    AllowedPattern: '^[A-Za-z0-9+=,.@_-]{1,64}$'
+    Description: The role name of the account role stack (MemberScannerRoleName) in this account.
+  ExternalId:
+    Type: String
+    MinLength: 16
+    MaxLength: 128
+    AllowedPattern: '^[A-Za-z0-9+=,.@:/_-]{16,128}$'
+    Description: The same ExternalId as the account role stack. It is an identifier, not a password.
+  Scope:
+    Type: String
+    AllowedValues: [AccountAndRegion, RegionOnly]
+    Default: AccountAndRegion
+    Description: >-
+      AccountAndRegion creates the role, this Region's document and this Region's output bucket (once per account).
+      RegionOnly creates only the document and the output bucket, for one more Region.
+  ServerScanRegions:
+    Type: String
+    Default: ''
+    AllowedPattern: '^([a-z]{2,4}(-[a-z]+)+-[0-9]+(,[a-z]{2,4}(-[a-z]+)+-[0-9]+)*)?$'
+    Description: >-
+      The Regions whose servers the role may scan, separated by commas; empty means this stack's Region only. Used
+      with Scope=AccountAndRegion.
+  ServerScanTargets:
+    Type: String
+    AllowedValues: [AllInstances, TaggedInstances]
+    Default: AllInstances
+    Description: >-
+      AllInstances lets the role send the document to every EC2 instance of this account in those Regions;
+      TaggedInstances only to instances tagged cremore-server-scan=true.
+  ServerScanExtraPaths:
+    Type: String
+    Default: ''
+    MaxLength: 1024
+    AllowedPattern: '^[A-Za-z0-9 _./\\:*?,+@=-]*$'
+    Description: >-
+      Extra absolute paths the document also reads, separated by commas (Linux paths start with /, Windows paths with
+      a drive such as C:\). * and ? match names; a directory is read four levels deep. Quotes and shell characters are
+      not accepted.
+  ServerScanPublicKey:
+    Type: String
+    MinLength: 564
+    MaxLength: 564
+    AllowedPattern: '^MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA[A-Za-z0-9+/]{512}AgMBAAE=$'
+    Description: >-
+      CreMore's public key (RSA 3072, base64 DER) from the deployment guide. The document encrypts its output to it,
+      so the output bucket, the command history and the copy on the server hold only ciphertext.
+
+Conditions:
+  AccountResources: !Equals [!Ref Scope, AccountAndRegion]
+  Tagged: !And [!Condition AccountResources, !Equals [!Ref ServerScanTargets, TaggedInstances]]
+  RegionsListed: !Not [!Equals [!Ref ServerScanRegions, '']]
+
+Resources:
+  # Systems Manager runs this fixed document on the servers. It only reads the listed configuration files and prints
+  # them compressed and encrypted to standard output; Systems Manager uploads that output with the server's own
+  # credentials to the output bucket below. It has no parameters, so the role that sends it cannot change what runs,
+  # and CreMore checks its content and sends only the checked version.
+  ServerScanDocument:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: CreMore-ServerScan
+      DocumentType: Command
+      UpdateMethod: NewVersion
+      Tags:
+        - Key: cremore
+          Value: server-scan
+      Content:
+        schemaVersion: '2.2'
+        description: >-
+          CreMore server scan. Reads only the listed configuration files (1 MiB each, 8 MiB and 2,000 files in all) at
+          idle priority and prints them compressed and encrypted to CreMore's public key. It changes nothing on the
+          server.
+        mainSteps:
+          - action: aws:runShellScript
+            name: scanLinux
+            precondition:
+              StringEquals: [platformType, Linux]
+            inputs:
+              timeoutSeconds: '600'
+              runCommand:
+                - !Sub |
+                  #!/bin/sh
+                  # CreMore server scan: prints the listed files compressed and encrypted to standard output.
+                  umask 077
+                  # Secrets only ever pass through shell built-ins (never an argv another user can read in ps).
+                  for b in printf '['; do
+                    case "$(command -V "$b" 2>/dev/null)" in *builtin*) ;; *) echo "CREMORE-SERVER-SCAN-ERROR BUILTIN_MISSING $b"; exit 3 ;; esac
+                  done
+                  PER_FILE=1048576
+                  TOTAL=8388608
+                  MAX_FILES=2000
+                  DEPTH=4
+                  EXTRA='${ServerScanExtraPaths}'
+                  PUB='${ServerScanPublicKey}'
+                  NL='
+                  '
+                  command -v renice >/dev/null 2>&1 && renice -n 19 -p $$ >/dev/null 2>&1
+                  command -v ionice >/dev/null 2>&1 && ionice -c 3 -p $$ >/dev/null 2>&1
+                  for tool in find gzip base64 sort sed head tr wc fold date openssl; do
+                    command -v "$tool" >/dev/null 2>&1 || { echo "CREMORE-SERVER-SCAN-ERROR TOOL_MISSING $tool"; exit 3; }
+                  done
+                  NAMES='.env .env.* *.env .envrc application*.properties application*.yml application*.yaml appsettings*.json settings.py local_settings.py wp-config.php database.yml secrets.yml secrets.yaml credentials credentials.json config.json docker-compose*.yml docker-compose*.yaml *.tfvars terraform.tfstate .git-credentials .npmrc .pypirc .netrc .pgpass .my.cnf *.pem *.key *.ppk id_rsa id_dsa id_ecdsa id_ed25519'
+                  DIRS='/root /home /opt /srv /var/www /app /apps /usr/local/etc /etc/systemd/system'
+                  FIXED='/etc/environment /root/.aws/credentials /root/.aws/config /home/*/.aws/credentials /home/*/.aws/config /root/.docker/config.json /home/*/.docker/config.json /root/.kube/config /home/*/.kube/config /root/.bash_history /home/*/.bash_history /root/.zsh_history /home/*/.zsh_history'
+                  set -f
+                  set --
+                  for n in $NAMES; do
+                    [ $# -gt 0 ] && set -- "$@" -o
+                    set -- "$@" -name "$n"
+                  done
+                  # find's errors (an unreadable directory) are counted, never trusted as paths: the list is then incomplete.
+                  count_errors() {
+                    n=0
+                    while IFS= read -r _; do n=$((n + 1)); done
+                    if [ "$n" -gt 0 ]; then printf '%s %s %s\n' -LISTERROR "$1" "$n"; fi
+                  }
+                  # A path with a line break is never listed as a path (it could slip another path into the list):
+                  # it is counted as NAME_NEWLINE instead.
+                  newline() {
+                    printf '%s %s\n' -NEWLINE "$(printf '%s' "$1" | tr '\n' '?')"
+                  }
+                  list_files() {
+                    k=0
+                    for d in $DIRS; do
+                      [ -d "$d" ] || continue
+                      k=$((k + 1))
+                      { find "$d" -xdev -maxdepth "$DEPTH" \( -path "*$NL*" -prune -exec sh -c 'printf "%s %s\n" -NEWLINE "$(printf "%s" "$1" | tr "\n" "?")"' sh {} \; \) -o \( -type d \( -name node_modules -o -name .git -o -name .svn -o -name vendor -o -name venv -o -name .venv -o -name __pycache__ -o -name site-packages -o -name .cache -o -name .npm -o -name .m2 -o -name .gradle -o -name .cargo -o -name .rustup \) -prune \) -o \( -type f \( "$@" \) -print \) 2>&1 1>&4 | count_errors "$k"; } 4>&1
+                    done
+                    set +f
+                    for f in $FIXED; do
+                      case "$f" in *"$NL"*) newline "$f"; continue ;; esac
+                      [ -f "$f" ] && printf '%s\n' "$f"
+                    done
+                    set -f
+                    old_ifs=$IFS
+                    IFS=','
+                    for raw in $EXTRA; do
+                      q=$(printf '%s' "$raw" | sed 's/^ *//;s/ *$//')
+                      case "$q" in /*) ;; *) continue ;; esac
+                      IFS=''
+                      set +f
+                      for f in $q; do
+                        case "$f" in *"$NL"*) newline "$f"; continue ;; esac
+                        if [ -d "$f" ] && [ ! -L "$f" ]; then
+                          k=$((k + 1))
+                          { find "$f" -xdev -maxdepth "$DEPTH" \( -path "*$NL*" -prune -exec sh -c 'printf "%s %s\n" -NEWLINE "$(printf "%s" "$1" | tr "\n" "?")"' sh {} \; \) -o \( -type d \( -name node_modules -o -name .git -o -name .svn -o -name vendor -o -name venv -o -name .venv -o -name __pycache__ -o -name site-packages -o -name .cache -o -name .npm -o -name .m2 -o -name .gradle -o -name .cargo -o -name .rustup \) -prune \) -o -type f -print 2>&1 1>&4 | count_errors "$k"; } 4>&1
+                        elif [ -f "$f" ]; then
+                          printf '%s\n' "$f"
+                        fi
+                      done
+                      set -f
+                      IFS=','
+                    done
+                    IFS=$old_ifs
+                  }
+                  emit() {
+                    echo "CREMORE-SERVER-SCAN 1 linux"
+                    n=0
+                    total=0
+                    errors=0
+                    while IFS= read -r f; do
+                      case "$f" in -LISTERROR*) set -- $f; errors=$((errors + $3)); continue ;; esac
+                      case "$f" in -NEWLINE*) echo "S - NAME_NEWLINE"; continue ;; esac
+                      [ -f "$f" ] || continue
+                      [ -L "$f" ] && continue
+                      p=$(printf '%s' "$f" | base64 | tr -d '\n')
+                      if [ ! -r "$f" ]; then echo "S $p UNREADABLE"; continue; fi
+                      if [ "$n" -ge "$MAX_FILES" ]; then echo "S $p FILE_LIMIT"; continue; fi
+                      # Read once, at most one byte past the limit: the size is what was read, not what the file said.
+                      data=$(head -c $((PER_FILE + 1)) "$f" 2>/dev/null | base64 | tr -d '\n')
+                      len=$(printf '%s' "$data" | wc -c | tr -d ' ')
+                      case "$data" in *==) pad=2 ;; *=) pad=1 ;; *) pad=0 ;; esac
+                      size=$((len / 4 * 3 - pad))
+                      if [ "$size" -gt "$PER_FILE" ]; then echo "S $p TOO_LARGE"; continue; fi
+                      if [ $((total + size)) -gt "$TOTAL" ]; then echo "S $p TOTAL_LIMIT $size"; continue; fi
+                      echo "F $p $size"
+                      printf '%s\n' "$data"
+                      n=$((n + 1))
+                      total=$((total + size))
+                    done
+                    if [ "$errors" -gt 0 ]; then echo "S - LIST_ERROR $errors"; fi
+                    echo "END $n $total"
+                  }
+                  pem() {
+                    echo '-----BEGIN PUBLIC KEY-----'
+                    printf '%s\n' "$PUB" | fold -w 64
+                    echo '-----END PUBLIC KEY-----'
+                  }
+                  # Seal: AES-256-CBC from a fresh random passphrase, then the passphrase, a SHA-256 of the ciphertext, the
+                  # instance ID and the server time wrapped with RSA-OAEP (SHA-256) to CreMore's public key. No secret is ever on a command line:
+                  # the passphrase reaches openssl through a pipe (-pass fd:3) and the wrapped text through printf, a built-in.
+                  PASS=$(openssl rand -hex 32)
+                  IID=$AWS_SSM_INSTANCE_ID
+                  [ -n "$IID" ] || IID=-
+                  if [ -z "$PASS" ]; then echo "CREMORE-SERVER-SCAN-ERROR ENCRYPTION_FAILED openssl"; exit 3; fi
+                  CT=$(printf '%s\n' "$PASS" | { exec 3<&0 </dev/null; list_files "$@" | sort -u | emit | gzip -c | openssl enc -aes-256-cbc -md sha256 -nosalt -pass fd:3 2>/dev/null | base64 | tr -d '\n'; })
+                  DIGEST=$(printf '%s' "$CT" | base64 -d | openssl dgst -sha256 | sed 's/^.*= *//')
+                  NOW=$(date -u +%s)
+                  WRAPPED=$(pem | { exec 3<&0; printf '%s %s %s %s' "$PASS" "$DIGEST" "$IID" "$NOW" | openssl pkeyutl -encrypt -pubin -inkey /dev/fd/3 -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256 2>/dev/null; } | base64 | tr -d '\n')
+                  if [ -z "$CT" ] || [ -z "$DIGEST" ] || [ -z "$NOW" ] || [ -z "$WRAPPED" ]; then echo "CREMORE-SERVER-SCAN-ERROR ENCRYPTION_FAILED openssl"; exit 3; fi
+                  echo "CREMORE-SERVER-SCAN-SEALED 2 $IID $WRAPPED"
+                  printf '%s\n' "$CT" | fold -w 76
+          - action: aws:runPowerShellScript
+            name: scanWindows
+            precondition:
+              StringEquals: [platformType, Windows]
+            inputs:
+              timeoutSeconds: '600'
+              runCommand:
+                - !Sub |
+                  # CreMore server scan: prints the listed files compressed and encrypted to standard output.
+                  $ErrorActionPreference = 'Stop'
+                  try {
+                    try { (Get-Process -Id $PID).PriorityClass = 'Idle' } catch {}
+                    $PerFile = 1048576; $Total = 8388608; $MaxFiles = 2000; $Depth = 4
+                    $Extra = '${ServerScanExtraPaths}'
+                    $Pub = '${ServerScanPublicKey}'
+                    $Names = @('.env', '.env.*', '*.env', 'web.config', 'appsettings*.json', 'application*.properties', 'application*.yml', 'application*.yaml', 'settings.py', 'local_settings.py', 'wp-config.php', 'database.yml', 'secrets.yml', 'secrets.yaml', 'credentials', 'credentials.json', 'config.json', 'docker-compose*.yml', 'docker-compose*.yaml', '*.tfvars', 'terraform.tfstate', '.git-credentials', '.npmrc', '.pypirc', '.netrc', '_netrc', '.pgpass', '*.pem', '*.key', '*.pfx', '*.p12', '*.ppk', 'id_rsa', 'id_dsa', 'id_ecdsa', 'id_ed25519', 'unattend.xml')
+                    $Prune = @('node_modules', '.git', '.svn', 'vendor', 'venv', '.venv', '__pycache__', 'site-packages', '.cache', '.npm', '.m2', '.gradle', 'AppData')
+                    $Dirs = @('C:\Users', 'C:\inetpub', 'C:\app', 'C:\apps', 'C:\srv', 'C:\www', 'C:\opt')
+                    $Fixed = @('C:\Users\*\.aws\credentials', 'C:\Users\*\.aws\config', 'C:\Users\*\.docker\config.json', 'C:\Users\*\.kube\config', 'C:\Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt', 'C:\Windows\Panther\unattend.xml', 'C:\Windows\Panther\Unattend\unattend.xml', 'C:\Windows\System32\Sysprep\unattend.xml', 'C:\Windows\System32\config\systemprofile\.aws\credentials')
+                    $Iid = $env:AWS_SSM_INSTANCE_ID
+                    if (-not $Iid) { $Iid = '-' }
+                    # The same seal as the Linux step: AES-256-CBC from a random passphrase (EVP_BytesToKey, SHA-256, no salt), then
+                    # the passphrase, a SHA-256 of the ciphertext, the instance ID and the server time wrapped with RSA-OAEP (SHA-256).
+                    $der = [Convert]::FromBase64String($Pub)
+                    $rp = New-Object Security.Cryptography.RSAParameters
+                    $rp.Modulus = [byte[]]$der[33..($der.Length - 6)]
+                    $rp.Exponent = [byte[]]$der[($der.Length - 3)..($der.Length - 1)]
+                    $rsa = New-Object Security.Cryptography.RSACng
+                    $rsa.ImportParameters($rp)
+                    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+                    $k = New-Object byte[] 32
+                    $rng.GetBytes($k)
+                    $pass = -join ($k | ForEach-Object { $_.ToString('x2') })
+                    $sha = [Security.Cryptography.SHA256]::Create()
+                    $Found = New-Object 'System.Collections.Generic.SortedSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+                    $ListErrors = 0
+                  } catch { [Console]::Out.Write("CREMORE-SERVER-SCAN-ERROR PREPARE_FAILED powershell`n"); exit 3 }
+                  $ErrorActionPreference = 'SilentlyContinue'
+                  function Test-Wanted([string]$name) { foreach ($n in $Names) { if ($name -like $n) { return $true } }; return $false }
+                  function Find-Files([string]$dir, [int]$level, [bool]$all) {
+                    if ($level -gt $Depth) { return }
+                    $items = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue -ErrorVariable listed)
+                    if ($listed) { $script:ListErrors += $listed.Count }
+                    foreach ($i in $items) {
+                      if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                      if ($i.PSIsContainer) { if ($Prune -notcontains $i.Name) { Find-Files $i.FullName ($level + 1) $all } }
+                      elseif ($all -or (Test-Wanted $i.Name)) { [void]$Found.Add($i.FullName) }
+                    }
+                  }
+                  foreach ($d in $Dirs) { if (Test-Path -LiteralPath $d -PathType Container) { Find-Files $d 1 $false } }
+                  foreach ($f in $Fixed) {
+                    foreach ($i in @(Get-Item -Path $f -Force -ErrorAction SilentlyContinue)) {
+                      if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                      if (-not $i.PSIsContainer) { [void]$Found.Add($i.FullName) }
+                    }
+                  }
+                  foreach ($raw in $Extra.Split(',')) {
+                    $q = $raw.Trim()
+                    if ($q -notmatch '^[A-Za-z]:\\') { continue }
+                    foreach ($i in @(Get-Item -Path $q -Force -ErrorAction SilentlyContinue)) {
+                      if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                      if ($i.PSIsContainer) { Find-Files $i.FullName 1 $true } else { [void]$Found.Add($i.FullName) }
+                    }
+                  }
+                  $sb = New-Object System.Text.StringBuilder
+                  [void]$sb.Append("CREMORE-SERVER-SCAN 1 windows`n")
+                  $count = 0; $sum = 0
+                  foreach ($f in $Found) {
+                    $p = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($f))
+                    $info = New-Object IO.FileInfo $f
+                    if (-not $info.Exists) { [void]$sb.Append("S $p UNREADABLE`n"); continue }
+                    if ($info.Length -gt $PerFile) { [void]$sb.Append("S $p TOO_LARGE`n"); continue }
+                    if ($count -ge $MaxFiles) { [void]$sb.Append("S $p FILE_LIMIT`n"); continue }
+                    try { $bytes = [IO.File]::ReadAllBytes($f) } catch { [void]$sb.Append("S $p UNREADABLE`n"); continue }
+                    if ($bytes.Length -gt $PerFile) { [void]$sb.Append("S $p TOO_LARGE`n"); continue }
+                    if (($sum + $bytes.Length) -gt $Total) { [void]$sb.Append("S $p TOTAL_LIMIT " + $bytes.Length + "`n"); continue }
+                    [void]$sb.Append("F $p " + $bytes.Length + "`n")
+                    [void]$sb.Append([Convert]::ToBase64String($bytes)).Append("`n")
+                    $count++; $sum += $bytes.Length
+                  }
+                  if ($ListErrors -gt 0) { [void]$sb.Append("S - LIST_ERROR $ListErrors`n") }
+                  [void]$sb.Append("END $count $sum`n")
+                  $plain = [Text.Encoding]::UTF8.GetBytes($sb.ToString())
+                  $ms = New-Object IO.MemoryStream
+                  $gz = New-Object IO.Compression.GZipStream($ms, [IO.Compression.CompressionMode]::Compress)
+                  $gz.Write($plain, 0, $plain.Length); $gz.Close()
+                  $packed = $ms.ToArray()
+                  $ErrorActionPreference = 'Stop'
+                  try {
+                    $pb = [Text.Encoding]::ASCII.GetBytes($pass)
+                    $d1 = $sha.ComputeHash($pb)
+                    $d2 = $sha.ComputeHash([byte[]]($d1 + $pb))
+                    $aes = [Security.Cryptography.Aes]::Create()
+                    $aes.Key = $d1
+                    $aes.IV = [byte[]]$d2[0..15]
+                    $ct = $aes.CreateEncryptor().TransformFinalBlock($packed, 0, $packed.Length)
+                    $digest = -join ($sha.ComputeHash($ct) | ForEach-Object { $_.ToString('x2') })
+                    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+                    $wrapped = [Convert]::ToBase64String($rsa.Encrypt([Text.Encoding]::ASCII.GetBytes("$pass $digest $Iid $now"), [Security.Cryptography.RSAEncryptionPadding]::OaepSHA256))
+                  } catch { [Console]::Out.Write("CREMORE-SERVER-SCAN-ERROR ENCRYPTION_FAILED powershell`n"); exit 3 }
+                  [Console]::Out.Write("CREMORE-SERVER-SCAN-SEALED 2 $Iid $wrapped`n")
+                  [Console]::Out.Write([Convert]::ToBase64String($ct, [Base64FormattingOptions]::InsertLineBreaks))
+                  [Console]::Out.Write("`n")
+                  [Console]::Out.Flush()
+
+  ServerScanOutputBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      # One bucket per Region: servers upload in their own Region (an S3 gateway endpoint reaches only its Region).
+      BucketName: !Sub cremore-server-scan-${AWS::AccountId}-${AWS::Region}
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      # Versioning shows a second write to an output place (CreMore then reads nothing from it).
+      VersioningConfiguration:
+        Status: Enabled
+      # CreMore deletes each output right after reading it; this removes whatever is left after one day.
+      LifecycleConfiguration:
+        Rules:
+          - Id: RemoveServerScanOutput
+            Status: Enabled
+            ExpirationInDays: 1
+            NoncurrentVersionExpiration: {NoncurrentDays: 1}
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+          - Id: RemoveDeleteMarkers
+            Status: Enabled
+            ExpiredObjectDeleteMarker: true
+      Tags:
+        - Key: cremore
+          Value: server-scan-output
+
+  ServerScanOutputBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ServerScanOutputBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: TlsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt ServerScanOutputBucket.Arn, !Sub '${ServerScanOutputBucket.Arn}/*']
+            Condition: {Bool: {aws:SecureTransport: 'false'}}
+          # Systems Manager uploads the command output with the server's own credentials (instance profile or the
+          # default host management role), so the servers of this account may add objects under server-scan/ ...
+          - Sid: ServersOfThisAccountWriteOutput
+            Effect: Allow
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ServerScanOutputBucket.Arn}/server-scan/*'
+            Condition: {StringEquals: {aws:PrincipalAccount: !Ref AWS::AccountId}}
+          # ... and nobody else may, even with s3:PutObject in their own policy. Default Host Management credentials
+          # (servers without an instance profile) carry no ec2:SourceInstanceARN, hence the exception for its role ...
+          - Sid: OnlyServersWrite
+            Effect: Deny
+            Principal: '*'
+            Action: s3:PutObject
+            Resource: !Sub '${ServerScanOutputBucket.Arn}/*'
+            Condition:
+              'Null': {ec2:SourceInstanceARN: 'true'}
+              ArnNotEquals: {aws:PrincipalArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/service-role/AWSSystemsManagerDefaultEC2InstanceManagementRole'}
+          # ... and only CreMore's role may read, list or delete the output (ReadOnlyAccess in this account cannot).
+          - Sid: OnlyCreMoreReads
+            Effect: Deny
+            Principal: '*'
+            Action: [s3:GetObject, s3:GetObjectVersion, s3:DeleteObject, s3:DeleteObjectVersion, s3:ListBucket, s3:ListBucketVersions]
+            Resource: [!GetAtt ServerScanOutputBucket.Arn, !Sub '${ServerScanOutputBucket.Arn}/*']
+            Condition:
+              ArnNotEquals: {aws:PrincipalArn: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/CreMoreServerScan'}
+          - Sid: ServersOfThisAccountReadEncryption
+            Effect: Allow
+            Principal: '*'
+            Action: s3:GetEncryptionConfiguration
+            Resource: !GetAtt ServerScanOutputBucket.Arn
+            Condition: {StringEquals: {aws:PrincipalAccount: !Ref AWS::AccountId}}
+
+  ServerScanRole:
+    Type: AWS::IAM::Role
+    Condition: AccountResources
+    Properties:
+      RoleName: CreMoreServerScan
+      # Reached only by role chaining from the scanner session, which AWS caps at one hour.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ScannerRoleName}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+          # Source identity and Roles Anywhere session tags from the scanner session (no sts:ExternalId on these actions)
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${ScannerRoleName}
+            Action: [sts:SetSourceIdentity, sts:TagSession]
+      Policies:
+        - PolicyName: SendCreMoreDocumentOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # SendCommand is authorized on the document, the instances and the output bucket. Only this document, as
+              # a CloudFormation stack made it (a same-named document made by hand has no aws:cloudformation tag).
+              - Sid: SendFixedDocument
+                Effect: Allow
+                Action: [ssm:SendCommand, ssm:DescribeDocument, ssm:GetDocument]
+                Resource: !Sub arn:${AWS::Partition}:ssm:*:${AWS::AccountId}:document/CreMore-ServerScan
+                Condition: {'Null': {'ssm:resourceTag/aws:cloudformation:stack-id': 'false'}}
+              - Sid: ToOutputBuckets
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:${AWS::Partition}:s3:::cremore-server-scan-${AWS::AccountId}-*
+              - Sid: ToThisAccountsInstances
+                Effect: Allow
+                Action: ssm:SendCommand
+                Resource: !Sub arn:${AWS::Partition}:ec2:*:${AWS::AccountId}:instance/*
+                Condition: !If [Tagged, {StringEquals: {ssm:resourceTag/cremore-server-scan: 'true'}}, !Ref AWS::NoValue]
+              - Sid: ReadCommandResults
+                Effect: Allow
+                Action: [ssm:ListCommandInvocations, ssm:DescribeInstanceInformation, ec2:DescribeInstances]
+                Resource: '*'
+              - Sid: ListOwnOutput
+                Effect: Allow
+                Action: s3:ListBucketVersions
+                Resource: !Sub arn:${AWS::Partition}:s3:::cremore-server-scan-${AWS::AccountId}-*
+                Condition: {StringLike: {s3:prefix: server-scan/*}}
+              - Sid: ReadAndRemoveOwnOutput
+                Effect: Allow
+                Action: [s3:GetObjectVersion, s3:DeleteObjectVersion]
+                Resource: !Sub arn:${AWS::Partition}:s3:::cremore-server-scan-${AWS::AccountId}-*/server-scan/*
+              # CreMore checks that the output bucket is the one the document's stack made: tags, versioning, policy.
+              - Sid: ReadOwnBucketSettings
+                Effect: Allow
+                Action: [s3:GetBucketTagging, s3:GetBucketVersioning, s3:GetBucketPolicy]
+                Resource: !Sub arn:${AWS::Partition}:s3:::cremore-server-scan-${AWS::AccountId}-*
+              # Even if a broader policy is attached later, this role can do nothing else ...
+              - Sid: NothingElse
+                Effect: Deny
+                NotAction: [ssm:SendCommand, ssm:DescribeDocument, ssm:GetDocument, ssm:ListCommandInvocations,
+                            ssm:DescribeInstanceInformation, ec2:DescribeInstances, s3:ListBucketVersions,
+                            s3:GetObjectVersion, s3:DeleteObjectVersion, s3:GetBucketTagging, s3:GetBucketVersioning,
+                            s3:GetBucketPolicy, sts:GetCallerIdentity]
+                Resource: '*'
+              # ... can send no other document (AWS-RunShellScript and the like), nor to other targets ...
+              - Sid: NoOtherDocument
+                Effect: Deny
+                Action: ssm:SendCommand
+                NotResource:
+                  - !Sub arn:${AWS::Partition}:ssm:*:${AWS::AccountId}:document/CreMore-ServerScan
+                  - !Sub arn:${AWS::Partition}:ec2:*:${AWS::AccountId}:instance/*
+                  - !Sub arn:${AWS::Partition}:s3:::cremore-server-scan-${AWS::AccountId}-*
+              # ... and reaches only the listed Regions.
+              - Sid: OnlyListedRegions
+                Effect: Deny
+                Action: ['ssm:*', 'ec2:*']
+                Resource: '*'
+                Condition:
+                  StringNotEquals:
+                    aws:RequestedRegion: !If [RegionsListed, !Split [',', !Ref ServerScanRegions], [!Ref 'AWS::Region']]
+                  BoolIfExists:
+                    aws:ViaAWSService: 'false'
+
+Outputs:
+  ServerScanDocumentName:
+    Value: !Ref ServerScanDocument
+  ServerScanOutputBucketName:
+    Value: !Ref ServerScanOutputBucket
+  ServerScanRoleArn:
+    Condition: AccountResources
+    Value: !GetAtt ServerScanRole.Arn

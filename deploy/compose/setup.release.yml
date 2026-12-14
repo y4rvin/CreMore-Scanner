@@ -1,0 +1,5 @@
+# Apply after setup.yml so a missing release image cannot trigger a source build.
+services:
+  setup:
+    build: !reset null
+    pull_policy: always

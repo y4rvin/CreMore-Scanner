@@ -1,0 +1,11 @@
+CreMore 콘솔과 API에는 로그인이 없습니다. 사내망 밖(인터넷)에 열지 마세요.
+
+콘솔 열기(이 명령을 돌린 PC에서만):
+  kubectl -n {{ .Values.namespaces.management }} port-forward svc/web 3100:3000
+  브라우저: http://127.0.0.1:3100
+
+관리 네임스페이스({{ .Values.namespaces.management }})의 pods/portforward 권한이 곧 콘솔 접근 권한입니다. 그 권한은 보안 담당자에게만 주세요.
+{{- if .Values.management.ingress.enabled }}
+
+사내 인그레스: https://{{ .Values.management.consoleHost }} (다른 PC의 CLI는 CREMORE_API_URL=https://{{ .Values.management.consoleHost }})
+{{- end }}

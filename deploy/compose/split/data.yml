@@ -1,0 +1,14 @@
+# 데이터 서버를 따로 둘 때 compose.data.yml 뒤에 더한다.
+#   docker compose -f compose.data.yml -f deploy/compose/split/data.yml up -d
+# 관리 서버의 .env: CREMORE_DATABASE_URL=postgresql+psycopg://cremore@<데이터 서버>:5432/cremore
+# 방화벽·보안 그룹은 관리 서버 주소에서 오는 5432만 연다. 한계: 동봉 PostgreSQL은 TLS를 켜지 않는다(설치 진단 database_tls WARN).
+# 회사 PostgreSQL이 있으면 이 데이터 서버를 띄우지 않고 그 DB를 쓴다(?sslmode=verify-full — 회사 CA는 secrets/PRIVATE_CA).
+services:
+  db:
+    ports:
+      - "5432:5432"
+
+networks:
+  # 호스트 포트를 받으려면 바깥 망이어야 한다(Docker는 internal 망의 포트를 publish하지 않는다)
+  db-internal:
+    internal: false
