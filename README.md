@@ -109,10 +109,6 @@ Kubernetes, 회사 DB, 폐쇄망, 백업은 [사내 설치 안내](docs/onboardi
   <img src="docs/images/benchmark.jpg" width="880" alt="CredData와 CredDetX test에서 잰 정밀도, 재현율, F1">
 </p>
 
-## 보안
-
-취약점은 공개 이슈에 올리지 말고 [보안 정책](SECURITY.md)에 따라 비공개로 알려 주세요.
-
 ## 라이선스
 
 [Apache License 2.0](LICENSE)
